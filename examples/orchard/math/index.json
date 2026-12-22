@@ -1,0 +1,4 @@
+{"modes":[
+ {"name":"BASE","cost":1,"weights":"base.csv","events":"base.jsonl"},
+ {"name":"BONUS","cost":5,"weights":"bonus.csv","events":"bonus.jsonl"}
+]}

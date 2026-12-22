@@ -1,0 +1,1 @@
+{"modes":[{"name":"PULSE","cost":1,"weights":"pulse.csv","events":"pulse.jsonl","endRound":"never"}]}

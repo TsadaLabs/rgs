@@ -1,0 +1,10 @@
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 25%,#292153,#0e0e21 75%);margin:0;color:white;display:grid;min-height:100svh;place-items:center;font:15px system-ui}
+main{width:min(490px,94vw);padding:20px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+strong{font-size:20px;letter-spacing:3px}header span,p,label{color:#c7c3e3}b{color:white;margin-left:5px}
+section{text-align:center;padding:35px 0 14px}small{font-weight:bold;letter-spacing:4px;color:#aca3d5}
+svg{display:block;width:90%;max-height:34vh;margin:12px auto;color:#ae90ff;filter:drop-shadow(0 0 25px #9971ff60)}
+.mint{color:#57ebc5}.gold{color:#ffc453}h1{font-size:clamp(24px,6vw,36px);letter-spacing:-1px;margin:12px}
+footer{padding:10px 12px 10px 20px;border-radius:22px;border:1px solid #ffffff24;background:#262540}
+select,button{color:white;border:0;border-radius:14px;background:#262540;font:600 16px system-ui;cursor:pointer}
+select{display:block;margin-top:3px}button{padding:19px 12px;background:#a7f4df;color:#14132c;flex:1}
+button:disabled{opacity:.55}.odds{text-align:center;font-size:12px}

@@ -1,0 +1,3980 @@
+[
+  {
+    "Started": "2026-12-22T12:11:02.154677844Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "cold",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 1,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": false
+    },
+    "SetupMS": 250,
+    "ElapsedMS": 3082,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3495,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 103,
+        "P95ms": 58.88,
+        "P99ms": 64
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 61.44,
+        "P99ms": 66.56
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 1.568,
+        "P99ms": 2.4
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "full/wallet/end-round": {
+        "N": 103,
+        "P95ms": 58.88,
+        "P99ms": 64
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 61.44,
+        "P99ms": 66.56
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 0.992,
+        "P99ms": 1.408
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 5.952,
+        "P99ms": 5.952
+      },
+      "internal/wallet/end-round": {
+        "N": 103,
+        "P95ms": 4.48,
+        "P99ms": 8.704
+      },
+      "internal/wallet/play": {
+        "N": 300,
+        "P95ms": 5.824,
+        "P99ms": 9.472
+      },
+      "peers/bet/event": {
+        "N": 29,
+        "P95ms": 1.568,
+        "P99ms": 2.4
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "peers/wallet/end-round": {
+        "N": 94,
+        "P95ms": 60.416,
+        "P99ms": 66.56
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 61.44,
+        "P99ms": 66.56
+      },
+      "tenant0/bet/event": {
+        "N": 1,
+        "P95ms": 0.696,
+        "P99ms": 0.696
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant0/wallet/end-round": {
+        "N": 9,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 59.904,
+        "P99ms": 76.8
+      },
+      "tenant1/bet/event": {
+        "N": 3,
+        "P95ms": 1.104,
+        "P99ms": 1.104
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "tenant1/wallet/end-round": {
+        "N": 11,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 65.024,
+        "P99ms": 74.752
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 54.784,
+        "P99ms": 54.784
+      },
+      "tenant2/wallet/end-round": {
+        "N": 6,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 61.952,
+        "P99ms": 64.512
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant3/wallet/end-round": {
+        "N": 10,
+        "P95ms": 54.784,
+        "P99ms": 54.784
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 61.952,
+        "P99ms": 62.464
+      },
+      "tenant4/bet/event": {
+        "N": 3,
+        "P95ms": 0.768,
+        "P99ms": 0.768
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant4/wallet/end-round": {
+        "N": 17,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 61.952,
+        "P99ms": 62.976
+      },
+      "tenant5/bet/event": {
+        "N": 10,
+        "P95ms": 1.568,
+        "P99ms": 1.568
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant5/wallet/end-round": {
+        "N": 11,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 58.88,
+        "P99ms": 66.56
+      },
+      "tenant6/bet/event": {
+        "N": 5,
+        "P95ms": 0.592,
+        "P99ms": 0.592
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant6/wallet/end-round": {
+        "N": 8,
+        "P95ms": 54.784,
+        "P99ms": 54.784
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant7/bet/event": {
+        "N": 6,
+        "P95ms": 0.6,
+        "P99ms": 0.6
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant7/wallet/end-round": {
+        "N": 11,
+        "P95ms": 58.88,
+        "P99ms": 58.88
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 58.88,
+        "P99ms": 60.928
+      },
+      "tenant8/bet/event": {
+        "N": 1,
+        "P95ms": 0.768,
+        "P99ms": 0.768
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant8/wallet/end-round": {
+        "N": 11,
+        "P95ms": 62.464,
+        "P99ms": 62.464
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 61.44,
+        "P99ms": 64.512
+      },
+      "tenant9/bet/event": {
+        "N": 1,
+        "P95ms": 2.4,
+        "P99ms": 2.4
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 54.272,
+        "P99ms": 54.272
+      },
+      "tenant9/wallet/end-round": {
+        "N": 9,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 59.904,
+        "P99ms": 63.488
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 57.856,
+        "P99ms": 57.856
+      },
+      "wallet/wallet/end-round": {
+        "N": 103,
+        "P95ms": 54.272,
+        "P99ms": 57.344
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 55.296,
+        "P99ms": 57.856
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 103,
+      "/wallet/play 200": 300,
+      "accepted": 300,
+      "acceptedInWindow": 295,
+      "completed": 300,
+      "completedInWindow": 294,
+      "http": 448,
+      "tenant0 HTTP": 41,
+      "tenant1 HTTP": 46,
+      "tenant2 HTTP": 38,
+      "tenant3 HTTP": 42,
+      "tenant4 HTTP": 52,
+      "tenant5 HTTP": 53,
+      "tenant6 HTTP": 44,
+      "tenant7 HTTP": 48,
+      "tenant8 HTTP": 43,
+      "tenant9 HTTP": 41
+    },
+    "Queue": [
+      {
+        "AtMS": 978,
+        "Accepted": 93,
+        "Completed": 88,
+        "Pending": 10,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1981,
+        "Accepted": 192,
+        "Completed": 190,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2975,
+        "Accepted": 293,
+        "Completed": 290,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3084,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2344872,
+      "Storage": 1048576,
+      "RSSKiB": 44756,
+      "CPUus": 873143,
+      "GC": 12,
+      "PauseNS": 2773417
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 103,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": null
+  },
+  {
+    "Started": "2026-12-22T12:11:09.6749945Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "step",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 1,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 799,
+    "ElapsedMS": 3124,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3713,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 92,
+        "P95ms": 71.68,
+        "P99ms": 91.136
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 74.752,
+        "P99ms": 89.088
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 3.968,
+        "P99ms": 10.368
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "full/wallet/end-round": {
+        "N": 92,
+        "P95ms": 71.68,
+        "P99ms": 91.136
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 74.752,
+        "P99ms": 89.088
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 2.976,
+        "P99ms": 10.24
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 4.544,
+        "P99ms": 4.544
+      },
+      "internal/wallet/end-round": {
+        "N": 92,
+        "P95ms": 9.472,
+        "P99ms": 33.792
+      },
+      "internal/wallet/play": {
+        "N": 300,
+        "P95ms": 18.432,
+        "P99ms": 24.32
+      },
+      "peers/bet/event": {
+        "N": 28,
+        "P95ms": 3.968,
+        "P99ms": 10.368
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "peers/wallet/end-round": {
+        "N": 82,
+        "P95ms": 70.656,
+        "P99ms": 91.136
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 74.752,
+        "P99ms": 89.088
+      },
+      "tenant0/bet/event": {
+        "N": 2,
+        "P95ms": 2.528,
+        "P99ms": 2.528
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant0/wallet/end-round": {
+        "N": 10,
+        "P95ms": 75.776,
+        "P99ms": 75.776
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 75.776,
+        "P99ms": 83.968
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 57.856,
+        "P99ms": 57.856
+      },
+      "tenant1/wallet/end-round": {
+        "N": 10,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 75.776,
+        "P99ms": 96.256
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 62.464,
+        "P99ms": 62.464
+      },
+      "tenant2/wallet/end-round": {
+        "N": 9,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 73.728,
+        "P99ms": 89.088
+      },
+      "tenant3/bet/event": {
+        "N": 1,
+        "P95ms": 0.544,
+        "P99ms": 0.544
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 53.248,
+        "P99ms": 53.248
+      },
+      "tenant3/wallet/end-round": {
+        "N": 9,
+        "P95ms": 70.656,
+        "P99ms": 70.656
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 87.04
+      },
+      "tenant4/bet/event": {
+        "N": 2,
+        "P95ms": 3.968,
+        "P99ms": 3.968
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 57.856,
+        "P99ms": 57.856
+      },
+      "tenant4/wallet/end-round": {
+        "N": 6,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 73.728,
+        "P99ms": 76.8
+      },
+      "tenant5/bet/event": {
+        "N": 6,
+        "P95ms": 2.912,
+        "P99ms": 2.912
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "tenant5/wallet/end-round": {
+        "N": 6,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 73.728,
+        "P99ms": 73.728
+      },
+      "tenant6/bet/event": {
+        "N": 5,
+        "P95ms": 0.496,
+        "P99ms": 0.496
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant6/wallet/end-round": {
+        "N": 7,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 72.704,
+        "P99ms": 81.92
+      },
+      "tenant7/bet/event": {
+        "N": 8,
+        "P95ms": 10.368,
+        "P99ms": 10.368
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 53.248,
+        "P99ms": 53.248
+      },
+      "tenant7/wallet/end-round": {
+        "N": 12,
+        "P95ms": 59.392,
+        "P99ms": 59.392
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 83.968
+      },
+      "tenant8/bet/event": {
+        "N": 2,
+        "P95ms": 1.744,
+        "P99ms": 1.744
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant8/wallet/end-round": {
+        "N": 8,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 89.088,
+        "P99ms": 90.112
+      },
+      "tenant9/bet/event": {
+        "N": 4,
+        "P95ms": 2.144,
+        "P99ms": 2.144
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 53.76,
+        "P99ms": 53.76
+      },
+      "tenant9/wallet/end-round": {
+        "N": 15,
+        "P95ms": 91.136,
+        "P99ms": 91.136
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 83.968,
+        "P99ms": 86.016
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 64,
+        "P99ms": 64
+      },
+      "wallet/wallet/end-round": {
+        "N": 92,
+        "P95ms": 60.416,
+        "P99ms": 66.56
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 60.416,
+        "P99ms": 66.56
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 92,
+      "/wallet/play 200": 300,
+      "accepted": 300,
+      "acceptedInWindow": 294,
+      "completed": 300,
+      "completedInWindow": 291,
+      "http": 437,
+      "tenant0 HTTP": 43,
+      "tenant1 HTTP": 42,
+      "tenant2 HTTP": 41,
+      "tenant3 HTTP": 42,
+      "tenant4 HTTP": 40,
+      "tenant5 HTTP": 44,
+      "tenant6 HTTP": 43,
+      "tenant7 HTTP": 51,
+      "tenant8 HTTP": 41,
+      "tenant9 HTTP": 50
+    },
+    "Queue": [
+      {
+        "AtMS": 979,
+        "Accepted": 92,
+        "Completed": 89,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1978,
+        "Accepted": 193,
+        "Completed": 190,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2978,
+        "Accepted": 292,
+        "Completed": 290,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3124,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2286296,
+      "Storage": 1114112,
+      "RSSKiB": 44600,
+      "CPUus": 1027947,
+      "GC": 11,
+      "PauseNS": 6587708
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 92,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play",
+      "/wallet/end-round"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:11:18.027851295Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "step",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 892,
+    "ElapsedMS": 3097,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3795,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 101,
+        "P95ms": 68.608,
+        "P99ms": 81.92
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 74.752,
+        "P99ms": 104.448
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 1.728,
+        "P99ms": 2.976
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "full/wallet/end-round": {
+        "N": 101,
+        "P95ms": 68.608,
+        "P99ms": 81.92
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 74.752,
+        "P99ms": 104.448
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 1.584,
+        "P99ms": 1.616
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 5.824,
+        "P99ms": 5.824
+      },
+      "internal/wallet/end-round": {
+        "N": 101,
+        "P95ms": 9.728,
+        "P99ms": 15.744
+      },
+      "internal/wallet/play": {
+        "N": 300,
+        "P95ms": 15.616,
+        "P99ms": 36.864
+      },
+      "peers/bet/event": {
+        "N": 27,
+        "P95ms": 1.728,
+        "P99ms": 2.976
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "peers/wallet/end-round": {
+        "N": 93,
+        "P95ms": 69.632,
+        "P99ms": 84.992
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 74.752,
+        "P99ms": 105.472
+      },
+      "tenant0/bet/event": {
+        "N": 3,
+        "P95ms": 1.728,
+        "P99ms": 1.728
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant0/wallet/end-round": {
+        "N": 8,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 94.208,
+        "P99ms": 99.328
+      },
+      "tenant1/bet/event": {
+        "N": 2,
+        "P95ms": 2.976,
+        "P99ms": 2.976
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 65.024,
+        "P99ms": 65.024
+      },
+      "tenant1/wallet/end-round": {
+        "N": 10,
+        "P95ms": 81.92,
+        "P99ms": 81.92
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 92.16,
+        "P99ms": 118.784
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 64,
+        "P99ms": 64
+      },
+      "tenant2/wallet/end-round": {
+        "N": 9,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 87.04,
+        "P99ms": 92.16
+      },
+      "tenant3/bet/event": {
+        "N": 1,
+        "P95ms": 1.44,
+        "P99ms": 1.44
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant3/wallet/end-round": {
+        "N": 11,
+        "P95ms": 68.608,
+        "P99ms": 68.608
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 82.944,
+        "P99ms": 105.472
+      },
+      "tenant4/bet/event": {
+        "N": 3,
+        "P95ms": 1.728,
+        "P99ms": 1.728
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant4/wallet/end-round": {
+        "N": 11,
+        "P95ms": 62.464,
+        "P99ms": 62.464
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 70.656,
+        "P99ms": 73.728
+      },
+      "tenant5/bet/event": {
+        "N": 10,
+        "P95ms": 1.52,
+        "P99ms": 1.52
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 53.248,
+        "P99ms": 53.248
+      },
+      "tenant5/wallet/end-round": {
+        "N": 12,
+        "P95ms": 74.752,
+        "P99ms": 74.752
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 84.992,
+        "P99ms": 104.448
+      },
+      "tenant6/bet/event": {
+        "N": 4,
+        "P95ms": 0.872,
+        "P99ms": 0.872
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant6/wallet/end-round": {
+        "N": 11,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 76.8,
+        "P99ms": 93.184
+      },
+      "tenant7/bet/event": {
+        "N": 2,
+        "P95ms": 1.68,
+        "P99ms": 1.68
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant7/wallet/end-round": {
+        "N": 9,
+        "P95ms": 68.608,
+        "P99ms": 68.608
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 77.824,
+        "P99ms": 83.968
+      },
+      "tenant8/bet/event": {
+        "N": 3,
+        "P95ms": 1.424,
+        "P99ms": 1.424
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant8/wallet/end-round": {
+        "N": 9,
+        "P95ms": 84.992,
+        "P99ms": 84.992
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 72.704,
+        "P99ms": 105.472
+      },
+      "tenant9/bet/event": {
+        "N": 2,
+        "P95ms": 1.072,
+        "P99ms": 1.072
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant9/wallet/end-round": {
+        "N": 11,
+        "P95ms": 77.824,
+        "P99ms": 77.824
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 73.728
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 61.952,
+        "P99ms": 61.952
+      },
+      "wallet/wallet/end-round": {
+        "N": 101,
+        "P95ms": 59.392,
+        "P99ms": 71.68
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 59.392,
+        "P99ms": 70.656
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 101,
+      "/wallet/play 200": 300,
+      "accepted": 300,
+      "acceptedInWindow": 295,
+      "completed": 300,
+      "completedInWindow": 295,
+      "http": 446,
+      "tenant0 HTTP": 42,
+      "tenant1 HTTP": 44,
+      "tenant2 HTTP": 41,
+      "tenant3 HTTP": 44,
+      "tenant4 HTTP": 46,
+      "tenant5 HTTP": 54,
+      "tenant6 HTTP": 46,
+      "tenant7 HTTP": 42,
+      "tenant8 HTTP": 43,
+      "tenant9 HTTP": 44
+    },
+    "Queue": [
+      {
+        "AtMS": 984,
+        "Accepted": 91,
+        "Completed": 90,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1975,
+        "Accepted": 192,
+        "Completed": 190,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2977,
+        "Accepted": 293,
+        "Completed": 292,
+        "Pending": 6,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3098,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2304560,
+      "Storage": 1138688,
+      "RSSKiB": 46928,
+      "CPUus": 1106949,
+      "GC": 10,
+      "PauseNS": 6087248
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 101,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:11:25.756853716Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "step",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 4,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 852,
+    "ElapsedMS": 3096,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3877,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 93,
+        "P95ms": 89.088,
+        "P99ms": 130.048
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 83.968,
+        "P99ms": 133.12
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 3.936,
+        "P99ms": 6.528
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 80.896,
+        "P99ms": 80.896
+      },
+      "full/wallet/end-round": {
+        "N": 93,
+        "P95ms": 89.088,
+        "P99ms": 130.048
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 83.968,
+        "P99ms": 133.12
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 3.744,
+        "P99ms": 6.336
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 10.24,
+        "P99ms": 10.24
+      },
+      "internal/wallet/end-round": {
+        "N": 93,
+        "P95ms": 24.576,
+        "P99ms": 64
+      },
+      "internal/wallet/play": {
+        "N": 300,
+        "P95ms": 23.296,
+        "P99ms": 62.976
+      },
+      "peers/bet/event": {
+        "N": 30,
+        "P95ms": 3.936,
+        "P99ms": 6.528
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 80.896,
+        "P99ms": 80.896
+      },
+      "peers/wallet/end-round": {
+        "N": 86,
+        "P95ms": 89.088,
+        "P99ms": 130.048
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 88.064,
+        "P99ms": 135.168
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant0/wallet/end-round": {
+        "N": 7,
+        "P95ms": 67.584,
+        "P99ms": 67.584
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 67.584,
+        "P99ms": 122.88
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 57.344,
+        "P99ms": 57.344
+      },
+      "tenant1/wallet/end-round": {
+        "N": 9,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 77.824,
+        "P99ms": 129.024
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 80.896,
+        "P99ms": 80.896
+      },
+      "tenant2/wallet/end-round": {
+        "N": 8,
+        "P95ms": 130.048,
+        "P99ms": 130.048
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 66.56,
+        "P99ms": 112.64
+      },
+      "tenant3/bet/event": {
+        "N": 1,
+        "P95ms": 6.528,
+        "P99ms": 6.528
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant3/wallet/end-round": {
+        "N": 8,
+        "P95ms": 96.256,
+        "P99ms": 96.256
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 90.112,
+        "P99ms": 133.12
+      },
+      "tenant4/bet/event": {
+        "N": 2,
+        "P95ms": 3.936,
+        "P99ms": 3.936
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant4/wallet/end-round": {
+        "N": 12,
+        "P95ms": 89.088,
+        "P99ms": 89.088
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 88.064,
+        "P99ms": 147.456
+      },
+      "tenant5/bet/event": {
+        "N": 11,
+        "P95ms": 0.648,
+        "P99ms": 0.648
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant5/wallet/end-round": {
+        "N": 11,
+        "P95ms": 62.464,
+        "P99ms": 62.464
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 118.784,
+        "P99ms": 135.168
+      },
+      "tenant6/bet/event": {
+        "N": 4,
+        "P95ms": 0.84,
+        "P99ms": 0.84
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 53.248,
+        "P99ms": 53.248
+      },
+      "tenant6/wallet/end-round": {
+        "N": 7,
+        "P95ms": 58.88,
+        "P99ms": 58.88
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 83.968,
+        "P99ms": 109.568
+      },
+      "tenant7/bet/event": {
+        "N": 7,
+        "P95ms": 0.832,
+        "P99ms": 0.832
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant7/wallet/end-round": {
+        "N": 12,
+        "P95ms": 78.848,
+        "P99ms": 78.848
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 118.784,
+        "P99ms": 119.808
+      },
+      "tenant8/bet/event": {
+        "N": 2,
+        "P95ms": 0.608,
+        "P99ms": 0.608
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant8/wallet/end-round": {
+        "N": 9,
+        "P95ms": 106.496,
+        "P99ms": 106.496
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 80.896,
+        "P99ms": 92.16
+      },
+      "tenant9/bet/event": {
+        "N": 3,
+        "P95ms": 0.888,
+        "P99ms": 0.888
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant9/wallet/end-round": {
+        "N": 10,
+        "P95ms": 118.784,
+        "P99ms": 118.784
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 112.64,
+        "P99ms": 143.36
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 70.656,
+        "P99ms": 70.656
+      },
+      "wallet/wallet/end-round": {
+        "N": 93,
+        "P95ms": 60.416,
+        "P99ms": 80.896
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 56.832,
+        "P99ms": 71.68
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 93,
+      "/wallet/play 200": 300,
+      "accepted": 300,
+      "acceptedInWindow": 295,
+      "completed": 300,
+      "completedInWindow": 293,
+      "http": 438,
+      "tenant0 HTTP": 38,
+      "tenant1 HTTP": 41,
+      "tenant2 HTTP": 40,
+      "tenant3 HTTP": 41,
+      "tenant4 HTTP": 46,
+      "tenant5 HTTP": 54,
+      "tenant6 HTTP": 42,
+      "tenant7 HTTP": 50,
+      "tenant8 HTTP": 42,
+      "tenant9 HTTP": 44
+    },
+    "Queue": [
+      {
+        "AtMS": 981,
+        "Accepted": 93,
+        "Completed": 92,
+        "Pending": 6,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1977,
+        "Accepted": 193,
+        "Completed": 191,
+        "Pending": 7,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2977,
+        "Accepted": 293,
+        "Completed": 290,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3097,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2268512,
+      "Storage": 1163264,
+      "RSSKiB": 42760,
+      "CPUus": 914392,
+      "GC": 9,
+      "PauseNS": 13324294
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 93,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play",
+      "/wallet/end-round"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:11:33.254614761Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "long",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 1,
+      "Warm": true
+    },
+    "SetupMS": 766,
+    "ElapsedMS": 3087,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 6935,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 77,
+        "P95ms": 62.976,
+        "P99ms": 65.536
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 71.68,
+        "P99ms": 98.304
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 2.016,
+        "P99ms": 3.968
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "full/wallet/end-round": {
+        "N": 77,
+        "P95ms": 62.976,
+        "P99ms": 65.536
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 71.68,
+        "P99ms": 98.304
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 1.68,
+        "P99ms": 1.888
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 3.52,
+        "P99ms": 3.52
+      },
+      "internal/wallet/end-round": {
+        "N": 77,
+        "P95ms": 6.976,
+        "P99ms": 8.576
+      },
+      "internal/wallet/play": {
+        "N": 300,
+        "P95ms": 14.72,
+        "P99ms": 29.696
+      },
+      "peers/bet/event": {
+        "N": 27,
+        "P95ms": 2.016,
+        "P99ms": 3.968
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "peers/wallet/end-round": {
+        "N": 67,
+        "P95ms": 60.928,
+        "P99ms": 65.536
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 73.728,
+        "P99ms": 117.76
+      },
+      "tenant0/bet/event": {
+        "N": 3,
+        "P95ms": 0.864,
+        "P99ms": 0.864
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant0/wallet/end-round": {
+        "N": 10,
+        "P95ms": 64.512,
+        "P99ms": 64.512
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 71.68
+      },
+      "tenant1/bet/event": {
+        "N": 2,
+        "P95ms": 0.504,
+        "P99ms": 0.504
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "tenant1/wallet/end-round": {
+        "N": 9,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 74.752,
+        "P99ms": 120.832
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 53.76,
+        "P99ms": 53.76
+      },
+      "tenant2/wallet/end-round": {
+        "N": 8,
+        "P95ms": 62.976,
+        "P99ms": 62.976
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 89.088,
+        "P99ms": 117.76
+      },
+      "tenant3/bet/event": {
+        "N": 1,
+        "P95ms": 0.536,
+        "P99ms": 0.536
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant3/wallet/end-round": {
+        "N": 4,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 76.8,
+        "P99ms": 123.904
+      },
+      "tenant4/bet/event": {
+        "N": 3,
+        "P95ms": 3.968,
+        "P99ms": 3.968
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant4/wallet/end-round": {
+        "N": 6,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 73.728,
+        "P99ms": 91.136
+      },
+      "tenant5/bet/event": {
+        "N": 6,
+        "P95ms": 1.232,
+        "P99ms": 1.232
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant5/wallet/end-round": {
+        "N": 6,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 65.536,
+        "P99ms": 84.992
+      },
+      "tenant6/bet/event": {
+        "N": 5,
+        "P95ms": 1.008,
+        "P99ms": 1.008
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant6/wallet/end-round": {
+        "N": 9,
+        "P95ms": 64.512,
+        "P99ms": 64.512
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 69.632,
+        "P99ms": 98.304
+      },
+      "tenant7/bet/event": {
+        "N": 5,
+        "P95ms": 0.608,
+        "P99ms": 0.608
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant7/wallet/end-round": {
+        "N": 7,
+        "P95ms": 56.32,
+        "P99ms": 56.32
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 73.728,
+        "P99ms": 87.04
+      },
+      "tenant8/bet/event": {
+        "N": 2,
+        "P95ms": 0.952,
+        "P99ms": 0.952
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant8/wallet/end-round": {
+        "N": 8,
+        "P95ms": 65.536,
+        "P99ms": 65.536
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 70.656,
+        "P99ms": 73.728
+      },
+      "tenant9/bet/event": {
+        "N": 3,
+        "P95ms": 0.528,
+        "P99ms": 0.528
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant9/wallet/end-round": {
+        "N": 10,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 69.632,
+        "P99ms": 71.68
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "wallet/wallet/end-round": {
+        "N": 77,
+        "P95ms": 55.808,
+        "P99ms": 60.928
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 55.808,
+        "P99ms": 66.56
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 77,
+      "/wallet/play 200": 300,
+      "accepted": 300,
+      "acceptedInWindow": 295,
+      "completed": 300,
+      "completedInWindow": 294,
+      "http": 422,
+      "tenant0 HTTP": 44,
+      "tenant1 HTTP": 43,
+      "tenant2 HTTP": 40,
+      "tenant3 HTTP": 37,
+      "tenant4 HTTP": 41,
+      "tenant5 HTTP": 44,
+      "tenant6 HTTP": 45,
+      "tenant7 HTTP": 43,
+      "tenant8 HTTP": 41,
+      "tenant9 HTTP": 44
+    },
+    "Queue": [
+      {
+        "AtMS": 980,
+        "Accepted": 93,
+        "Completed": 89,
+        "Pending": 9,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1975,
+        "Accepted": 192,
+        "Completed": 190,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2977,
+        "Accepted": 293,
+        "Completed": 291,
+        "Pending": 7,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3087,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 3099672,
+      "Storage": 2080768,
+      "RSSKiB": 49252,
+      "CPUus": 1246335,
+      "GC": 60,
+      "PauseNS": 12048373
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 77,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:11:40.716299375Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "unlimited",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 2000,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 772,
+    "ElapsedMS": 7975,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3741,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 94,
+        "P95ms": 68.608,
+        "P99ms": 87.04
+      },
+      "command/wallet/play": {
+        "N": 300,
+        "P95ms": 5046.272,
+        "P99ms": 5046.272
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 6.912,
+        "P99ms": 20.736
+      },
+      "full/wallet/balance": {
+        "N": 14,
+        "P95ms": 72.704,
+        "P99ms": 72.704
+      },
+      "full/wallet/end-round": {
+        "N": 94,
+        "P95ms": 68.608,
+        "P99ms": 87.04
+      },
+      "full/wallet/play": {
+        "N": 300,
+        "P95ms": 68.608,
+        "P99ms": 83.968
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 5.44,
+        "P99ms": 16.384
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 10.368,
+        "P99ms": 10.368
+      },
+      "internal/wallet/end-round": {
+        "N": 94,
+        "P95ms": 6.208,
+        "P99ms": 26.624
+      },
+      "internal/wallet/play": {
+        "N": 382,
+        "P95ms": 8.704,
+        "P99ms": 27.392
+      },
+      "peers/bet/event": {
+        "N": 30,
+        "P95ms": 6.912,
+        "P99ms": 20.736
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 72.704,
+        "P99ms": 72.704
+      },
+      "peers/wallet/end-round": {
+        "N": 85,
+        "P95ms": 67.584,
+        "P99ms": 87.04
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 70.656,
+        "P99ms": 90.112
+      },
+      "tenant0/wallet/end-round": {
+        "N": 9,
+        "P95ms": 68.608,
+        "P99ms": 68.608
+      },
+      "tenant0/wallet/play": {
+        "N": 30,
+        "P95ms": 3.264,
+        "P99ms": 5.248
+      },
+      "tenant1/bet/event": {
+        "N": 1,
+        "P95ms": 20.736,
+        "P99ms": 20.736
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 53.248,
+        "P99ms": 53.248
+      },
+      "tenant1/wallet/end-round": {
+        "N": 9,
+        "P95ms": 63.488,
+        "P99ms": 63.488
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 83.968,
+        "P99ms": 96.256
+      },
+      "tenant2/bet/event": {
+        "N": 3,
+        "P95ms": 6.912,
+        "P99ms": 6.912
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 55.296,
+        "P99ms": 55.296
+      },
+      "tenant2/wallet/end-round": {
+        "N": 12,
+        "P95ms": 81.92,
+        "P99ms": 81.92
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 74.752,
+        "P99ms": 79.872
+      },
+      "tenant3/bet/event": {
+        "N": 2,
+        "P95ms": 1.296,
+        "P99ms": 1.296
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant3/wallet/end-round": {
+        "N": 9,
+        "P95ms": 57.344,
+        "P99ms": 57.344
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 70.656,
+        "P99ms": 93.184
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant4/wallet/end-round": {
+        "N": 4,
+        "P95ms": 54.272,
+        "P99ms": 54.272
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 68.608
+      },
+      "tenant5/bet/event": {
+        "N": 11,
+        "P95ms": 0.928,
+        "P99ms": 0.928
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 72.704,
+        "P99ms": 72.704
+      },
+      "tenant5/wallet/end-round": {
+        "N": 13,
+        "P95ms": 73.728,
+        "P99ms": 73.728
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 80.896,
+        "P99ms": 90.112
+      },
+      "tenant6/bet/event": {
+        "N": 6,
+        "P95ms": 1.12,
+        "P99ms": 1.12
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant6/wallet/end-round": {
+        "N": 9,
+        "P95ms": 58.88,
+        "P99ms": 58.88
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 64,
+        "P99ms": 74.752
+      },
+      "tenant7/bet/event": {
+        "N": 4,
+        "P95ms": 2.56,
+        "P99ms": 2.56
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant7/wallet/end-round": {
+        "N": 9,
+        "P95ms": 87.04,
+        "P99ms": 87.04
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 64.512,
+        "P99ms": 71.68
+      },
+      "tenant8/bet/event": {
+        "N": 2,
+        "P95ms": 0.5,
+        "P99ms": 0.5
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant8/wallet/end-round": {
+        "N": 11,
+        "P95ms": 69.632,
+        "P99ms": 69.632
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 62.464,
+        "P99ms": 83.968
+      },
+      "tenant9/bet/event": {
+        "N": 1,
+        "P95ms": 0.38,
+        "P99ms": 0.38
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant9/wallet/end-round": {
+        "N": 9,
+        "P95ms": 55.296,
+        "P99ms": 55.296
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 72.704,
+        "P99ms": 78.848
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 2015.232,
+        "P99ms": 2015.232
+      },
+      "wallet/wallet/end-round": {
+        "N": 94,
+        "P95ms": 61.44,
+        "P99ms": 79.872
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 2015.232,
+        "P99ms": 2015.232
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 14,
+      "/wallet/balance 503": 1,
+      "/wallet/end-round 200": 94,
+      "/wallet/play 200": 300,
+      "/wallet/play 202": 82,
+      "accepted": 300,
+      "acceptedInWindow": 265,
+      "completed": 300,
+      "completedInWindow": 262,
+      "errors": 1,
+      "http": 521,
+      "tenant0 HTTP": 122,
+      "tenant0 errors": 1,
+      "tenant1 HTTP": 42,
+      "tenant2 HTTP": 47,
+      "tenant3 HTTP": 43,
+      "tenant4 HTTP": 36,
+      "tenant5 HTTP": 56,
+      "tenant6 HTTP": 46,
+      "tenant7 HTTP": 44,
+      "tenant8 HTTP": 44,
+      "tenant9 HTTP": 41,
+      "walletTimeouts": 19
+    },
+    "Queue": [
+      {
+        "AtMS": 979,
+        "Accepted": 83,
+        "Completed": 81,
+        "Pending": 17,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1977,
+        "Accepted": 172,
+        "Completed": 171,
+        "Pending": 27,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2975,
+        "Accepted": 263,
+        "Completed": 258,
+        "Pending": 39,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3977,
+        "Accepted": 270,
+        "Completed": 270,
+        "Pending": 30,
+        "Due": 1,
+        "LockWaits": 0,
+        "LagMS": 58.294
+      },
+      {
+        "AtMS": 4982,
+        "Accepted": 272,
+        "Completed": 272,
+        "Pending": 22,
+        "Due": 8,
+        "LockWaits": 0,
+        "LagMS": 578.247
+      },
+      {
+        "AtMS": 5985,
+        "Accepted": 284,
+        "Completed": 284,
+        "Pending": 13,
+        "Due": 7,
+        "LockWaits": 0,
+        "LagMS": 569.51
+      },
+      {
+        "AtMS": 6976,
+        "Accepted": 292,
+        "Completed": 291,
+        "Pending": 5,
+        "Due": 3,
+        "LockWaits": 0,
+        "LagMS": 836.829
+      },
+      {
+        "AtMS": 7975,
+        "Accepted": 300,
+        "Completed": 299,
+        "Pending": 1,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 7976,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2363000,
+      "Storage": 1122304,
+      "RSSKiB": 46332,
+      "CPUus": 1247656,
+      "GC": 11,
+      "PauseNS": 3565710
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 94,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play",
+      "/wallet/end-round",
+      "throughput"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:11:52.927264256Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "slow",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 2000,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 737,
+    "ElapsedMS": 7510,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3565,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 83,
+        "P95ms": 57.856,
+        "P99ms": 70.656
+      },
+      "command/wallet/play": {
+        "N": 278,
+        "P95ms": 64,
+        "P99ms": 5046.272
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 0.696,
+        "P99ms": 2.976
+      },
+      "full/wallet/balance": {
+        "N": 14,
+        "P95ms": 59.904,
+        "P99ms": 59.904
+      },
+      "full/wallet/end-round": {
+        "N": 83,
+        "P95ms": 57.856,
+        "P99ms": 70.656
+      },
+      "full/wallet/play": {
+        "N": 278,
+        "P95ms": 60.416,
+        "P99ms": 69.632
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 0.584,
+        "P99ms": 2.784
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 4.288,
+        "P99ms": 4.288
+      },
+      "internal/wallet/end-round": {
+        "N": 83,
+        "P95ms": 3.296,
+        "P99ms": 13.568
+      },
+      "internal/wallet/play": {
+        "N": 322,
+        "P95ms": 6.08,
+        "P99ms": 9.984
+      },
+      "peers/bet/event": {
+        "N": 30,
+        "P95ms": 0.696,
+        "P99ms": 2.976
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 59.904,
+        "P99ms": 59.904
+      },
+      "peers/wallet/end-round": {
+        "N": 81,
+        "P95ms": 57.856,
+        "P99ms": 70.656
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 60.416,
+        "P99ms": 69.632
+      },
+      "tenant0/wallet/end-round": {
+        "N": 2,
+        "P95ms": 57.344,
+        "P99ms": 57.344
+      },
+      "tenant0/wallet/play": {
+        "N": 8,
+        "P95ms": 3.104,
+        "P99ms": 3.104
+      },
+      "tenant1/bet/event": {
+        "N": 3,
+        "P95ms": 0.568,
+        "P99ms": 0.568
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 59.904,
+        "P99ms": 59.904
+      },
+      "tenant1/wallet/end-round": {
+        "N": 11,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 62.464,
+        "P99ms": 69.632
+      },
+      "tenant2/bet/event": {
+        "N": 2,
+        "P95ms": 0.512,
+        "P99ms": 0.512
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant2/wallet/end-round": {
+        "N": 9,
+        "P95ms": 58.368,
+        "P99ms": 58.368
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 60.928,
+        "P99ms": 67.584
+      },
+      "tenant3/bet/event": {
+        "N": 1,
+        "P95ms": 0.448,
+        "P99ms": 0.448
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant3/wallet/end-round": {
+        "N": 7,
+        "P95ms": 57.344,
+        "P99ms": 57.344
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 57.344,
+        "P99ms": 59.904
+      },
+      "tenant4/bet/event": {
+        "N": 2,
+        "P95ms": 0.544,
+        "P99ms": 0.544
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant4/wallet/end-round": {
+        "N": 8,
+        "P95ms": 70.656,
+        "P99ms": 70.656
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 60.416,
+        "P99ms": 60.928
+      },
+      "tenant5/bet/event": {
+        "N": 11,
+        "P95ms": 2.976,
+        "P99ms": 2.976
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 52.736,
+        "P99ms": 52.736
+      },
+      "tenant5/wallet/end-round": {
+        "N": 12,
+        "P95ms": 60.928,
+        "P99ms": 60.928
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 65.536,
+        "P99ms": 69.632
+      },
+      "tenant6/bet/event": {
+        "N": 8,
+        "P95ms": 0.68,
+        "P99ms": 0.68
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant6/wallet/end-round": {
+        "N": 8,
+        "P95ms": 56.32,
+        "P99ms": 56.32
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 61.952,
+        "P99ms": 63.488
+      },
+      "tenant7/bet/event": {
+        "N": 1,
+        "P95ms": 0.56,
+        "P99ms": 0.56
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant7/wallet/end-round": {
+        "N": 7,
+        "P95ms": 55.808,
+        "P99ms": 55.808
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant8/bet/event": {
+        "N": 2,
+        "P95ms": 0.396,
+        "P99ms": 0.396
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 50.688,
+        "P99ms": 50.688
+      },
+      "tenant8/wallet/end-round": {
+        "N": 12,
+        "P95ms": 55.296,
+        "P99ms": 55.296
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 58.88,
+        "P99ms": 72.704
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant9/wallet/end-round": {
+        "N": 7,
+        "P95ms": 57.856,
+        "P99ms": 57.856
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 60.416,
+        "P99ms": 63.488
+      },
+      "wallet/wallet/balance": {
+        "N": 14,
+        "P95ms": 53.76,
+        "P99ms": 53.76
+      },
+      "wallet/wallet/end-round": {
+        "N": 83,
+        "P95ms": 54.272,
+        "P99ms": 56.832
+      },
+      "wallet/wallet/play": {
+        "N": 278,
+        "P95ms": 55.296,
+        "P99ms": 2015.232
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 14,
+      "/wallet/balance 503": 1,
+      "/wallet/end-round 200": 83,
+      "/wallet/play 200": 278,
+      "/wallet/play 202": 16,
+      "/wallet/play 503": 28,
+      "accepted": 278,
+      "acceptedInWindow": 265,
+      "completed": 278,
+      "completedInWindow": 264,
+      "errors": 29,
+      "http": 450,
+      "tenant0 HTTP": 55,
+      "tenant0 errors": 29,
+      "tenant1 HTTP": 46,
+      "tenant2 HTTP": 43,
+      "tenant3 HTTP": 40,
+      "tenant4 HTTP": 42,
+      "tenant5 HTTP": 55,
+      "tenant6 HTTP": 47,
+      "tenant7 HTTP": 39,
+      "tenant8 HTTP": 45,
+      "tenant9 HTTP": 38,
+      "walletTimeouts": 4
+    },
+    "Queue": [
+      {
+        "AtMS": 978,
+        "Accepted": 83,
+        "Completed": 79,
+        "Pending": 13,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1975,
+        "Accepted": 172,
+        "Completed": 171,
+        "Pending": 11,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2978,
+        "Accepted": 263,
+        "Completed": 262,
+        "Pending": 14,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3977,
+        "Accepted": 270,
+        "Completed": 270,
+        "Pending": 4,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 4986,
+        "Accepted": 272,
+        "Completed": 272,
+        "Pending": 4,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 5979,
+        "Accepted": 274,
+        "Completed": 274,
+        "Pending": 4,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 6989,
+        "Accepted": 274,
+        "Completed": 274,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 7510,
+        "Accepted": 278,
+        "Completed": 278,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2103096,
+      "Storage": 991232,
+      "RSSKiB": 42624,
+      "CPUus": 856215,
+      "GC": 9,
+      "PauseNS": 1007916
+    },
+    "Journal": {
+      "Rounds": 278,
+      "Closed": 278,
+      "Bets": 278,
+      "Wins": 83,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "throughput"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:12:05.166252178Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "fault",
+      "Rate": 100,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 500,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 100,
+      "DuplicateEvery": 10,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 878,
+    "ElapsedMS": 4330,
+    "Missed": 0,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 3,
+    "BytesPerRound": 3604,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 85,
+        "P95ms": 67.584,
+        "P99ms": 73.728
+      },
+      "command/wallet/play": {
+        "N": 330,
+        "P95ms": 79.872,
+        "P99ms": 119.808
+      },
+      "full/bet/event": {
+        "N": 30,
+        "P95ms": 5.952,
+        "P99ms": 7.872
+      },
+      "full/wallet/balance": {
+        "N": 15,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "full/wallet/end-round": {
+        "N": 85,
+        "P95ms": 67.584,
+        "P99ms": 73.728
+      },
+      "full/wallet/play": {
+        "N": 330,
+        "P95ms": 76.8,
+        "P99ms": 105.472
+      },
+      "internal/bet/event": {
+        "N": 30,
+        "P95ms": 4.352,
+        "P99ms": 7.744
+      },
+      "internal/wallet/balance": {
+        "N": 15,
+        "P95ms": 9.984,
+        "P99ms": 9.984
+      },
+      "internal/wallet/end-round": {
+        "N": 85,
+        "P95ms": 9.6,
+        "P99ms": 21.248
+      },
+      "internal/wallet/play": {
+        "N": 337,
+        "P95ms": 18.176,
+        "P99ms": 32
+      },
+      "peers/bet/event": {
+        "N": 29,
+        "P95ms": 5.952,
+        "P99ms": 7.872
+      },
+      "peers/wallet/balance": {
+        "N": 14,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "peers/wallet/end-round": {
+        "N": 80,
+        "P95ms": 67.584,
+        "P99ms": 73.728
+      },
+      "peers/wallet/play": {
+        "N": 270,
+        "P95ms": 76.8,
+        "P99ms": 105.472
+      },
+      "tenant0/bet/event": {
+        "N": 1,
+        "P95ms": 0.468,
+        "P99ms": 0.468
+      },
+      "tenant0/wallet/balance": {
+        "N": 1,
+        "P95ms": 55.296,
+        "P99ms": 55.296
+      },
+      "tenant0/wallet/end-round": {
+        "N": 5,
+        "P95ms": 61.44,
+        "P99ms": 61.44
+      },
+      "tenant0/wallet/play": {
+        "N": 60,
+        "P95ms": 64.512,
+        "P99ms": 115.712
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant1/wallet/end-round": {
+        "N": 9,
+        "P95ms": 59.904,
+        "P99ms": 59.904
+      },
+      "tenant1/wallet/play": {
+        "N": 30,
+        "P95ms": 71.68,
+        "P99ms": 119.808
+      },
+      "tenant2/bet/event": {
+        "N": 1,
+        "P95ms": 0.44,
+        "P99ms": 0.44
+      },
+      "tenant2/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant2/wallet/end-round": {
+        "N": 9,
+        "P95ms": 62.976,
+        "P99ms": 62.976
+      },
+      "tenant2/wallet/play": {
+        "N": 30,
+        "P95ms": 79.872,
+        "P99ms": 103.424
+      },
+      "tenant3/bet/event": {
+        "N": 4,
+        "P95ms": 5.952,
+        "P99ms": 5.952
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant3/wallet/end-round": {
+        "N": 10,
+        "P95ms": 61.44,
+        "P99ms": 61.44
+      },
+      "tenant3/wallet/play": {
+        "N": 30,
+        "P95ms": 83.968,
+        "P99ms": 105.472
+      },
+      "tenant4/bet/event": {
+        "N": 1,
+        "P95ms": 4.544,
+        "P99ms": 4.544
+      },
+      "tenant4/wallet/balance": {
+        "N": 2,
+        "P95ms": 53.76,
+        "P99ms": 53.76
+      },
+      "tenant4/wallet/end-round": {
+        "N": 8,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant4/wallet/play": {
+        "N": 30,
+        "P95ms": 98.304,
+        "P99ms": 107.52
+      },
+      "tenant5/bet/event": {
+        "N": 3,
+        "P95ms": 1.472,
+        "P99ms": 1.472
+      },
+      "tenant5/wallet/balance": {
+        "N": 2,
+        "P95ms": 51.712,
+        "P99ms": 51.712
+      },
+      "tenant5/wallet/end-round": {
+        "N": 4,
+        "P95ms": 60.416,
+        "P99ms": 60.416
+      },
+      "tenant5/wallet/play": {
+        "N": 30,
+        "P95ms": 83.968,
+        "P99ms": 97.28
+      },
+      "tenant6/bet/event": {
+        "N": 6,
+        "P95ms": 2.032,
+        "P99ms": 2.032
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant6/wallet/end-round": {
+        "N": 10,
+        "P95ms": 72.704,
+        "P99ms": 72.704
+      },
+      "tenant6/wallet/play": {
+        "N": 30,
+        "P95ms": 76.8,
+        "P99ms": 80.896
+      },
+      "tenant7/bet/event": {
+        "N": 7,
+        "P95ms": 0.824,
+        "P99ms": 0.824
+      },
+      "tenant7/wallet/balance": {
+        "N": 1,
+        "P95ms": 54.272,
+        "P99ms": 54.272
+      },
+      "tenant7/wallet/end-round": {
+        "N": 10,
+        "P95ms": 70.656,
+        "P99ms": 70.656
+      },
+      "tenant7/wallet/play": {
+        "N": 30,
+        "P95ms": 68.608,
+        "P99ms": 70.656
+      },
+      "tenant8/bet/event": {
+        "N": 5,
+        "P95ms": 7.872,
+        "P99ms": 7.872
+      },
+      "tenant8/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant8/wallet/end-round": {
+        "N": 12,
+        "P95ms": 73.728,
+        "P99ms": 73.728
+      },
+      "tenant8/wallet/play": {
+        "N": 30,
+        "P95ms": 64.512,
+        "P99ms": 80.896
+      },
+      "tenant9/bet/event": {
+        "N": 2,
+        "P95ms": 2.176,
+        "P99ms": 2.176
+      },
+      "tenant9/wallet/balance": {
+        "N": 1,
+        "P95ms": 51.2,
+        "P99ms": 51.2
+      },
+      "tenant9/wallet/end-round": {
+        "N": 8,
+        "P95ms": 64.512,
+        "P99ms": 64.512
+      },
+      "tenant9/wallet/play": {
+        "N": 30,
+        "P95ms": 75.776,
+        "P99ms": 86.016
+      },
+      "wallet/wallet/balance": {
+        "N": 15,
+        "P95ms": 56.832,
+        "P99ms": 56.832
+      },
+      "wallet/wallet/end-round": {
+        "N": 85,
+        "P95ms": 55.808,
+        "P99ms": 67.584
+      },
+      "wallet/wallet/play": {
+        "N": 300,
+        "P95ms": 55.808,
+        "P99ms": 61.952
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 30,
+      "/wallet/balance 200": 15,
+      "/wallet/end-round 200": 85,
+      "/wallet/play 200": 330,
+      "/wallet/play 202": 7,
+      "accepted": 300,
+      "acceptedInWindow": 292,
+      "completed": 300,
+      "completedInWindow": 291,
+      "http": 467,
+      "tenant0 HTTP": 67,
+      "tenant1 HTTP": 41,
+      "tenant2 HTTP": 44,
+      "tenant3 HTTP": 46,
+      "tenant4 HTTP": 41,
+      "tenant5 HTTP": 39,
+      "tenant6 HTTP": 49,
+      "tenant7 HTTP": 51,
+      "tenant8 HTTP": 48,
+      "tenant9 HTTP": 41
+    },
+    "Queue": [
+      {
+        "AtMS": 978,
+        "Accepted": 92,
+        "Completed": 89,
+        "Pending": 8,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1977,
+        "Accepted": 191,
+        "Completed": 190,
+        "Pending": 9,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2993,
+        "Accepted": 291,
+        "Completed": 290,
+        "Pending": 9,
+        "Due": 1,
+        "LockWaits": 0,
+        "LagMS": 258.806
+      },
+      {
+        "AtMS": 3975,
+        "Accepted": 299,
+        "Completed": 299,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 4330,
+        "Accepted": 300,
+        "Completed": 300,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 2228008,
+      "Storage": 1081344,
+      "RSSKiB": 44884,
+      "CPUus": 1158179,
+      "GC": 11,
+      "PauseNS": 6800377
+    },
+    "Journal": {
+      "Rounds": 300,
+      "Closed": 300,
+      "Bets": 300,
+      "Wins": 85,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:12:17.905588004Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "step",
+      "Rate": 200,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 1000,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 1483,
+    "ElapsedMS": 3112,
+    "Missed": 152,
+    "MissedBalances": 10,
+    "MissedEvents": 16,
+    "Dropped": 0,
+    "BytesPerRound": 5193,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 141,
+        "P95ms": 364.544,
+        "P99ms": 466.944
+      },
+      "command/wallet/play": {
+        "N": 448,
+        "P95ms": 1425.408,
+        "P99ms": 1654.784
+      },
+      "full/bet/event": {
+        "N": 44,
+        "P95ms": 253.952,
+        "P99ms": 311.296
+      },
+      "full/wallet/balance": {
+        "N": 20,
+        "P95ms": 974.848,
+        "P99ms": 999.424
+      },
+      "full/wallet/end-round": {
+        "N": 141,
+        "P95ms": 364.544,
+        "P99ms": 466.944
+      },
+      "full/wallet/play": {
+        "N": 448,
+        "P95ms": 1425.408,
+        "P99ms": 1654.784
+      },
+      "internal/bet/event": {
+        "N": 44,
+        "P95ms": 200.704,
+        "P99ms": 299.008
+      },
+      "internal/wallet/balance": {
+        "N": 20,
+        "P95ms": 101.376,
+        "P99ms": 679.936
+      },
+      "internal/wallet/end-round": {
+        "N": 141,
+        "P95ms": 251.904,
+        "P99ms": 356.352
+      },
+      "internal/wallet/play": {
+        "N": 448,
+        "P95ms": 1032.192,
+        "P99ms": 1277.952
+      },
+      "peers/bet/event": {
+        "N": 36,
+        "P95ms": 278.528,
+        "P99ms": 311.296
+      },
+      "peers/wallet/balance": {
+        "N": 18,
+        "P95ms": 999.424,
+        "P99ms": 999.424
+      },
+      "peers/wallet/end-round": {
+        "N": 127,
+        "P95ms": 364.544,
+        "P99ms": 401.408
+      },
+      "peers/wallet/play": {
+        "N": 401,
+        "P95ms": 1425.408,
+        "P99ms": 1654.784
+      },
+      "tenant0/bet/event": {
+        "N": 8,
+        "P95ms": 217.088,
+        "P99ms": 217.088
+      },
+      "tenant0/wallet/balance": {
+        "N": 2,
+        "P95ms": 93.184,
+        "P99ms": 93.184
+      },
+      "tenant0/wallet/end-round": {
+        "N": 14,
+        "P95ms": 1409.024,
+        "P99ms": 1409.024
+      },
+      "tenant0/wallet/play": {
+        "N": 47,
+        "P95ms": 1392.64,
+        "P99ms": 1523.712
+      },
+      "tenant1/bet/event": {
+        "N": 6,
+        "P95ms": 278.528,
+        "P99ms": 278.528
+      },
+      "tenant1/wallet/balance": {
+        "N": 2,
+        "P95ms": 96.256,
+        "P99ms": 96.256
+      },
+      "tenant1/wallet/end-round": {
+        "N": 11,
+        "P95ms": 311.296,
+        "P99ms": 311.296
+      },
+      "tenant1/wallet/play": {
+        "N": 47,
+        "P95ms": 1376.256,
+        "P99ms": 1409.024
+      },
+      "tenant2/bet/event": {
+        "N": 3,
+        "P95ms": 59.904,
+        "P99ms": 59.904
+      },
+      "tenant2/wallet/balance": {
+        "N": 3,
+        "P95ms": 190.464,
+        "P99ms": 190.464
+      },
+      "tenant2/wallet/end-round": {
+        "N": 14,
+        "P95ms": 401.408,
+        "P99ms": 401.408
+      },
+      "tenant2/wallet/play": {
+        "N": 46,
+        "P95ms": 1523.712,
+        "P99ms": 1785.856
+      },
+      "tenant3/bet/event": {
+        "N": 4,
+        "P95ms": 249.856,
+        "P99ms": 249.856
+      },
+      "tenant3/wallet/balance": {
+        "N": 2,
+        "P95ms": 999.424,
+        "P99ms": 999.424
+      },
+      "tenant3/wallet/end-round": {
+        "N": 17,
+        "P95ms": 376.832,
+        "P99ms": 376.832
+      },
+      "tenant3/wallet/play": {
+        "N": 44,
+        "P95ms": 1474.56,
+        "P99ms": 1572.864
+      },
+      "tenant4/bet/event": {
+        "N": 4,
+        "P95ms": 311.296,
+        "P99ms": 311.296
+      },
+      "tenant4/wallet/balance": {
+        "N": 3,
+        "P95ms": 974.848,
+        "P99ms": 974.848
+      },
+      "tenant4/wallet/end-round": {
+        "N": 11,
+        "P95ms": 466.944,
+        "P99ms": 466.944
+      },
+      "tenant4/wallet/play": {
+        "N": 44,
+        "P95ms": 1376.256,
+        "P99ms": 1441.792
+      },
+      "tenant5/bet/event": {
+        "N": 3,
+        "P95ms": 219.136,
+        "P99ms": 219.136
+      },
+      "tenant5/wallet/balance": {
+        "N": 1,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant5/wallet/end-round": {
+        "N": 13,
+        "P95ms": 380.928,
+        "P99ms": 380.928
+      },
+      "tenant5/wallet/play": {
+        "N": 42,
+        "P95ms": 1343.488,
+        "P99ms": 1736.704
+      },
+      "tenant6/bet/event": {
+        "N": 1,
+        "P95ms": 204.8,
+        "P99ms": 204.8
+      },
+      "tenant6/wallet/balance": {
+        "N": 1,
+        "P95ms": 56.32,
+        "P99ms": 56.32
+      },
+      "tenant6/wallet/end-round": {
+        "N": 13,
+        "P95ms": 335.872,
+        "P99ms": 335.872
+      },
+      "tenant6/wallet/play": {
+        "N": 43,
+        "P95ms": 1425.408,
+        "P99ms": 1654.784
+      },
+      "tenant7/bet/event": {
+        "N": 3,
+        "P95ms": 139.264,
+        "P99ms": 139.264
+      },
+      "tenant7/wallet/balance": {
+        "N": 2,
+        "P95ms": 215.04,
+        "P99ms": 215.04
+      },
+      "tenant7/wallet/end-round": {
+        "N": 15,
+        "P95ms": 348.16,
+        "P99ms": 348.16
+      },
+      "tenant7/wallet/play": {
+        "N": 45,
+        "P95ms": 1392.64,
+        "P99ms": 1605.632
+      },
+      "tenant8/bet/event": {
+        "N": 5,
+        "P95ms": 137.216,
+        "P99ms": 137.216
+      },
+      "tenant8/wallet/balance": {
+        "N": 2,
+        "P95ms": 137.216,
+        "P99ms": 137.216
+      },
+      "tenant8/wallet/end-round": {
+        "N": 17,
+        "P95ms": 389.12,
+        "P99ms": 389.12
+      },
+      "tenant8/wallet/play": {
+        "N": 44,
+        "P95ms": 1490.944,
+        "P99ms": 1687.552
+      },
+      "tenant9/bet/event": {
+        "N": 7,
+        "P95ms": 196.608,
+        "P99ms": 196.608
+      },
+      "tenant9/wallet/balance": {
+        "N": 2,
+        "P95ms": 113.664,
+        "P99ms": 113.664
+      },
+      "tenant9/wallet/end-round": {
+        "N": 16,
+        "P95ms": 303.104,
+        "P99ms": 303.104
+      },
+      "tenant9/wallet/play": {
+        "N": 46,
+        "P95ms": 1507.328,
+        "P99ms": 1589.248
+      },
+      "wallet/wallet/balance": {
+        "N": 20,
+        "P95ms": 190.464,
+        "P99ms": 307.2
+      },
+      "wallet/wallet/end-round": {
+        "N": 141,
+        "P95ms": 118.784,
+        "P99ms": 165.888
+      },
+      "wallet/wallet/play": {
+        "N": 448,
+        "P95ms": 462.848,
+        "P99ms": 1015.808
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 44,
+      "/wallet/balance 200": 20,
+      "/wallet/end-round 200": 141,
+      "/wallet/play 200": 448,
+      "accepted": 448,
+      "acceptedInWindow": 436,
+      "completed": 448,
+      "completedInWindow": 432,
+      "http": 653,
+      "tenant0 HTTP": 71,
+      "tenant1 HTTP": 66,
+      "tenant2 HTTP": 66,
+      "tenant3 HTTP": 67,
+      "tenant4 HTTP": 62,
+      "tenant5 HTTP": 59,
+      "tenant6 HTTP": 58,
+      "tenant7 HTTP": 65,
+      "tenant8 HTTP": 68,
+      "tenant9 HTTP": 71
+    },
+    "Queue": [
+      {
+        "AtMS": 1259,
+        "Accepted": 12,
+        "Completed": 10,
+        "Pending": 62,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1984,
+        "Accepted": 171,
+        "Completed": 120,
+        "Pending": 81,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2978,
+        "Accepted": 432,
+        "Completed": 426,
+        "Pending": 17,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3113,
+        "Accepted": 448,
+        "Completed": 448,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 3454288,
+      "Storage": 2326528,
+      "RSSKiB": 77108,
+      "CPUus": 2833474,
+      "GC": 10,
+      "PauseNS": 105219293
+    },
+    "Journal": {
+      "Rounds": 448,
+      "Closed": 448,
+      "Bets": 448,
+      "Wins": 141,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play",
+      "/wallet/end-round",
+      "throughput"
+    ]
+  },
+  {
+    "Started": "2026-12-22T12:12:29.970930051Z",
+    "Go": "go1.27.5",
+    "Arch": "arm64",
+    "Postgres": "17.8",
+    "Profile": {
+      "Name": "step",
+      "Rate": 400,
+      "Seconds": 3,
+      "Replicas": 2,
+      "Players": 2000,
+      "Tenants": 10,
+      "Games": 10,
+      "Rows": 1000,
+      "DelayMS": 50,
+      "SlowMS": 0,
+      "LossEvery": 0,
+      "DuplicateEvery": 0,
+      "LargeEvery": 100,
+      "Warm": true
+    },
+    "SetupMS": 1017,
+    "ElapsedMS": 3087,
+    "Missed": 3,
+    "MissedBalances": 0,
+    "MissedEvents": 0,
+    "Dropped": 0,
+    "BytesPerRound": 3367,
+    "Latency": {
+      "command/wallet/end-round": {
+        "N": 360,
+        "P95ms": 103.424,
+        "P99ms": 210.944
+      },
+      "command/wallet/play": {
+        "N": 1197,
+        "P95ms": 258.048,
+        "P99ms": 376.832
+      },
+      "full/bet/event": {
+        "N": 120,
+        "P95ms": 60.928,
+        "P99ms": 83.968
+      },
+      "full/wallet/balance": {
+        "N": 60,
+        "P95ms": 123.904,
+        "P99ms": 190.464
+      },
+      "full/wallet/end-round": {
+        "N": 360,
+        "P95ms": 103.424,
+        "P99ms": 210.944
+      },
+      "full/wallet/play": {
+        "N": 1197,
+        "P95ms": 258.048,
+        "P99ms": 376.832
+      },
+      "internal/bet/event": {
+        "N": 120,
+        "P95ms": 53.76,
+        "P99ms": 66.56
+      },
+      "internal/wallet/balance": {
+        "N": 60,
+        "P95ms": 25.088,
+        "P99ms": 32.768
+      },
+      "internal/wallet/end-round": {
+        "N": 360,
+        "P95ms": 40.96,
+        "P99ms": 123.904
+      },
+      "internal/wallet/play": {
+        "N": 1197,
+        "P95ms": 137.216,
+        "P99ms": 200.704
+      },
+      "peers/bet/event": {
+        "N": 107,
+        "P95ms": 60.928,
+        "P99ms": 83.968
+      },
+      "peers/wallet/balance": {
+        "N": 54,
+        "P95ms": 129.024,
+        "P99ms": 190.464
+      },
+      "peers/wallet/end-round": {
+        "N": 333,
+        "P95ms": 101.376,
+        "P99ms": 196.608
+      },
+      "peers/wallet/play": {
+        "N": 1077,
+        "P95ms": 266.24,
+        "P99ms": 376.832
+      },
+      "tenant0/bet/event": {
+        "N": 13,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant0/wallet/balance": {
+        "N": 6,
+        "P95ms": 87.04,
+        "P99ms": 87.04
+      },
+      "tenant0/wallet/end-round": {
+        "N": 27,
+        "P95ms": 117.76,
+        "P99ms": 233.472
+      },
+      "tenant0/wallet/play": {
+        "N": 120,
+        "P95ms": 239.616,
+        "P99ms": 339.968
+      },
+      "tenant1/bet/event": {
+        "N": 22,
+        "P95ms": 25.6,
+        "P99ms": 41.984
+      },
+      "tenant1/wallet/balance": {
+        "N": 6,
+        "P95ms": 88.064,
+        "P99ms": 88.064
+      },
+      "tenant1/wallet/end-round": {
+        "N": 42,
+        "P95ms": 97.28,
+        "P99ms": 115.712
+      },
+      "tenant1/wallet/play": {
+        "N": 120,
+        "P95ms": 282.624,
+        "P99ms": 339.968
+      },
+      "tenant2/bet/event": {
+        "N": 7,
+        "P95ms": 66.56,
+        "P99ms": 66.56
+      },
+      "tenant2/wallet/balance": {
+        "N": 6,
+        "P95ms": 110.592,
+        "P99ms": 110.592
+      },
+      "tenant2/wallet/end-round": {
+        "N": 34,
+        "P95ms": 107.52,
+        "P99ms": 225.28
+      },
+      "tenant2/wallet/play": {
+        "N": 120,
+        "P95ms": 294.912,
+        "P99ms": 372.736
+      },
+      "tenant3/bet/event": {
+        "N": 10,
+        "P95ms": 84.992,
+        "P99ms": 84.992
+      },
+      "tenant3/wallet/balance": {
+        "N": 6,
+        "P95ms": 190.464,
+        "P99ms": 190.464
+      },
+      "tenant3/wallet/end-round": {
+        "N": 35,
+        "P95ms": 116.736,
+        "P99ms": 130.048
+      },
+      "tenant3/wallet/play": {
+        "N": 119,
+        "P95ms": 247.808,
+        "P99ms": 344.064
+      },
+      "tenant4/bet/event": {
+        "N": 9,
+        "P95ms": 53.76,
+        "P99ms": 53.76
+      },
+      "tenant4/wallet/balance": {
+        "N": 6,
+        "P95ms": 97.28,
+        "P99ms": 97.28
+      },
+      "tenant4/wallet/end-round": {
+        "N": 42,
+        "P95ms": 97.28,
+        "P99ms": 196.608
+      },
+      "tenant4/wallet/play": {
+        "N": 119,
+        "P95ms": 239.616,
+        "P99ms": 331.776
+      },
+      "tenant5/bet/event": {
+        "N": 8,
+        "P95ms": 52.224,
+        "P99ms": 52.224
+      },
+      "tenant5/wallet/balance": {
+        "N": 6,
+        "P95ms": 123.904,
+        "P99ms": 123.904
+      },
+      "tenant5/wallet/end-round": {
+        "N": 41,
+        "P95ms": 99.328,
+        "P99ms": 210.944
+      },
+      "tenant5/wallet/play": {
+        "N": 119,
+        "P95ms": 245.76,
+        "P99ms": 331.776
+      },
+      "tenant6/bet/event": {
+        "N": 3,
+        "P95ms": 71.68,
+        "P99ms": 71.68
+      },
+      "tenant6/wallet/balance": {
+        "N": 6,
+        "P95ms": 161.792,
+        "P99ms": 161.792
+      },
+      "tenant6/wallet/end-round": {
+        "N": 32,
+        "P95ms": 89.088,
+        "P99ms": 165.888
+      },
+      "tenant6/wallet/play": {
+        "N": 120,
+        "P95ms": 237.568,
+        "P99ms": 385.024
+      },
+      "tenant7/bet/event": {
+        "N": 10,
+        "P95ms": 83.968,
+        "P99ms": 83.968
+      },
+      "tenant7/wallet/balance": {
+        "N": 6,
+        "P95ms": 129.024,
+        "P99ms": 129.024
+      },
+      "tenant7/wallet/end-round": {
+        "N": 40,
+        "P95ms": 78.848,
+        "P99ms": 116.736
+      },
+      "tenant7/wallet/play": {
+        "N": 120,
+        "P95ms": 270.336,
+        "P99ms": 344.064
+      },
+      "tenant8/bet/event": {
+        "N": 14,
+        "P95ms": 60.928,
+        "P99ms": 60.928
+      },
+      "tenant8/wallet/balance": {
+        "N": 6,
+        "P95ms": 83.968,
+        "P99ms": 83.968
+      },
+      "tenant8/wallet/end-round": {
+        "N": 34,
+        "P95ms": 137.216,
+        "P99ms": 225.28
+      },
+      "tenant8/wallet/play": {
+        "N": 120,
+        "P95ms": 266.24,
+        "P99ms": 389.12
+      },
+      "tenant9/bet/event": {
+        "N": 24,
+        "P95ms": 1.184,
+        "P99ms": 1.296
+      },
+      "tenant9/wallet/balance": {
+        "N": 6,
+        "P95ms": 92.16,
+        "P99ms": 92.16
+      },
+      "tenant9/wallet/end-round": {
+        "N": 33,
+        "P95ms": 76.8,
+        "P99ms": 118.784
+      },
+      "tenant9/wallet/play": {
+        "N": 120,
+        "P95ms": 231.424,
+        "P99ms": 376.832
+      },
+      "wallet/wallet/balance": {
+        "N": 60,
+        "P95ms": 97.28,
+        "P99ms": 149.504
+      },
+      "wallet/wallet/end-round": {
+        "N": 360,
+        "P95ms": 64.512,
+        "P99ms": 70.656
+      },
+      "wallet/wallet/play": {
+        "N": 1197,
+        "P95ms": 108.544,
+        "P99ms": 169.984
+      }
+    },
+    "Counts": {
+      "/bet/event 200": 120,
+      "/wallet/balance 200": 60,
+      "/wallet/end-round 200": 360,
+      "/wallet/play 200": 1197,
+      "accepted": 1197,
+      "acceptedInWindow": 1176,
+      "completed": 1197,
+      "completedInWindow": 1168,
+      "http": 1737,
+      "tenant0 HTTP": 166,
+      "tenant1 HTTP": 190,
+      "tenant2 HTTP": 167,
+      "tenant3 HTTP": 170,
+      "tenant4 HTTP": 176,
+      "tenant5 HTTP": 174,
+      "tenant6 HTTP": 161,
+      "tenant7 HTTP": 176,
+      "tenant8 HTTP": 174,
+      "tenant9 HTTP": 183
+    },
+    "Queue": [
+      {
+        "AtMS": 977,
+        "Accepted": 367,
+        "Completed": 360,
+        "Pending": 28,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 1979,
+        "Accepted": 767,
+        "Completed": 757,
+        "Pending": 32,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 2978,
+        "Accepted": 1167,
+        "Completed": 1161,
+        "Pending": 27,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      },
+      {
+        "AtMS": 3088,
+        "Accepted": 1197,
+        "Completed": 1197,
+        "Pending": 0,
+        "Due": 0,
+        "LockWaits": 0,
+        "LagMS": 0
+      }
+    ],
+    "Resources": {
+      "WAL": 9367440,
+      "Storage": 4030464,
+      "RSSKiB": 87004,
+      "CPUus": 4350388,
+      "GC": 16,
+      "PauseNS": 47988169
+    },
+    "Journal": {
+      "Rounds": 1197,
+      "Closed": 1197,
+      "Bets": 1197,
+      "Wins": 360,
+      "Mismatch": 0,
+      "Unfinished": 0,
+      "Invalid": 0
+    },
+    "Violations": [
+      "/wallet/play",
+      "/wallet/end-round",
+      "throughput"
+    ]
+  }
+]

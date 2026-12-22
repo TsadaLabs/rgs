@@ -1,0 +1,192 @@
+openapi: 3.0.3
+info:
+  title: Open RGS operator API
+  version: 0.1.0
+  license:
+    name: AGPL-3.0-only
+    url: https://spdx.org/licenses/AGPL-3.0-only.html
+  description: |
+    HTTPS. Use the RFC 9421 profile in docs/contracts.md with Signature,
+    Signature-Input and (for POST) Content-Digest. Re-sign retries with a fresh
+    nonce. Identity binds environment, operator and direction.
+security:
+  - Signature: []
+    SignatureInput: []
+    OperatorID: []
+paths:
+  /v1/games:
+    get:
+      operationId: games
+      parameters:
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200':
+          description: Games available to this operator
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  next_cursor: {type: string}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [game_id, modes, currencies, devices, demo, thumbnail]
+                      properties:
+                        game_id: {type: string}
+                        modes: {type: array, items: {type: string}}
+                        currencies: {type: array, items: {type: string}}
+                        devices: {type: array, items: {type: string}}
+                        demo: {type: boolean}
+                        thumbnail: {type: string, format: uri}
+        default: {$ref: '#/components/responses/Error'}
+  /v1/games/init:
+    post:
+      operationId: launch
+      parameters:
+        - {$ref: '#/components/parameters/Command'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {game_id: demo-orchard, player_id: player-42, session_id: operator-session-9, currency: USD, language: en, device: mobile, country: CA}
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Launch'}
+                - type: object
+                  required: [player_id, session_id, country]
+                  properties:
+                    player_id: {$ref: '#/components/schemas/ID'}
+                    session_id: {$ref: '#/components/schemas/ID'}
+                    country: {type: string, pattern: '^[A-Z]{2}$'}
+      responses:
+        '200': {$ref: '#/components/responses/Launch'}
+        '409': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /v1/games/init-demo:
+    post:
+      operationId: launchDemo
+      parameters:
+        - {$ref: '#/components/parameters/Command'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Launch'}
+      responses:
+        '200': {$ref: '#/components/responses/Launch'}
+        default: {$ref: '#/components/responses/Error'}
+  /v1/rounds/{round_id}:
+    get:
+      operationId: round
+      parameters:
+        - {in: path, name: round_id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Scoped status and references
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [round_id, status, transactions]
+                properties:
+                  round_id: {type: string}
+                  replay_url: {type: string, format: uri, description: Five minute link for an open or closed round}
+                  status: {type: string, enum: [BET_PENDING, REJECTED, OPEN, CLOSED, WIN_PENDING, HELD, REFUND_PENDING, REFUNDED]}
+                  transactions: {type: array, items: {$ref: '#/components/schemas/Transaction'}}
+        default: {$ref: '#/components/responses/Error'}
+  /v1/transactions:
+    get:
+      operationId: journal
+      description: Stable snapshot of [from, to) in UTC, up to 31 days. Keep both bounds on subsequent pages. Up to 100 operations per page. Cursors expire after 15 minutes.
+      parameters:
+        - {in: query, name: from, required: true, schema: {type: string, format: date-time}}
+        - {in: query, name: to, required: true, schema: {type: string, format: date-time}}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200':
+          description: Reconciliation page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Transaction'}}
+                  next_cursor: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /v1/self-validate:
+    post:
+      operationId: validateSandbox
+      description: Signed sandbox only. The test launcher provisions a dedicated 100.00 fixture account and session_ref. Reuse its original command key.
+      parameters:
+        - {$ref: '#/components/parameters/Command'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [session_ref], properties: {session_ref: {type: string}}}
+      responses:
+        '200':
+          description: Results for synthetic scenarios
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [passed, failures]
+                properties:
+                  passed: {type: boolean}
+                  failures: {type: array, items: {type: string}}
+        '403': {description: Not an authorized sandbox fixture}
+        '409': {description: Different command key on a previously used fixture}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    OperatorID: {type: apiKey, in: header, name: X-Operator-ID}
+    Signature: {type: apiKey, in: header, name: Signature}
+    SignatureInput: {type: apiKey, in: header, name: Signature-Input}
+  parameters:
+    Cursor: {in: query, name: cursor, schema: {type: string}}
+    Command: {in: header, name: Idempotency-Key, required: true, schema: {$ref: '#/components/schemas/ID'}}
+  schemas:
+    ID: {type: string, minLength: 1, maxLength: 256}
+    Launch:
+      type: object
+      required: [game_id, currency, language, device]
+      properties:
+        game_id: {$ref: '#/components/schemas/ID'}
+        currency: {type: string, pattern: '^[A-Z]{3,8}$'}
+        language: {type: string}
+        device: {type: string, enum: [mobile, desktop, tablet]}
+    Transaction:
+      type: object
+      required: [transaction_id, round_id, action, currency, amount, status, created_at]
+      properties:
+        transaction_id: {type: string}
+        operator_transaction_id: {type: string}
+        round_id: {type: string}
+        action: {type: string, enum: [bet, win, refund]}
+        currency: {type: string}
+        amount: {type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$'}
+        status: {type: string, enum: [applied, rejected, pending, unknown]}
+        created_at: {type: string, format: date-time}
+  responses:
+    Launch:
+      description: One-time launch. Repeats return the same URL without extending its lifetime.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [session_ref, url, expires_in]
+            properties:
+              session_ref: {type: string}
+              url: {type: string, format: uri}
+              expires_in: {type: integer, minimum: 1}
+          example: {session_ref: launch-17, url: 'https://play.example.invalid/launch/ONE_TIME_CODE', expires_in: 60}
+    Error:
+      description: Invalid request, authorization or command conflict
+      content:
+        application/json:
+          schema: {type: object, required: [code], properties: {code: {type: string}}}

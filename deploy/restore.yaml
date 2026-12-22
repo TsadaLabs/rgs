@@ -1,0 +1,10 @@
+services:
+  db:
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=mkdir -p /tmp/wal && cp %p /tmp/wal/%f
+    tmpfs:
+      - /tmp

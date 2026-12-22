@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Orchard · Open RGS</title>
+<link rel="icon" href="/orchard.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><strong><i></i> OPEN RGS</strong><span id="profile">Connecting</span></header>
+<main>
+<nav><a href="http://127.0.0.1:18089/">← Lobby</a><button id="info">Paytable ⓘ</button></nav>
+<section>
+<h1><span>✦</span> Orchard <span>✦</span></h1>
+<div class="reels" aria-label="Fruit reels"><div><img src="/cherry.svg" alt="Cherry"></div><div><img src="/orchard.svg" alt="Orange"></div><div><img src="/plum.svg" alt="Plum"></div></div>
+<output id="message" aria-live="polite">Connecting to game…</output>
+<div class="controls">
+<div class="stats">
+<div>Balance<b id="balance">—</b></div>
+<div>Last win<b id="win">$0.00</b></div>
+<div>Spin cost<b id="cost">—</b></div>
+</div>
+<div class="choices">
+<label>Mode<select disabled id="mode" aria-label="Game mode"></select></label>
+<label>Base bet<select disabled id="stake" aria-label="Base bet"></select></label>
+<button id="spin" disabled class="primary">Spin</button>
+</div>
+</div>
+</section>
+<footer>Synthetic funds only &nbsp; · &nbsp; <span id="round">No rounds yet</span></footer>
+</main>
+<dialog>
+<form method="dialog"><button aria-label="Close paytable">×</button></form>
+<h2>Orchard payouts</h2><p>Match all three fruits to win. Multipliers apply to the base bet.</p>
+<table><thead><tr><th>Match</th><th>Base</th><th>Bonus</th></tr></thead>
+<tbody><tr><td>Cherries</td><td>1×</td><td>2.5×</td></tr>
+<tr><td>Oranges</td><td>3×</td><td>7.5×</td></tr>
+<tr><td>Plums</td><td>5×</td><td>12.5×</td></tr>
+<tr><td>Spin cost</td><td>1×</td><td>5×</td></tr></tbody></table>
+<p>Both modes have a theoretical RTP of 95%.</p>
+</dialog><script src="/game.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+/bin/
+/coverage*
+*.pem
+*.key
+.DS_Store
+/apps/admin/node_modules/
+/apps/admin/.output/
+/apps/admin/.nuxt/
+/sdk/ts/node_modules/

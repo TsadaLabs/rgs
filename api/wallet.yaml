@@ -1,0 +1,124 @@
+openapi: 3.0.3
+info:
+  title: Open RGS wallet callbacks
+  version: 0.1.0
+  license:
+    name: AGPL-3.0-only
+    url: https://spdx.org/licenses/AGPL-3.0-only.html
+  description: |
+    HTTPS. Use the RFC 9421 profile in docs/contracts.md with Signature,
+    Signature-Input and (for POST) Content-Digest. Re-sign retries with a fresh
+    nonce. Identity binds environment, operator and direction.
+security:
+  - Signature: []
+    SignatureInput: []
+paths:
+  /v1/wallet:
+    post:
+      operationId: wallet
+      description: |
+        Send amounts as exact decimals in the configured scale. A write uses transaction_id
+        for its lifetime. Status refers to the original ID. A missing receipt is ambiguous.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {action: bet, transaction_id: debit-81, round_id: round-27, player_id: player-42, session_id: operator-session-9, game_id: demo-orchard, currency: USD, amount: '5.00'}
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/Balance'}
+                - {$ref: '#/components/schemas/Status'}
+                - {$ref: '#/components/schemas/Bet'}
+                - {$ref: '#/components/schemas/Settlement'}
+      responses:
+        '200':
+          description: A read or a terminal write result. Check status before assuming success.
+          content:
+            application/json:
+              example: {status: applied, transaction_id: debit-81, operator_transaction_id: entry-314, balance: '95.00', currency: USD}
+              schema:
+                oneOf:
+                  - type: object
+                    required: [balance, currency]
+                    additionalProperties: false
+                    properties:
+                      balance: {$ref: '#/components/schemas/Amount'}
+                      currency: {type: string}
+                  - type: object
+                    required: [status, transaction_id, operator_transaction_id, currency, balance]
+                    properties:
+                      status: {type: string, enum: [applied]}
+                      transaction_id: {type: string}
+                      operator_transaction_id: {type: string}
+                      balance: {$ref: '#/components/schemas/Amount'}
+                      currency: {type: string}
+                  - type: object
+                    required: [status, transaction_id, reason]
+                    properties:
+                      status: {type: string, enum: [rejected]}
+                      transaction_id: {type: string}
+                      reason: {type: string}
+                  - type: object
+                    required: [status, transaction_id]
+                    properties:
+                      status: {type: string, enum: [unknown, pending]}
+                      transaction_id: {type: string}
+        '400': {description: Invalid request}
+        '401': {description: Invalid or replayed signature}
+        '409': {description: Transaction conflict or invalid original bet}
+        '503': {description: Unresolved operation. Check status.}
+components:
+  securitySchemes:
+    Signature: {type: apiKey, in: header, name: Signature}
+    SignatureInput: {type: apiKey, in: header, name: Signature-Input}
+  schemas:
+    ID: {type: string, minLength: 1, maxLength: 256}
+    Amount: {type: string, pattern: '^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$', maxLength: 17}
+    Balance:
+      type: object
+      additionalProperties: false
+      required: [action, player_id, session_id, game_id, currency]
+      properties:
+        action: {type: string, enum: [balance]}
+        player_id: {$ref: '#/components/schemas/ID'}
+        session_id: {$ref: '#/components/schemas/ID'}
+        game_id: {$ref: '#/components/schemas/ID'}
+        currency: {type: string, pattern: '^[A-Z]{3,8}$'}
+    Status:
+      type: object
+      additionalProperties: false
+      required: [action, player_id, session_id, game_id, currency, transaction_id]
+      properties:
+        action: {type: string, enum: [status]}
+        player_id: {$ref: '#/components/schemas/ID'}
+        session_id: {$ref: '#/components/schemas/ID'}
+        game_id: {$ref: '#/components/schemas/ID'}
+        currency: {type: string, pattern: '^[A-Z]{3,8}$'}
+        transaction_id: {$ref: '#/components/schemas/ID'}
+    Bet:
+      type: object
+      additionalProperties: false
+      required: [action, player_id, session_id, game_id, currency, transaction_id, round_id, amount]
+      properties:
+        action: {type: string, enum: [bet]}
+        player_id: {$ref: '#/components/schemas/ID'}
+        session_id: {$ref: '#/components/schemas/ID'}
+        game_id: {$ref: '#/components/schemas/ID'}
+        currency: {type: string, pattern: '^[A-Z]{3,8}$'}
+        transaction_id: {$ref: '#/components/schemas/ID'}
+        round_id: {$ref: '#/components/schemas/ID'}
+        amount: {$ref: '#/components/schemas/Amount'}
+    Settlement:
+      type: object
+      additionalProperties: false
+      required: [action, player_id, session_id, game_id, currency, transaction_id, round_id, amount, bet_transaction_id]
+      properties:
+        action: {type: string, enum: [win, refund]}
+        player_id: {$ref: '#/components/schemas/ID'}
+        session_id: {$ref: '#/components/schemas/ID'}
+        game_id: {$ref: '#/components/schemas/ID'}
+        currency: {type: string, pattern: '^[A-Z]{3,8}$'}
+        transaction_id: {$ref: '#/components/schemas/ID'}
+        round_id: {$ref: '#/components/schemas/ID'}
+        amount: {$ref: '#/components/schemas/Amount'}
+        bet_transaction_id: {$ref: '#/components/schemas/ID'}

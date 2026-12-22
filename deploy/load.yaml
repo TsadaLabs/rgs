@@ -1,0 +1,8 @@
+# Dedicated host only. Each run has a new project and an empty disk volume.
+services:
+  db:
+    tmpfs: !reset []
+    volumes:
+      - load-data:/var/lib/postgresql/data
+volumes:
+  load-data:

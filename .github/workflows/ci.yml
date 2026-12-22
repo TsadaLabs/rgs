@@ -1,0 +1,14 @@
+name: Open RGS checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: make license-check check contracts test-db test-wallet e2e bench-smoke test-recovery admin-check test-onboarding test-restore load-smoke
+      - run: make build up smoke
+      - if: always()
+        run: make down

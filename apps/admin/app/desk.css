@@ -1,0 +1,72 @@
+* {box-sizing:border-box}
+body {margin:0;color:#1b2b35;background:#f4f6f8;font:14px/1.5 system-ui,sans-serif}
+h1,h2,p {margin:0}
+h1 {font-size:30px;letter-spacing:-1px}
+h2 {font-size:17px;letter-spacing:-.3px}
+svg {vertical-align:middle}
+button,input,select {font:inherit;color:inherit;background:white;border:1px solid #d6dee4;border-radius:8px;padding:10px 15px}
+button {cursor:pointer;font-weight:600;white-space:nowrap}
+button:hover,a:hover {filter:brightness(.93)}
+button:disabled {opacity:.5;cursor:default}
+.primary {background:#0b7562;color:white;border:1px solid transparent}
+.workspace {display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh}
+aside {display:flex;flex-direction:column;background:#122834;color:white;padding:28px 18px;gap:12px}
+.brand,nav button {display:flex;gap:12px;align-items:center}
+.brand {font-size:21px;font-weight:700;letter-spacing:-.6px;padding:0 10px}
+small {margin:38px 13px 0;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:700;color:#9eb2be}
+aside button {background:none;border:none;color:#b9c9d2;width:100%;margin-bottom:5px;font-weight:500}
+aside button:hover,.current {color:white;background:#233e49}
+.current svg {color:#66e8bc}
+.account {display:grid;margin-top:auto;padding:18px 12px 0;border-top:1px solid #334956}
+.account strong {text-transform:capitalize}
+.account span {color:#abbdc8;font-size:13px}
+.account button {text-align:left;padding:14px 0 0;color:#64dfb7}
+header,.line,.actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header {padding:20px 4vw;background:white;border-bottom:1px solid #dee5e9;font-size:13px;color:#586e7b}
+.env,em {display:inline-block;padding:4px 10px;color:#067158;background:#daf5e9;border-radius:20px;font-style:normal;font-size:12px;letter-spacing:.1px;font-weight:600}
+em {font-size:11px}
+em:not(.CLOSED) {background:#e5effe;color:#2c5391}
+em.HELD,em.REJECTED {background:#fff0d9;color:#a5540a}
+article {padding:32px 4vw;max-width:1450px;margin:auto}
+.search {margin-top:24px}
+.search input {flex:1;min-width:0}
+section {margin-top:24px;border:1px solid #dee5e9;border-radius:14px;background:white;overflow:auto;box-shadow:0 2px 3px #162c3704}
+.heading,.details {padding:18px 22px}
+.details {border-top:1px solid #edf0f3;color:#4c616f;overflow-wrap:anywhere}
+.details p {margin:8px 0 15px}
+.actions {flex-wrap:wrap;justify-content:flex-start}
+table {border-collapse:collapse;width:100%;font-size:13px}
+th,td {padding:14px 22px;border-top:1px solid #edf0f3;text-align:left;overflow-wrap:anywhere;min-width:95px}
+td:first-child,td:nth-child(2) {white-space:nowrap}
+th {background:#f8fafb;font-weight:550;color:#667987;white-space:nowrap;font-size:12px}
+a,.link {color:#067460}
+.link {padding:0;border:none}
+.empty {color:#617381;padding:55px 20px;text-align:center;border-top:1px solid #edf0f3}
+.record,[role=status] {margin-top:18px;border-radius:8px;background:#edf6f6;padding:14px}
+.symbols {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.symbols img {width:64px;background:#fff;border-radius:10px;padding:7px;box-shadow:0 2px 6px #173a3510}
+.symbols div {display:grid;min-width:76px;padding:4px 14px}
+.symbols span {font-size:12px}
+.symbols strong {font-size:20px;color:#18323a}
+summary {cursor:pointer;font-weight:600;color:#067158;margin-top:14px}
+pre {overflow:auto;max-height:300px}
+.login {min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 85% 10%,#214d54,transparent 58%),#0c1e2b}
+.login aside {width:min(430px,94vw);padding:36px 40px;border-radius:22px;border:1px solid #3a5660;box-shadow:0 24px 70px #05131e66}
+.login .brand {padding:0}
+.login small {display:block;margin:32px 0 5px;color:#61e3ba}
+.login h1 {font-size:38px}
+.login p {color:#b3c5cd;margin:10px 0 26px;line-height:1.7}
+.login select {display:block;width:100%;margin:8px 0 14px;color:#152e3b}
+.login button {background:#61e3ba;color:#122834;display:flex;justify-content:space-between;font-weight:650}
+.login .note {font-size:12px;margin:18px 0 0}
+@media(max-width:800px){
+ .workspace {display:block}
+ aside {padding:16px}
+ small,.account span,nav svg,header {display:none}
+ nav {display:flex;overflow:auto}
+ nav button {padding:8px;font-size:13px;justify-content:center}
+ .account {display:flex;gap:12px;align-items:center;padding:8px 10px 0}
+ .account button {padding:0;margin:0;width:auto}
+ article {padding-top:18px}
+ th,td {padding:12px}
+}

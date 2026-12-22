@@ -1,0 +1,13 @@
+services:
+  api:
+    ports: !reset []
+  admin:
+    ports: !reset []
+  browser:
+    build:
+      context: ../apps/admin
+      target: browser
+    network_mode: service:admin
+    volumes:
+      - ../examples/prism:/prism:ro
+      - ../sdk/ts:/sdk:ro

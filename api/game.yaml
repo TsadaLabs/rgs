@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Open RGS game API
+  version: 0.1.0
+  license:
+    name: AGPL-3.0-only
+    url: https://spdx.org/licenses/AGPL-3.0-only.html
+  description: |
+    The launch session selects demo or wallet. Only demo may omit headers marked
+    x-wallet-required. Amounts are integer millionths. Authenticate before play.
+    Persist each command key across retries and use a new key for a new action.
+paths:
+  /wallet/authenticate:
+    post:
+      operationId: authenticate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sessionID]
+              properties:
+                sessionID: {$ref: '#/components/schemas/ID'}
+                language: {type: string, maxLength: 16, description: Optional client locale hint}
+      responses:
+        '200':
+          description: Resume the pinned round and cursor when present.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [balance, config]
+                properties:
+                  balance: {$ref: '#/components/schemas/Balance'}
+                  config: {$ref: '#/components/schemas/Config'}
+                  round: {$ref: '#/components/schemas/Round'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /wallet/balance:
+    post:
+      operationId: balance
+      requestBody: {$ref: '#/components/requestBodies/Session'}
+      responses:
+        '200': {$ref: '#/components/responses/Balance'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /wallet/play:
+    post:
+      operationId: play
+      parameters:
+        - {$ref: '#/components/parameters/Command'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example: {sessionID: demo-session, amount: 1000000, mode: BONUS}
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sessionID, amount, mode]
+              properties:
+                sessionID: {$ref: '#/components/schemas/ID'}
+                amount: {type: integer, minimum: 1, maximum: 9007199254740991}
+                mode: {$ref: '#/components/schemas/ID'}
+      responses:
+        '200':
+          description: Confirmed debit. Only active rounds need end-round.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [balance, round]
+                properties:
+                  balance: {$ref: '#/components/schemas/Balance'}
+                  round: {$ref: '#/components/schemas/Round'}
+              example:
+                balance: {currency: USD, amount: 95000000}
+                round: {betID: 27, amount: 1000000, payout: 7500000, payoutMultiplier: 7.5, mode: BONUS, active: true, state: []}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '202': {$ref: '#/components/responses/Pending'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /wallet/end-round:
+    post:
+      operationId: endRound
+      parameters:
+        - {$ref: '#/components/parameters/Command'}
+        - {$ref: '#/components/parameters/Bet'}
+      requestBody: {$ref: '#/components/requestBodies/Session'}
+      responses:
+        '200': {$ref: '#/components/responses/Balance'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        '202': {$ref: '#/components/responses/Pending'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /bet/event:
+    post:
+      operationId: saveCursor
+      parameters:
+        - {$ref: '#/components/parameters/Bet'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sessionID, event]
+              properties:
+                sessionID: {$ref: '#/components/schemas/ID'}
+                event: {$ref: '#/components/schemas/Cursor'}
+      responses:
+        '200':
+          description: Stored cursor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [event]
+                properties:
+                  event: {$ref: '#/components/schemas/Cursor'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /bet/replay/{game}/{version}/{mode}/{event}:
+    get:
+      operationId: replay
+      description: Scoped replay link required unless release opted into public replay. Never mutate a wallet.
+      parameters:
+        - {in: path, name: game, required: true, schema: {type: string}}
+        - {in: path, name: version, required: true, schema: {type: string}}
+        - {in: path, name: mode, required: true, schema: {type: string}}
+        - {in: path, name: event, required: true, schema: {type: string, pattern: '^[0-9]+$'}}
+        - {in: query, name: ticket, description: Short-lived link for private replay, schema: {type: string}}
+      responses:
+        '200':
+          description: Recorded outcome
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [costMultiplier, payoutMultiplier]
+                properties:
+                  costMultiplier: {type: number, minimum: 1}
+                  payoutMultiplier: {type: number, minimum: 0}
+                  state: {}
+        '404': {description: No visible replay}
+components:
+  parameters:
+    Command:
+      name: Idempotency-Key
+      in: header
+      description: Required for wallet sessions. Reuse for the same command only.
+      x-wallet-required: true
+      schema: {$ref: '#/components/schemas/ID'}
+    Bet:
+      name: X-Bet-ID
+      in: header
+      description: Required for wallet sessions. Must identify the player's target bet.
+      x-wallet-required: true
+      schema: {$ref: '#/components/schemas/BetID'}
+  requestBodies:
+    Session:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [sessionID]
+            properties:
+              sessionID: {$ref: '#/components/schemas/ID'}
+  schemas:
+    ID: {type: string, minLength: 1, maxLength: 256}
+    BetID: {type: integer, minimum: 1, maximum: 9007199254740991}
+    Units: {type: integer, minimum: 0, maximum: 9007199254740991}
+    Cursor: {type: string, minLength: 1, maxLength: 32, description: At most 32 UTF-8 bytes}
+    Balance:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: {$ref: '#/components/schemas/Units'}
+        currency: {type: string}
+    Config:
+      type: object
+      required: [minBet, maxBet, stepBet, defaultBetLevel, betLevels, gameModes, user, jurisdiction]
+      properties:
+        minBet: {$ref: '#/components/schemas/Units'}
+        maxBet: {$ref: '#/components/schemas/Units'}
+        stepBet: {$ref: '#/components/schemas/Units'}
+        defaultBetLevel: {$ref: '#/components/schemas/Units'}
+        betLevels: {type: array, items: {$ref: '#/components/schemas/Units'}}
+        gameModes:
+          type: array
+          items:
+            type: object
+            required: [mode, costMultiplier, maxBet]
+            properties:
+              mode: {type: string}
+              costMultiplier: {type: number, minimum: 1}
+              maxBet: {$ref: '#/components/schemas/Units'}
+        user: {type: object, required: [id], properties: {id: {type: string}}}
+        jurisdiction: {type: object}
+    Round:
+      type: object
+      required: [betID, amount, payout, payoutMultiplier, mode, active, state]
+      properties:
+        betID: {$ref: '#/components/schemas/BetID'}
+        amount: {$ref: '#/components/schemas/Units'}
+        payout: {$ref: '#/components/schemas/Units'}
+        payoutMultiplier: {type: number, minimum: 0}
+        mode: {type: string}
+        active: {type: boolean}
+        state: {type: array, items: {type: object}}
+        event: {$ref: '#/components/schemas/Cursor'}
+  responses:
+    Unavailable:
+      description: Temporarily unavailable. On overload Retry-After gives seconds to wait. Preserve the original command key when retrying.
+      headers:
+        Retry-After:
+          schema: {type: integer, minimum: 1}
+    Balance:
+      description: Wallet balance
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [balance]
+            properties:
+              balance: {$ref: '#/components/schemas/Balance'}
+    Invalid:
+      description: Invalid session, bet, ownership or request
+      content:
+        application/json:
+          schema: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}}}
+          example: {code: ERR_VAL, message: Invalid bet}
+    Pending:
+      description: Retry the same command
+      headers:
+        Retry-After: {required: true, schema: {type: integer, minimum: 1}}
+      content:
+        application/json:
+          schema: {type: object, required: [code], properties: {code: {type: string, enum: [PENDING]}}}
+    Conflict:
+      description: Command key conflict or approved pre-disclosure refund
+      content:
+        application/json:
+          schema: {type: object, required: [code], properties: {code: {type: string, enum: [IDEMPOTENCY_CONFLICT, REFUNDED]}}}

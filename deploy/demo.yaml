@@ -1,0 +1,56 @@
+# Local synthetic sandbox. Both databases are disposable and have no published ports.
+x-db: &db
+  image: postgres:17-alpine
+  environment:
+    POSTGRES_USER: simulator
+    POSTGRES_DB: sandbox
+    POSTGRES_HOST_AUTH_METHOD: trust
+  networks: [private]
+  tmpfs: [/var/lib/postgresql/data]
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "simulator", "-d", "sandbox"]
+    interval: 1s
+    timeout: 2s
+    retries: 30
+services:
+  db: *db
+  wallet-db: *db
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["demo"]
+    environment:
+      RGS_DATABASE_URL: postgres://simulator@db/sandbox?sslmode=disable
+    ports:
+      - "127.0.0.1:18089:8080"
+      - "127.0.0.1:18090:8081"
+    networks: [default, private]
+    depends_on:
+      db: {condition: service_healthy}
+      wallet-db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  admin:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: console
+    environment:
+      RGS_DATABASE_URL: postgres://simulator@db/sandbox?sslmode=disable
+    ports:
+      - "127.0.0.1:18091:18091"
+    networks: [default, private]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18091/"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+networks:
+  private:
+    internal: true

@@ -1,0 +1,35 @@
+# Operator sandbox guide
+
+Use test identities and simulated balances only. The local launcher is a reference operator running on private TLS listeners. It signs requests, registers test sessions and holds keys in memory. The sandbox exposes the game, launcher and console on loopback. It does not expose a general-purpose signing proxy.
+
+## Publish the sample once
+
+1. Run `make demo`. Open the [console](http://127.0.0.1:18091/). Use the exact host shown. Switch accounts by signing out.
+2. As **Admin**, create studio `north` with display name **North Studio**. Add the separate **maker** identity to it.
+3. As **Maker**, select North Studio and enter game ID `prism`. Upload all six files together from [examples/prism](../examples/prism). Select the files directly, without a containing directory or archive.
+4. As **Publisher**, inspect the event sample, the scriptless layout preview and the mode report. Expect a cost of 1, hit rate of 45%, theoretical RTP of 95% and maximum multiplier of 3. Approve the version. Wait for **Ready**. A failed warmup leaves the current assignment untouched.
+5. The first release creates a new catalog entry. To publish an update, submit the changed package under the same game ID. Compare the earlier and current RTP before approving. Activation is a separate operator-specific action.
+
+A studio can read only its submissions. Membership is checked on every upload. The sandbox checks flat filenames, file types and lengths, limits the encoded body to 8 MiB and accepts at most 40 files, each up to 3 MiB. The validator reads data in a separate process with a 4-second soft CPU limit, 7-second elapsed timeout, one Go scheduler thread and a 192 MiB Go memory target. The Linux build also sets a 2 GiB virtual address ceiling. Uploads are stored in PostgreSQL under a digest of the game ID and files. Only approved releases are warmed. The game host serves static assets on a separate release-specific origin. It never serves math files.
+
+## Connect a second wallet
+
+1. As **Admin**, select **Operators**. Create sandbox `partner`. The only approved wallet address is `https://simulator.invalid/v1/wallet`. It identifies an internal simulator with a tenant-specific PostgreSQL schema. The service never resolves that placeholder over the public internet.
+2. Wait for the wallet to show **Ready**. **Rotate keys** replaces both directional signing keys. The UI shows the generation only. Processes use ephemeral key material and a private worker startup pipe. Restarting the stack generates fresh material. No production key or live environment is configured.
+3. Under **Game policy**, select `partner` and the ready Prism release. Use USD, country CA, minimum debit 1 and maximum debit 10. Limits apply to the entire debit including mode cost. Save the policy. Repeat for `local`. Policies accept USD or EUR at scale 2, one currency per assignment. A new assignment starts paused.
+4. As **Publisher**, activate the desired release separately for both operators. A pause blocks new launches and wagers. The server checks the policy again on each wager, including those from sessions that predate the change. Existing obligations keep their original wallet session and outcome. **Roll back** exchanges the active and previous assignments.
+5. As **Partner**, select **Launch** and run **Self-check**. A dedicated account starts at 100.00. The check tests balance, a 101.00 decline, an applied debit, duplicate writes, status lookup, a win and a separate refund. Both cycles return to 100.00. Failures name the scenario. Fixtures are excluded from game reports and reconciliation.
+6. Use **Play with wallet**, then **Open game**. Play one round as `player-42`. As **Admin**, repeat on `local` with the same player and another amount. Relaunch each account to check its balance independently. A sandbox account is scoped by operator, currency and player. **Demo** has a separate balance and makes no wallet calls.
+7. **Reports** groups wallet rounds by UTC day, operator, currency, game, mode and release. Closed rounds contribute valid debit and payout to turnover and actual RTP. GGR is turnover minus payout. Open exposure and refund counts are separate. A dash means no valid turnover. The background view refreshes every two seconds. Delivery metrics cover the last hour, with outstanding queue size and age shown separately.
+
+## Implement the server-to-server protocol
+
+See the [OpenAPI definitions](../api/operator.yaml), [wallet contract](../api/wallet.yaml), [signature profile](contracts.md) and [Go operator harness](../cmd/rgs/tenants.go). A production integration still needs a real credential provider, approved external routing and a production identity service.
+
+- Use separate signing identities for each environment, operator and direction. Include `X-Operator-ID` and a fresh signature nonce on every request. On retry retain the original command key, method, path and payload, and create a fresh signature.
+- Call `GET /v1/games` for the available catalog. Send `POST /v1/games/init` for a registered synthetic player session or `POST /v1/games/init-demo` for a free session. Redirect to the returned single-use URL within 60 seconds. Keep credentials and complete launch URLs out of logs.
+- The private launcher provisions a dedicated validation session and signs `POST /v1/self-validate` with its `session_ref`. Only that fixture can be checked. A normal player reference or a disabled environment returns 403. Repeating the same key returns the stored report. A different key for the same fixture returns 409. Correct the integration and provision a fresh fixture to rerun.
+- A wallet must atomically record the operation ID, intent, balance mutation and receipt. Preserve declined receipts too. Duplicate writes return the original result. Settle a valid debit even if login or new betting is disabled.
+- Use signed round history and transaction pages for disputes. See [recovery](recovery.md) for private replay, snapshot expiry and exceptional refunds.
+
+Run `make contracts admin-check test-onboarding` to exercise the sandbox from clean databases. The [browser scenario](../apps/admin/onboarding.mjs) uses the console and browser endpoints throughout onboarding.

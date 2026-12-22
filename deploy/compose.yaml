@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rgs
+      POSTGRES_USER: rgs
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - data:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rgs"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      RGS_DATABASE_URL: postgres://rgs@db/rgs?sslmode=disable
+    ports:
+      - "127.0.0.1:${RGS_PORT:-8080}:8080"
+    networks: [default, private]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+networks:
+  private:
+    internal: true
+volumes:
+  data:
