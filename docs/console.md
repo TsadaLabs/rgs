@@ -29,8 +29,10 @@ operator when prompted. Use **Back to Super Admin** to return without another
 sign-in. Preview changes the effective server permissions for this browser
 session, including other tabs. Actions persist in the sandbox. The owner
 identity remains attached to uploads, approvals, refunds and audit entries.
-Changing roles cannot supply the second actor required to approve your own
-release or refund. Use separate local test identities for those scenarios.
+Changing roles cannot supply a second actor. A sandbox owner can explicitly
+approve their own upload in **Games**. This exception is recorded separately
+and never applies to refund approval or the standard publisher workflow.
+See [publish a sandbox game](operator.md#publish-as-super-admin).
 
 | Role | Scope |
 | --- | --- |

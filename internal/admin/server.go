@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TsadaLabs/rgs/examples"
 	"github.com/TsadaLabs/rgs/internal/journal"
 	"github.com/TsadaLabs/rgs/internal/platform"
 	"github.com/TsadaLabs/rgs/internal/rounds"
@@ -39,6 +40,19 @@ func (s *Server) Sandbox(static http.Handler) (http.Handler, func()) {
 	mux.HandleFunc("GET /api/dashboard", s.dashboard)
 	mux.Handle("/", static)
 	mux.HandleFunc("GET /api/me", s.api)
+	mux.HandleFunc("GET /api/panel/prism.zip", func(w http.ResponseWriter, r *http.Request) {
+		session, ok := s.sessions.get(key(r, "console"), false)
+		if !ok || session.user.Role != "owner" {
+			w.WriteHeader(403)
+			return
+		}
+		w.Header().Set("Content-Type", "application/zip")
+		w.Header().Set("Content-Disposition", "attachment; filename=prism.zip")
+		if err := examples.Prism(w); err != nil {
+			panic(http.ErrAbortHandler)
+		}
+	})
+	mux.HandleFunc("GET /api/panel/cover/{digest}", s.cover)
 	mux.HandleFunc("GET /api/panel", s.panel)
 	mux.HandleFunc("GET /api/panel/preview/{digest}", s.preview)
 	mux.HandleFunc("POST /api/panel/actions/{action}", s.panel)

@@ -17,6 +17,10 @@ import (
 )
 
 type change struct {
+	Category                                                                        string
+	Archive, Cover                                                                  []byte
+	Operators                                                                       []string
+	ReplacePolicy                                                                   bool
 	Studio, Title, Member, Game, Digest, Operator, Endpoint, Currency, Player, Kind string
 	Countries                                                                       []string
 	Min, Max                                                                        int64
@@ -47,6 +51,13 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(403)
 		return
 	}
+	// The single-owner shortcuts exist only on the sandbox console.
+	if action == "sandbox-approve" || action == "trial" || action == "publish" {
+		if u.Role != "owner" || u.Actor != "owner" {
+			w.WriteHeader(403)
+			return
+		}
+	}
 	ctx := r.Context()
 	if r.Method == "GET" {
 		var raw json.RawMessage
@@ -68,6 +79,10 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
 		return
 	}
+	if action == "upload" && c.prepare() != nil {
+		w.WriteHeader(400)
+		return
+	}
 	tx, err := s.Engine.DB.Begin(ctx)
 	if err != nil {
 		w.WriteHeader(503)
@@ -84,6 +99,9 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(409)
 		}
 		return
+	}
+	if upload, ok := result.(map[string]string); action == "upload" && ok {
+		c.Digest = upload["digest"]
 	}
 	target := strings.Join([]string{c.Studio, c.Game, c.Digest, c.Member}, " ")
 	if journal.Audit(ctx, tx, u.Actor, c.Operator, action, target, "sandbox configuration") != nil || tx.Commit(ctx) != nil {
@@ -139,12 +157,19 @@ func apply(ctx context.Context, tx pgx.Tx, u identity, studio, action string, c 
 		if err := one(`INSERT INTO studio_games VALUES($1,$2) ON CONFLICT(game) DO UPDATE SET studio=excluded.studio WHERE studio_games.studio=$2`, c.Game, c.Studio); err != nil {
 			return nil, denied
 		}
-		raw, err := json.Marshal(platform.Package{Game: c.Game, Files: c.Files})
+		raw, err := json.Marshal(platform.Package{Game: c.Game, Files: c.Files, Title: c.Title, Category: c.Category, CoverDigest: platform.Digest(c.Cover)})
 		if err != nil || len(raw) > platform.MaxBody {
 			return nil, invalid
 		}
 		digest := platform.Digest(raw)
-		return map[string]string{"digest": digest}, one("INSERT INTO packages(digest,game,uploader,content) VALUES($1,$2,$3,$4)", digest, c.Game, u.Actor, raw)
+		return map[string]string{"digest": digest}, one("INSERT INTO packages(digest,game,uploader,content,title,category,cover) VALUES($1,$2,$3,$4,$5,$6,$7)", digest, c.Game, u.Actor, raw, c.Title, c.Category, c.Cover)
+	case "sandbox-approve":
+		return nil, one(`WITH approved AS (UPDATE packages SET status='approved',sandbox_approved_by=$2 WHERE digest=$1 AND status='verified' AND uploader=$2 AND $2='owner' RETURNING game,digest)
+ INSERT INTO releases(game,digest) SELECT * FROM approved`, c.Digest, u.Actor)
+	case "trial":
+		return trial(ctx, tx, c)
+	case "publish":
+		return publish(ctx, tx, u, c)
 	case "approve":
 		return nil, one(`WITH approved AS (UPDATE packages SET status='approved',approver=$2 WHERE digest=$1 AND status='verified' AND uploader<>$2 RETURNING game,digest)
  INSERT INTO releases(game,digest) SELECT * FROM approved`, c.Digest, u.Actor)
@@ -170,42 +195,51 @@ func apply(ctx context.Context, tx pgx.Tx, u identity, studio, action string, c 
  WHERE v.game=$2 AND v.digest=$3 AND (v.game='demo-orchard' OR EXISTS(SELECT FROM packages p WHERE p.digest=v.digest AND p.warm))
  ON CONFLICT(operator,game) DO UPDATE SET currency=$4,countries=$5,min_units=$6,max_units=$7`, c.Operator, c.Game, c.Digest, c.Currency, c.Countries, c.Min, c.Max)
 	case "pause":
-		return nil, one("UPDATE assignments SET enabled=false WHERE operator=$1 AND game=$2", c.Operator, c.Game)
+		return nil, one("UPDATE assignments SET enabled=false WHERE operator=$1 AND game=$2 AND EXISTS(SELECT FROM sandbox_wallets WHERE operator=$1)", c.Operator, c.Game)
 	case "activate", "rollback":
 		return nil, one(`UPDATE assignments a SET enabled=true,digest=v.digest,previous=CASE WHEN a.digest<>v.digest THEN a.digest ELSE a.previous END
- FROM releases v WHERE a.operator=$1 AND a.game=$2 AND v.game=a.game
+ FROM releases v WHERE a.operator=$1 AND a.game=$2 AND v.game=a.game AND EXISTS(SELECT FROM sandbox_wallets w WHERE w.operator=a.operator)
  AND v.digest=CASE WHEN $4 THEN a.previous ELSE $3 END AND (v.game='demo-orchard' OR EXISTS(SELECT FROM packages p WHERE p.digest=v.digest AND p.status='approved' AND p.warm))`, c.Operator, c.Game, c.Digest, action == "rollback")
 	case "ticket":
-		if u.Role == "operator" && u.Operator != c.Operator {
+		if !id(c.Operator) || u.Role == "operator" && u.Operator != c.Operator {
 			return nil, denied
 		}
 		if !playerName.MatchString(c.Player) || (c.Kind != "demo" && c.Kind != "wallet" && c.Kind != "validate") {
 			return nil, invalid
 		}
-		ticket := rand.Text()
-		hash := sha256.Sum256([]byte(ticket))
-		return map[string]string{"ticket": ticket}, one(`WITH gc AS (DELETE FROM invitations WHERE expires<=now())
- INSERT INTO invitations(hash,operator,game,player,kind) SELECT $1,$2,$3,$4,$5 FROM assignments a
- JOIN sandbox_wallets w ON w.operator=a.operator WHERE a.operator=$2 AND game=$3 AND enabled AND w.ready=w.generation`, hash[:], c.Operator, c.Game, c.Player, c.Kind)
+		return ticket(ctx, tx, c.Operator, c.Game, c.Player, c.Kind)
 	}
 	return nil, invalid
+}
+
+func ticket(ctx context.Context, tx pgx.Tx, op, game, player, kind string) (any, error) {
+	token := rand.Text()
+	hash := sha256.Sum256([]byte(token))
+	tag, err := tx.Exec(ctx, `WITH gc AS (DELETE FROM invitations WHERE expires<=now())
+ INSERT INTO invitations(hash,operator,game,player,kind) SELECT $1,$2,$3,$4,$5 FROM assignments a
+ LEFT JOIN sandbox_wallets w ON w.operator=a.operator WHERE a.operator=$2 AND game=$3 AND enabled
+ AND (w.ready=w.generation OR ($5='demo' AND a.operator='@preview:'||a.digest))`, hash[:], op, game, player, kind)
+	if err != nil || tag.RowsAffected() != 1 {
+		return nil, invalid
+	}
+	return map[string]string{"ticket": token}, nil
 }
 
 const overview = `SELECT jsonb_build_object(
 'games',coalesce((SELECT jsonb_agg(x) FROM (SELECT g.id,sg.studio,
  (SELECT count(*) FROM releases r WHERE r.game=g.id) AS versions,
- (SELECT count(*) FROM assignments a WHERE a.game=g.id AND a.enabled) AS active
+ (SELECT count(*) FROM assignments a JOIN sandbox_wallets USING(operator) WHERE a.game=g.id AND a.enabled) AS active
  FROM games g LEFT JOIN studio_games sg ON sg.game=g.id WHERE $2='admin' ORDER BY g.id)x),'[]'),
 'studios',coalesce((SELECT jsonb_agg(x) FROM (SELECT id,title,ARRAY(SELECT actor FROM members WHERE studio=id) AS members FROM studios
  WHERE $2='admin' OR ($2='studio' AND (id=$4 OR ($4='' AND EXISTS(SELECT FROM members WHERE studio=id AND actor=$1)))) ORDER BY id)x),'[]'),
-'packages',coalesce((SELECT jsonb_agg(x) FROM (SELECT p.game,digest,studio,uploader,status,warm,problem,report,approver,
+'packages',coalesce((SELECT jsonb_agg(x) FROM (SELECT p.game,digest,studio,uploader,status,warm,problem,report,approver,sandbox_approved_by,p.title,p.category,coalesce(octet_length(p.cover)>0,false) AS covered,
  lag(report) OVER(PARTITION BY game ORDER BY created_at) AS prior FROM packages p JOIN studio_games USING(game)
  WHERE $2 IN ('admin','publisher') OR ($2='studio' AND (studio_games.studio=$4 OR ($4='' AND EXISTS (SELECT FROM members m WHERE m.studio=studio_games.studio AND actor=$1)))) ORDER BY created_at DESC LIMIT 100)x),'[]'),
 'wallets',coalesce((SELECT jsonb_agg(x) FROM (SELECT operator,endpoint,environment,generation,ready FROM sandbox_wallets
  WHERE $2 IN ('admin','publisher') OR ($2='operator' AND operator=$3) ORDER BY operator)x),'[]'),
-'assignments',coalesce((SELECT jsonb_agg(x) FROM (SELECT * FROM assignments WHERE $2 IN ('admin','publisher') OR ($2='operator' AND operator=$3) ORDER BY operator,game)x),'[]'),
+'assignments',coalesce((SELECT jsonb_agg(x) FROM (SELECT a.* FROM assignments a JOIN sandbox_wallets USING(operator) WHERE $2 IN ('admin','publisher') OR ($2='operator' AND operator=$3) ORDER BY operator,game)x),'[]'),
 'releases',coalesce((SELECT jsonb_agg(x) FROM (SELECT game,digest FROM releases v WHERE $2 IN ('admin','publisher') AND (game='demo-orchard' OR EXISTS(SELECT FROM packages p WHERE p.digest=v.digest AND warm)) ORDER BY game,digest)x),'[]'),
-'daily',coalesce((SELECT jsonb_agg(x) FROM (SELECT *,turnover-paid ggr,round(100.0*paid/nullif(turnover,0),4) rtp FROM daily
+'daily',coalesce((SELECT jsonb_agg(x) FROM (SELECT d.*,turnover-paid ggr,round(100.0*paid/nullif(turnover,0),4) rtp FROM daily d JOIN sandbox_wallets USING(operator)
  WHERE $2='admin' OR ($2='operator' AND operator=$3) ORDER BY day DESC LIMIT 300)x),'[]'),
 'monitor',coalesce((SELECT jsonb_agg(x) FROM (SELECT w.operator,
  (SELECT count(*) FROM wallet_operations o JOIN rounds r ON o.round_id=r.id WHERE r.operator=w.operator AND o.status='pending') AS pending,

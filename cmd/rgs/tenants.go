@@ -7,10 +7,12 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"github.com/TsadaLabs/rgs/internal/sessions"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"time"
 
@@ -189,7 +191,7 @@ func (d *registry) launch(api *httptest.Server) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		if r.Host != "127.0.0.1:18089" {
+		if r.Host != strings.TrimPrefix(strings.TrimPrefix(apiOrigin, "http://"), "https://") {
 			w.WriteHeader(403)
 			return
 		}
@@ -210,6 +212,27 @@ func (d *registry) launch(api *httptest.Server) http.HandlerFunc {
 			}
 		} else if r.Header.Get("Origin") != apiOrigin || kind != "wallet" && kind != "demo" {
 			w.WriteHeader(403)
+			return
+		}
+		if !managed {
+			r.Body = http.MaxBytesReader(w, r.Body, 1024)
+			if selected := r.PostFormValue("game"); selected != "" {
+				if !platform.ID.MatchString(selected) {
+					w.WriteHeader(400)
+					return
+				}
+				game = selected
+			}
+		}
+		if managed && kind == "demo" && strings.HasPrefix(name, "@preview:") {
+			digest := strings.TrimPrefix(name, "@preview:")
+			_, code, err := (sessions.Store{DB: d.db}).Init(ctx, name, digest, rand.Text(), true, sessions.Launch{Game: game, Currency: "USD", Device: "desktop", Language: "en"})
+			if err != nil {
+				w.WriteHeader(409)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]string{"url": apiOrigin + "/launch/" + code})
 			return
 		}
 		v, ok := d.active.Load(name)

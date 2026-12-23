@@ -12,7 +12,7 @@ function saveSettings(){
 type Studio={id:string,title:string,members:string[]}
 type Release={game:string,digest:string}
 type Mode={name:string,cost:number,max:number,rtp:string,hit:string,payouts:Record<string,number>}
-type Draft=Release&{uploader:string,studio:string,status:string,warm:boolean,problem?:string,report?:{modes:Mode[],preview:unknown},prior?:{modes:Mode[]}}
+type Draft=Release&{title:string,category:string,covered:boolean,sandbox_approved_by?:string,uploader:string,studio:string,status:string,warm:boolean,problem?:string,report?:{modes:Mode[],preview:unknown},prior?:{modes:Mode[]}}
 type Assignment=Release&{operator:string,enabled:boolean,currency:string,countries:string[],min_units:number,max_units:number,previous:string}
 type Overview={games:{id:string,studio:string,versions:number,active:number}[],studios:Studio[],packages:Draft[],wallets:{operator:string,environment:string,endpoint:string,generation:number,ready:number}[],assignments:Assignment[],releases:Release[],daily:any[],monitor:any[]}
 const info=ref<Overview>()
@@ -35,6 +35,12 @@ const prior=(p:Draft,m:Mode)=>p.prior?.modes?.find(x=>x.name===m.name)
 async function refresh(){
   info.value=await $fetch<Overview>('/api/panel')
   if(props.view==='Releases' && !studio.value && info.value.studios.length===1)studio.value=info.value.studios[0]!.id
+}
+function refreshPublisher(){
+  refresh().catch(e=>{
+    if(e.status===401)location.reload()
+    else message.value='Could not refresh the game catalog. Please retry.'
+  })
 }
 async function run(fn:()=>Promise<void>){
   busy.value=true
@@ -92,14 +98,7 @@ onUnmounted(()=>clearInterval(timer))
   <p role="status" v-if="message">{{message}}</p>
   <p v-if="url" class="notice">Launch ready for 60 seconds. &nbsp; <a :href="url" target="_blank" rel="noopener noreferrer">Open game ↗</a></p>
   <template v-if="info">
-    <section v-if="view==='Games'">
-      <div class="line heading"><h2>Game catalog</h2><button class="primary" @click="emit('navigate','Releases')">Upload a release</button></div>
-      <table><thead><tr><th>Game</th><th>Studio</th><th>Releases</th><th>Active operators</th><th>Action</th></tr></thead>
-        <tbody><tr v-for="g in info.games" :key="g.id">
-          <td><strong>{{g.id==='demo-orchard'?'Orchard':g.id}}</strong></td><td>{{g.studio||'Bundled'}}</td><td>{{g.versions}}</td><td>{{g.active}}</td>
-          <td><button class="link" @click="emit('navigate',g.active?'Launch':'Assignments')">{{g.active?'Launch':'Assignments'}} →</button></td>
-        </tr></tbody></table>
-    </section>
+    <GamePublisher v-if="view==='Games'" :info="info" :hosted="hosted" :actor="actor" @refresh="refreshPublisher" @navigate="name=>emit('navigate',name)"/>
     <template v-if="view==='Users & Roles'">
       <section><h2 class="heading">Sandbox roles</h2>
         <p class="details">Only Super Admin can preview roles. A preview uses the same account and writes to the same sandbox.</p>
@@ -140,7 +139,7 @@ onUnmounted(()=>clearInterval(timer))
     </template>
     <template v-if="view==='Releases'">
       <section v-if="role==='studio'||role==='owner'"><h2 class="heading">New version</h2>
-        <p class="details">Another account must approve your upload. Switching roles does not change the author.</p>
+        <p class="details">{{role==='owner'?'Use Games → New game for ZIP uploads, sandbox approval and previews.':'An independent publisher reviews your submission. Switching roles keeps the same author.'}}</p>
         <form class="details actions" @submit.prevent="run(upload)">
           <label>Studio<select aria-label="Studio" required v-model="studio"><option disabled value="">Select studio</option><option v-for="s in info.studios" :key="s.id" :value="s.id">{{s.title}}</option></select></label>
           <label>Game ID<input required v-model="game"></label>
@@ -162,7 +161,9 @@ onUnmounted(()=>clearInterval(timer))
             </details>
             <iframe v-if="preview?.digest===p.digest" sandbox="" referrerpolicy="no-referrer" title="Static game preview" :srcdoc="preview.html"></iframe>
             <button @click="run(()=>inspect(p.digest))">Preview layout</button>
-            <p v-if="p.uploader===actor && p.status==='verified'">Awaiting another account’s approval.</p>
+            <p v-if="role!=='owner' && p.uploader===actor && p.status==='verified'">Awaiting another account’s approval.</p>
+            <button v-if="role==='owner'&&p.status==='verified'&&p.uploader===actor" :disabled="busy" class="primary" @click="change('sandbox-approve',{digest:p.digest})">Approve in sandbox</button>
+            <p v-if="p.sandbox_approved_by">Sandbox approval · {{p.sandbox_approved_by}}</p>
             <button v-if="['publisher','owner'].includes(role)&&p.status==='verified'&&p.uploader!==actor" :disabled="busy" class="primary" @click="change('approve',{digest:p.digest})">Approve release</button>
           </div>
         </template>
@@ -209,8 +210,7 @@ onUnmounted(()=>clearInterval(timer))
           <button v-if="a.previous" @click="change('rollback',{operator:a.operator,game:a.game})">Roll back</button>
         </div>
         <button v-if="view==='Operators'" @click="edit(a)">Edit policy</button>
-        <p v-if="view==='Launch' && hosted && a.game!=='demo-orchard'">Only Orchard is available on the hosted game origin.</p>
-        <div class="actions" v-else-if="view==='Launch' && a.enabled">
+        <div class="actions" v-if="view==='Launch' && a.enabled">
           <button class="primary" @click="run(()=>launch(a,'wallet'))">Play with wallet</button>
           <button @click="run(()=>launch(a,'demo'))">Demo</button>
           <button @click="run(()=>launch(a,'validate'))">Self-check</button>

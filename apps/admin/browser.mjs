@@ -35,7 +35,8 @@ try{
   page.setDefaultTimeout(7500)
   const button=name=>page.getByRole('button',{name,exact:true})
   const signIn=async user=>{
-    await page.goto(origin)
+    if(page.url()==='about:blank')await page.goto(origin)
+    await page.locator('form select').waitFor()
     await page.setViewportSize({width:390,height:844})
     await page.locator('select').waitFor()
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -90,7 +91,7 @@ try{
       const data=await (await page.request.get(origin+'/api/panel')).json()
       assert.deepEqual(data.studios.map(s=>s.id),['orchard'])
       assert.equal(data.wallets.length,0)
-      assert.equal(await status('panel/actions/approve','POST'),403)
+      for(const path of ['approve','sandbox-approve','trial','publish'])assert.equal(await status('panel/actions/'+path,'POST'),403)
     }
     await button('Back to Super Admin').click()
     await page.getByText('Total bets',{exact:true}).waitFor()
@@ -140,7 +141,7 @@ try{
   await page.getByText('MFA verified').first().waitFor()
   await page.getByText('access denied').first().waitFor()
   await button('Sign out').click()
-  await page.selectOption('select','single')
+  await page.selectOption('form select','single')
   const denied=page.waitForResponse(r=>r.url().includes('/auth/callback'))
   await page.locator('form button').click()
   assert.equal((await denied).status(),403)

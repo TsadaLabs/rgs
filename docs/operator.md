@@ -2,6 +2,21 @@
 
 Use test identities and simulated balances only. The local launcher is a reference operator running on private TLS listeners. It signs requests, registers test sessions and holds keys in memory. The sandbox exposes the game, launcher and console on loopback. It does not expose a general-purpose signing proxy.
 
+## Publish as Super Admin
+
+1. Open **Games → New game**. Enter a name, unique ID (for example `prism`), studio and category. Choose **Orchard Lab** or create a studio in **Studios**. An optional PNG or JPEG cover can be up to 512 KiB, 4096 pixels per side and 8 megapixels.
+2. Select **Use Prism sample**, upload the downloaded example ZIP or select game files directly. The ZIP can be flat or contain a single folder. Use a flat set of HTML, JS, CSS, PNG, JPG or WebP assets and math files. Include `index.html` and `index.json`. The uncompressed package and the encoded request each have an 8 MiB JSON limit including base64 overhead.
+3. Choose **Upload and validate**. Review the report and compare each mode to the prior version. Validation checks files and math. Review the client code separately before approval. **Approve in sandbox** is available only in the sandbox owner's own role. Self-approval writes a distinct audit entry and leaves independent approval empty. Existing finance approval rules are unchanged.
+4. Choose **Create preview link → Open preview** for a demo with 100 USD. Links work once within 60 seconds. Preview sessions use an isolated operator without a wallet, separate from the lobby and normal reports. Approval enables serving the release assets by digest. Never include secrets in frontend files.
+5. Choose **Choose operators**, select one or more ready operators and review the policy. **local** controls the public lobby. **Publish game** activates all selections in one transaction. Other operators are unchanged. Existing limits are preserved unless you request replacement.
+6. Use **Games → New version** to upload an update. **Continue** resumes a pending submission. **Assignments** can pause or roll back individual operators. The lobby reflects changes on refresh.
+
+### Hosted client integration
+
+The hosted sandbox uses a fixed play origin with a sandboxed frame per release. Use relative asset URLs, external JavaScript modules and `import {connect} from './sdk.js'` as in [Prism](../examples/prism/game.js). The outer page holds the credential and runs the SDK. The frame can call `authenticate`, `balance`, `resume`, `play`, `event` and `end`. It cannot directly access browser storage, arbitrary network endpoints or the parent document. A client that directly calls wallet endpoints needs adaptation. The host serves only frontend files. Math stays on the server.
+
+Set `RGS_FRAMED_DEMO=1` on the local demo API to test this player on loopback. `RGS_HOSTED_DEMO=1` selects the fixed HTTPS origins of the Tsada RGS hosted demo and enables the same player. Keep console access behind the [owner gateway](console.md#single-owner-hosted-sandbox). The alternative walkthrough below uses separate local identities in a fresh sandbox.
+
 ## Publish the sample once
 
 1. Run `make demo`. Open the [console](http://127.0.0.1:18091/). Use the exact host shown. Switch accounts by signing out.
@@ -10,7 +25,7 @@ Use test identities and simulated balances only. The local launcher is a referen
 4. As **Publisher**, inspect the event sample, the scriptless layout preview and the mode report. Expect a cost of 1, hit rate of 45%, theoretical RTP of 95% and maximum multiplier of 3. Approve the version. Wait for **Ready**. A failed warmup leaves the current assignment untouched.
 5. The first release creates a new catalog entry. To publish an update, submit the changed package under the same game ID. Compare the earlier and current RTP before approving. Activation is a separate operator-specific action.
 
-A studio can read only its submissions. Membership is checked on every upload. The sandbox checks flat filenames, file types and lengths, limits the encoded body to 8 MiB and accepts at most 40 files, each up to 3 MiB. The validator reads data in a separate process with a 4-second soft CPU limit, 7-second elapsed timeout, one Go scheduler thread and a 192 MiB Go memory target. The Linux build also sets a 2 GiB virtual address ceiling. Uploads are stored in PostgreSQL under a digest of the game ID and files. Only approved releases are warmed. The game host serves static assets on a separate release-specific origin. It never serves math files.
+A studio can read only its submissions. Membership is checked on every upload. The sandbox checks flat filenames, file types and lengths, limits the encoded body to 8 MiB and accepts at most 40 files, each up to 3 MiB. The validator reads data in a separate process with a 4-second soft CPU limit, 7-second elapsed timeout, one Go scheduler thread and a 192 MiB Go memory target. The Linux build also sets a 2 GiB virtual address ceiling. Uploads are stored in PostgreSQL under a digest of the game ID, metadata and files. Only approved releases are warmed. The default local game host serves static assets on a separate release-specific origin. It never serves math files.
 
 ## Connect a second wallet
 

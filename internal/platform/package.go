@@ -30,8 +30,11 @@ var ID = regexp.MustCompile("^[a-z][a-z0-9-]{1,39}$")
 var filename = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,89}$")
 
 type Package struct {
-	Game  string            `json:"game"`
-	Files map[string][]byte `json:"files"`
+	Title       string            `json:"title,omitempty"`
+	Category    string            `json:"category,omitempty"`
+	CoverDigest string            `json:"coverDigest,omitempty"`
+	Game        string            `json:"game"`
+	Files       map[string][]byte `json:"files"`
 }
 type Result struct {
 	Problem string           `json:"problem,omitempty"`
@@ -39,6 +42,9 @@ type Result struct {
 	Preview json.RawMessage  `json:"preview,omitempty"`
 }
 
+func ValidName(name string) bool {
+	return filename.MatchString(name) && !strings.Contains(name, "..") && !strings.EqualFold(name, "sdk.js")
+}
 func Digest(raw []byte) string { return fmt.Sprintf("%x", sha256.Sum256(raw)) }
 func (p Package) Load(raw []byte) (*catalog.Release, error) {
 	if !ID.MatchString(p.Game) || len(raw) > MaxBody || len(p.Files) > 40 || len(p.Files["index.html"]) == 0 {
@@ -48,7 +54,7 @@ func (p Package) Load(raw []byte) (*catalog.Release, error) {
 	seen := map[string]bool{}
 	for name, data := range p.Files {
 		lower := strings.ToLower(name)
-		if !filename.MatchString(name) || strings.Contains(name, "..") || seen[lower] || len(data) > 3<<20 || lower == "sdk.js" {
+		if !ValidName(name) || seen[lower] || len(data) > 3<<20 {
 			return nil, errors.New("unsafe path, duplicate or oversized file")
 		}
 		seen[lower] = true

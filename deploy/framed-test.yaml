@@ -1,0 +1,4 @@
+services:
+  api:
+    environment:
+      RGS_FRAMED_DEMO: "1"

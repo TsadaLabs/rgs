@@ -2,10 +2,11 @@
 const byId = id => document.getElementById(id);
 const mode = byId('mode'), stake = byId('stake'), spin = byId('spin');
 const reels = document.querySelector('.reels');
+const api = location.hostname==='play.tsadargs.com'?'https://tsadargs.com':'http://127.0.0.1:18089';
 const params = new URLSearchParams(location.search);
 history.replaceState(null, '', '/');
 
-if (params.has('sessionID') && params.get('rgs_url') === '127.0.0.1:18089') {
+if (params.has('sessionID') && params.get('rgs_url') === new URL(api).host) {
   sessionStorage.setItem('orchard', JSON.stringify({
     sessionID: params.get('sessionID'), demo: params.get('demo') === 'true'
   }));
@@ -24,7 +25,7 @@ async function call(path, body = {}, key, betID) {
   const headers = {'Content-Type': 'application/json'};
   if (key) headers['Idempotency-Key'] = key;
   if (betID) headers['X-Bet-ID'] = String(betID);
-  const response = await fetch('http://127.0.0.1:18089' + path, {
+  const response = await fetch(api + path, {
     method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(8000),
     body: JSON.stringify({sessionID: session.sessionID, ...body})
   });

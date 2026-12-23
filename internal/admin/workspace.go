@@ -141,7 +141,7 @@ const dashboardSQL = `WITH period AS (
 ), settled AS (
  SELECT r.operator,r.player,r.debit,r.payout,(coalesce(r.finished_at,r.created_at) AT TIME ZONE 'UTC')::date AS day
  FROM rounds r JOIN game_sessions s ON s.ref=r.session_ref CROSS JOIN period w
- WHERE r.status='CLOSED' AND s.currency=$2 AND r.demo=$3
+ WHERE r.operator NOT LIKE '@preview:%' AND r.status='CLOSED' AND s.currency=$2 AND r.demo=$3
  AND coalesce(r.finished_at,r.created_at) >= ((w.today-($1::int-1))::timestamp AT TIME ZONE 'UTC')
 ), series AS (
  SELECT w.today-i AS day FROM period w CROSS JOIN generate_series(0,$1::int-1) i
@@ -151,8 +151,8 @@ SELECT jsonb_build_object(
  'series',(SELECT jsonb_agg(x ORDER BY x.day) FROM (
  SELECT d.day::text AS day,count(s.debit) AS bets,coalesce(sum(s.debit),0) AS wagered,coalesce(sum(s.payout),0) AS paid
  FROM series d LEFT JOIN settled s USING(day) GROUP BY d.day)x),
- 'activeGames',(SELECT count(DISTINCT game) FROM assignments WHERE enabled),
- 'operators',(SELECT count(DISTINCT operator) FROM assignments WHERE enabled),
+ 'activeGames',(SELECT count(DISTINCT game) FROM assignments JOIN sandbox_wallets USING(operator) WHERE enabled),
+ 'operators',(SELECT count(DISTINCT operator) FROM assignments JOIN sandbox_wallets USING(operator) WHERE enabled),
  'held',(SELECT count(*) FROM rounds WHERE status='HELD'),
  'discrepancies',(SELECT count(*) FROM cases WHERE NOT resolved),
  'wallets',coalesce((SELECT jsonb_agg(x) FROM (
@@ -161,5 +161,5 @@ SELECT jsonb_build_object(
  FROM sandbox_wallets w ORDER BY operator)x),'[]'),
  'recent',coalesce((SELECT jsonb_agg(x) FROM (
  SELECT r.operator,r.id,r.status,r.created_at,s.game,r.debit,r.payout FROM rounds r JOIN game_sessions s ON s.ref=r.session_ref
- WHERE s.currency=$2 AND r.demo=$3 ORDER BY r.id DESC LIMIT 8)x),'[]')
+ WHERE r.operator NOT LIKE '@preview:%' AND s.currency=$2 AND r.demo=$3 ORDER BY r.id DESC LIMIT 8)x),'[]')
 )`

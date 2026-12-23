@@ -46,8 +46,11 @@ func (c *Cache) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
+	serveAsset(w, v.(loaded).Files, name)
+}
+func serveAsset(w http.ResponseWriter, files map[string][]byte, name string) {
 	mime := map[string]string{".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}[path.Ext(name)]
-	data := v.(loaded).Files[name]
+	data := files[name]
 	if name == "thumbnail.svg" {
 		mime = "image/svg+xml"
 		data = []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="22" fill="#24194a"/><path fill="#bc95ff" d="M100 18 174 81 100 182 26 81Z"/><path fill="#def" d="M100 18 129 81 68 81Z"/><path fill="#7158bd" d="M100 182 129 81 68 81Z"/></svg>`)

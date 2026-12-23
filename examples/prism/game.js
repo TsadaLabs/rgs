@@ -1,8 +1,8 @@
-import {connect} from '/sdk.js'
+import {connect} from './sdk.js'
 const $=id=>document.getElementById(id)
 const params=new URLSearchParams(location.search)
-history.replaceState(null,'','/')
-const client=connect('http://127.0.0.1:18089',params.get('sessionID'),'prism')
+if(self===top)history.replaceState(null,'','/')
+const client=connect(location.protocol==='https:'?'https://tsadargs.com':'http://127.0.0.1:18089',params.get('sessionID'),'prism')
 let currency, retry=false
 const money=n=>(n/1e6).toFixed(2)+' '+currency
 function show(round){

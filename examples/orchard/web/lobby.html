@@ -2,24 +2,34 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>Orchard · Open RGS</title>
+<title>Game lobby · Tsada RGS</title>
 <link rel="icon" href="/orchard.svg">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/lobby.css">
 </head>
-<body class="lobby">
-<header><strong><i></i> OPEN RGS</strong><span>Operator sandbox</span></header>
+<body>
+<header><div><strong><svg viewBox="0 0 36 36" width="32" fill="none" stroke="#61e3ba" stroke-width="4" aria-hidden="true"><path d="M18 3 32 11v14L18 33 4 25V11Z M4 11l14 8 14-8 M18 19v14"/></svg>Tsada RGS</strong><span>Sandbox</span></div></header>
 <main>
-<section>
-<h1><span>✦</span> Orchard <span>✦</span></h1>
-<div class="reels" aria-label="Fruit reels"><div><img src="/cherry.svg" alt="Cherry"></div><div><img src="/orchard.svg" alt="Orange"></div><div><img src="/plum.svg" alt="Plum"></div></div>
-<div class="launch">
-<h2>Choose your wallet</h2>
-<p>Each session starts with $100 in test funds.</p>
+<h1>Game lobby</h1>
+<p>Explore the open-source remote game server. Each launch starts with 100 in test funds.</p>
+<div class="games">
+{{range .Games}}
+<article aria-label="{{.Title}}">
+{{if .Covered}}<img class="art" src="/covers/{{.Digest}}" alt="">
+{{else if eq .Game "demo-orchard"}}<div class="art orchard"><img src="/cherry.svg" alt=""><img src="/orchard.svg" alt=""><img src="/plum.svg" alt=""></div>
+{{else}}<div class="art prism"><svg viewBox="0 0 360 245" aria-hidden="true">
+<defs><linearGradient id="glass-{{.Digest}}" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9875fa"/></linearGradient></defs>
+<g stroke="#c1b2ff" fill="none" opacity=".34"><ellipse cx="180" cy="130" rx="164" ry="66" transform="rotate(-16 180 130)"/><circle cx="180" cy="125" r="118"/><circle cx="180" cy="125" r="105"/></g>
+<g stroke="#ffffff99" stroke-linejoin="round"><path fill="url(#glass-{{.Digest}})" d="M180 25 259 94 231 167 180 220 107 145 99 94Z"/><path fill="#9475fd" d="M99 94 180 25 150 102 180 220 107 145Z"/><path fill="#19185577" d="M180 220 150 102 219 82 231 167Z"/><path fill="#fffc" d="M99 94 180 25 219 82 150 102Z"/><path fill="#5737b577" d="M219 82 259 94 231 167Z"/></g><path fill="white" d="m97 47 4 14 14 4-14 4-4 14-4-14-14-4 14-4zM264 142l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/></svg></div>{{end}}
+<div class="copy">
+<div class="title"><h2>{{.Title}}</h2><span>{{.Category}}</span></div>
+<p>{{.Currency}} · {{.RTP}}% theoretical RTP{{if .Multiple}} (first mode){{end}}</p>
 <form method="post" action="/sandbox/wallet">
+<input type="hidden" name="game" value="{{.Game}}">
 <button class="primary">Play with simulator</button>
-<button class="secondary" formaction="/sandbox/demo">Try demo</button>
+<button formaction="/sandbox/demo">Try demo</button>
 </form>
+</div></article>
+{{else}}<p>No games are active for this operator.</p>{{end}}
 </div>
-</section>
-<footer>3 reels &nbsp; / &nbsp; 1 payline &nbsp; / &nbsp; 95% theoretical RTP</footer>
+<footer>{{.Source}} · AGPL-3.0-only · No warranty</footer>
 </main></body></html>

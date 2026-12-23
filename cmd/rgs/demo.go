@@ -1,13 +1,17 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"errors"
 	"github.com/TsadaLabs/rgs/internal/platform"
 	"github.com/TsadaLabs/rgs/internal/rounds"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -20,8 +24,8 @@ import (
 	"github.com/TsadaLabs/rgs/migrations"
 )
 
-const apiOrigin = "http://127.0.0.1:18089"
-const gameOrigin = "http://127.0.0.1:18090"
+var apiOrigin = "http://127.0.0.1:18089"
+var gameOrigin = "http://127.0.0.1:18090"
 
 func sandboxProfile(direction string) signing.Profile {
 	k := make([]byte, 32)
@@ -29,9 +33,14 @@ func sandboxProfile(direction string) signing.Profile {
 	return signing.Profile{Tag: "sandbox.local." + direction, Keys: map[string][]byte{"local": k}}
 }
 
-// demo runs only in the isolated local Compose project. The signed server-to-
+// demo runs in an isolated synthetic Compose project. The signed server-to-
 // server traffic stays on private TLS listeners inside the sandbox container.
 func demo(ctx context.Context, pool *pgxpool.Pool) error {
+	hosted := os.Getenv("RGS_HOSTED_DEMO") == "1"
+	if hosted {
+		apiOrigin, gameOrigin = "https://tsadargs.com", "https://play.tsadargs.com"
+	}
+	framed := hosted || os.Getenv("RGS_FRAMED_DEMO") == "1"
 	if err := migrations.Apply(ctx, pool); err != nil {
 		return err
 	}
@@ -67,7 +76,7 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 	go func() { directory.run(life); close(stopped) }()
 	defer func() { cancelRegistry(); <-stopped }()
 	go cache.Warm(life, pool)
-	core := server.Server{API: apiOrigin, Game: gameOrigin, Store: store, Release: release, Lookup: directory.lookup, Cache: cache}
+	core := server.Server{API: apiOrigin, Game: gameOrigin, Store: store, Release: release, Lookup: directory.lookup, Cache: cache, Framed: framed}
 	routes := core.Handler()
 	private := httptest.NewTLSServer(routes)
 	defer private.Close()
@@ -80,10 +89,10 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 	for _, prefix := range []string{"/launch/", "/wallet/", "/bet/"} {
 		mux.Handle(prefix, routes)
 	}
-	for _, asset := range []string{"style.css", "cherry.svg", "orchard.svg", "plum.svg"} {
+	for _, asset := range []string{"lobby.css", "style.css", "cherry.svg", "orchard.svg", "plum.svg"} {
 		mux.Handle("GET /"+asset, http.FileServerFS(orchard.Web()))
 	}
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, orchard.Web(), "lobby.html") })
+	registerLobby(mux, pool, cache)
 	mux.HandleFunc("POST /sandbox/{kind}", directory.launch(private))
 
 	game := http.FileServerFS(orchard.Web())
@@ -91,8 +100,27 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' "+apiOrigin+"; worker-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
-		if r.Host != "127.0.0.1:18090" {
+		if r.Host != strings.TrimPrefix(strings.TrimPrefix(gameOrigin, "http://"), "https://") {
+			if framed {
+				w.WriteHeader(404)
+				return
+			}
 			cache.ServeHTTP(w, r)
+			return
+		}
+		if framed && strings.HasPrefix(r.URL.Path, "/r/") {
+			if platform.FrameScript(w, r.URL.Path) {
+				return
+			}
+			cache.Frame(w, r, apiOrigin, gameOrigin)
+			return
+		}
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			page, _ := fs.ReadFile(orchard.Web(), "index.html")
+			page = bytes.ReplaceAll(page, []byte("http://127.0.0.1:18089"), []byte(apiOrigin))
+			page = bytes.ReplaceAll(page, []byte("<!--source-->"), []byte(" · "+strings.Replace(sourceLink(), `href="/source/`, `href="`+apiOrigin+`/source/`, 1)))
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(page)
 			return
 		}
 		game.ServeHTTP(w, r)

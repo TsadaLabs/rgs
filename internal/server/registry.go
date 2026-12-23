@@ -24,13 +24,13 @@ func (s Server) version(digest string) *catalog.Release {
 	return nil
 }
 func (s Server) origin(game, digest string) string {
-	if game == sessions.Game || s.Cache == nil {
+	if s.Framed || game == sessions.Game || s.Cache == nil {
 		return s.Game
 	}
 	return "http://" + platform.Host(digest)
 }
 func (s Server) allowedOrigin(origin string) bool {
-	return s.Game == origin || s.Cache != nil && s.Cache.Origin(origin)
+	return s.Game == origin || !s.Framed && s.Cache != nil && s.Cache.Origin(origin)
 }
 func (s Server) games(ctx context.Context, op string) ([]any, error) {
 	rows, err := s.Store.DB.Query(ctx, `SELECT game,digest,currency FROM assignments a JOIN operators o ON a.operator=o.id WHERE a.operator=$1 AND a.enabled AND o.enabled ORDER BY game`, op)

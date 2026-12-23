@@ -43,6 +43,7 @@ type Server struct {
 	Cache               ReleaseCache
 	Operators           map[string]Operator
 	API, Game           string
+	Framed              bool
 }
 
 func (s Server) Handler() http.Handler {
@@ -208,7 +209,11 @@ func (s Server) redeem(w http.ResponseWriter, r *http.Request) {
 	}
 	host, _ := url.Parse(s.API)
 	q := url.Values{"sessionID": {token}, "rgs_url": {host.Host}, "lang": {in.Language}, "currency": {in.Currency}, "device": {in.Device}, "demo": {strconv.FormatBool(demo)}, "social": {"false"}}
-	w.Header().Set("Location", s.origin(in.Game, in.Digest)+"/?"+q.Encode())
+	target := s.origin(in.Game, in.Digest)
+	if s.Framed && in.Game != sessions.Game {
+		target += "/r/" + in.Digest
+	}
+	w.Header().Set("Location", target+"/?"+q.Encode())
 	w.WriteHeader(http.StatusSeeOther)
 }
 
@@ -269,6 +274,9 @@ func (s Server) browser(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	op, ok := s.lookup(v.Operator)
+	if v.Demo && v.Operator == "@preview:"+v.Digest {
+		op, ok = Operator{Sandbox: true}, true
+	}
 	if !ok {
 		fail(w, 403)
 		return

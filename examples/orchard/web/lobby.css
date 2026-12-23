@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;background:#091621;color:#f5fbff;font:15px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid #fff2;background:#0e202e}
+header div,main{width:min(94%,1030px);margin:auto}
+header div,strong,.title,form,.art{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header div{padding:20px 0}
+strong{font-size:21px;letter-spacing:-.7px}
+span{font-size:12px;color:#c4cedc;background:#ffffff0b;padding:5px 12px;border-radius:20px}
+header span{color:#74e9c6;background:#174138}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,46px);margin-top:7vh;letter-spacing:-1.6px}
+h2{font-size:26px;letter-spacing:-.7px;overflow-wrap:anywhere;min-width:0}
+p,footer{color:#acc0cf}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:26px;margin:32px 0}
+article{border:1px solid #ffffff1a;border-radius:22px;overflow:hidden;background:#122536;max-width:530px}
+.art{width:100%;height:clamp(190px,24vw,255px);object-fit:cover;justify-content:center;gap:0}
+.orchard{background:radial-gradient(ellipse at 50% 70%,#269676,#0a493f 80%)}
+.orchard img{width:29%;transform:rotate(-13deg);filter:drop-shadow(0 14px 10px #021d2275)}
+.orchard img+img{margin-left:-4%;transform:rotate(15deg)}
+.orchard img:nth-child(2){width:34%;z-index:1;transform:translateY(-8%)}
+.prism{background:radial-gradient(ellipse,#5646a3,#241c52 70%)}
+.prism svg{height:94%;filter:drop-shadow(0 5px 18px #b999ff77)}
+.copy{padding:22px 24px 24px}
+.copy p,footer{font-size:13px}
+form{margin-top:24px}
+button{color:white;cursor:pointer;background:transparent;border:1px solid #ffffff42;flex:1;border-radius:11px;padding:13px 10px;font:600 14px system-ui}
+.primary{color:#0a2e2f;background:#67e7c2;border-color:transparent;flex:1.55}
+button:hover{filter:brightness(.92);border-color:#67e7c2}
+footer{padding:12px 0 36px}
+a{color:inherit}
+@media(max-width:520px){header div,main{width:90%}.copy{padding:18px}form{gap:7px}button{font-size:13px;padding:12px 5px}}
