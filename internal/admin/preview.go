@@ -24,8 +24,8 @@ func (s *Server) preview(w http.ResponseWriter, r *http.Request) {
 	}
 	var raw []byte
 	err := s.Engine.DB.QueryRow(r.Context(), `SELECT content FROM packages JOIN studio_games USING(game)
- WHERE digest=$1 AND status IN ('verified','approved') AND ($2='publisher' OR ($2='studio'
- AND EXISTS(SELECT FROM members m WHERE m.studio=studio_games.studio AND actor=$3)))`, digest, u.Role, u.Actor).Scan(&raw)
+ WHERE digest=$1 AND status IN ('verified','approved') AND ($2 IN ('publisher','owner') OR ($2='studio'
+ AND (studio_games.studio=$4 OR ($4='' AND EXISTS(SELECT FROM members m WHERE m.studio=studio_games.studio AND actor=$3)))))`, digest, u.Role, u.Actor, login.studio).Scan(&raw)
 	if err != nil {
 		w.WriteHeader(404)
 		return

@@ -11,6 +11,7 @@ import (
 	"github.com/TsadaLabs/rgs/internal/rounds"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -26,7 +27,7 @@ func console(ctx context.Context, pool *pgxpool.Pool) error {
 	defer db.Close()
 	go platform.Validate(ctx, pool)
 	go platform.Aggregate(ctx, pool)
-	api := admin.Server{Engine: rounds.Engine{DB: pool, Release: release}, Compare: journal.Comparator{Operator: "local", DB: pool, Ledger: db}}
+	api := admin.Server{HostedOwner: os.Getenv("RGS_SANDBOX_OWNER") == "1", Engine: rounds.Engine{DB: pool, Release: release}, Compare: journal.Comparator{Operator: "local", DB: pool, Ledger: db}}
 	handler, stop := api.Sandbox(http.FileServer(http.Dir("/admin")))
 	defer stop()
 	srv := http.Server{Addr: ":18091", Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second}

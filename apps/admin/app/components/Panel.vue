@@ -1,11 +1,20 @@
 <script setup lang="ts">
-const props=defineProps<{role:string,view:string}>()
+import {roles} from '../roles'
+const props=defineProps<{role:string,view:string,actor:string,hosted:boolean}>()
+const emit=defineEmits<{changed:[],navigate:[view:string],preview:[role:string]}>()
+const defaults=reactive({days:'7',currency:'USD',live:true})
+function saveSettings(){
+  localStorage.setItem('rgs.days',defaults.days)
+  localStorage.setItem('rgs.currency',defaults.currency)
+  localStorage.setItem('rgs.live',defaults.live?'on':'off')
+  message.value='Dashboard defaults saved on this device.'
+}
 type Studio={id:string,title:string,members:string[]}
 type Release={game:string,digest:string}
 type Mode={name:string,cost:number,max:number,rtp:string,hit:string,payouts:Record<string,number>}
-type Draft=Release&{studio:string,status:string,warm:boolean,problem?:string,report?:{modes:Mode[],preview:unknown},prior?:{modes:Mode[]}}
+type Draft=Release&{uploader:string,studio:string,status:string,warm:boolean,problem?:string,report?:{modes:Mode[],preview:unknown},prior?:{modes:Mode[]}}
 type Assignment=Release&{operator:string,enabled:boolean,currency:string,countries:string[],min_units:number,max_units:number,previous:string}
-type Overview={studios:Studio[],packages:Draft[],wallets:{operator:string,environment:string,endpoint:string,generation:number,ready:number}[],assignments:Assignment[],releases:Release[],daily:any[],monitor:any[]}
+type Overview={games:{id:string,studio:string,versions:number,active:number}[],studios:Studio[],packages:Draft[],wallets:{operator:string,environment:string,endpoint:string,generation:number,ready:number}[],assignments:Assignment[],releases:Release[],daily:any[],monitor:any[]}
 const info=ref<Overview>()
 const message=ref(''),url=ref(''),busy=ref(false)
 const studio=ref(''),title=ref(''),member=ref('maker')
@@ -25,6 +34,7 @@ const selected=computed(()=>info.value?.releases.find(v=>v.digest===release.valu
 const prior=(p:Draft,m:Mode)=>p.prior?.modes?.find(x=>x.name===m.name)
 async function refresh(){
   info.value=await $fetch<Overview>('/api/panel')
+  if(props.view==='Releases' && !studio.value && info.value.studios.length===1)studio.value=info.value.studios[0]!.id
 }
 async function run(fn:()=>Promise<void>){
   busy.value=true
@@ -37,7 +47,7 @@ async function run(fn:()=>Promise<void>){
 }
 const post=(action:string,body:object)=>$fetch<any>('/api/panel/actions/'+action,{method:'POST',body})
 function change(action:string,body:object){
-  return run(async()=>{ await post(action,body);message.value='Saved.' })
+  return run(async()=>{ await post(action,body);emit('changed');message.value='Saved.' })
 }
 function assign(){
   if(!selected.value)return
@@ -57,7 +67,7 @@ async function upload(){
 }
 async function launch(a:Assignment,kind:string){
   const grant=await post('ticket',{operator:a.operator,game:a.game,player:player.value,kind})
-  const result=await $fetch<any>('http://127.0.0.1:18089/sandbox/ticket',{method:'POST',body:new URLSearchParams({ticket:grant.ticket})})
+  const result=await $fetch<any>(props.hosted?'/sandbox/ticket':'http://127.0.0.1:18089/sandbox/ticket',{method:'POST',body:new URLSearchParams({ticket:grant.ticket})})
   if(kind==='validate')message.value=result.passed?'Passed · balance, decline, duplicates, win, refund and status':result.failures.join(' · ')
   else url.value=result.url
 }
@@ -67,8 +77,12 @@ function edit(a:Assignment){
 }
 let timer:ReturnType<typeof setInterval>
 onMounted(()=>{
+  defaults.days=localStorage.getItem('rgs.days')==='30'?'30':'7'
+  defaults.currency=localStorage.getItem('rgs.currency')==='EUR'?'EUR':'USD'
+  defaults.live=localStorage.getItem('rgs.live')!=='off'
   run(async()=>{})
-  timer=setInterval(()=>{if(!busy.value&&!document.hidden)refresh().catch(()=>{})},2000)
+  if(['Reports','Performance','Releases','Assignments','Operators','API Keys'].includes(props.view))
+    timer=setInterval(()=>{if(!busy.value&&!document.hidden)refresh().catch(e=>{if(e.status===401)location.reload()})},2000)
 })
 onUnmounted(()=>clearInterval(timer))
 </script>
@@ -78,6 +92,36 @@ onUnmounted(()=>clearInterval(timer))
   <p role="status" v-if="message">{{message}}</p>
   <p v-if="url" class="notice">Launch ready for 60 seconds. &nbsp; <a :href="url" target="_blank" rel="noopener noreferrer">Open game ↗</a></p>
   <template v-if="info">
+    <section v-if="view==='Games'">
+      <div class="line heading"><h2>Game catalog</h2><button class="primary" @click="emit('navigate','Releases')">Upload a release</button></div>
+      <table><thead><tr><th>Game</th><th>Studio</th><th>Releases</th><th>Active operators</th><th>Action</th></tr></thead>
+        <tbody><tr v-for="g in info.games" :key="g.id">
+          <td><strong>{{g.id==='demo-orchard'?'Orchard':g.id}}</strong></td><td>{{g.studio||'Bundled'}}</td><td>{{g.versions}}</td><td>{{g.active}}</td>
+          <td><button class="link" @click="emit('navigate',g.active?'Launch':'Assignments')">{{g.active?'Launch':'Assignments'}} →</button></td>
+        </tr></tbody></table>
+    </section>
+    <template v-if="view==='Users & Roles'">
+      <section><h2 class="heading">Sandbox roles</h2>
+        <p class="details">Only Super Admin can preview roles. A preview uses the same account and writes to the same sandbox.</p>
+        <table><thead><tr><th>Role</th><th>Access</th><th>Preview</th></tr></thead>
+          <tbody><tr v-for="r in roles" :key="r.id">
+            <td>{{r.name}}</td><td>{{r.hint}}</td><td><button @click="emit('preview',r.id)">Preview {{r.name}}</button></td>
+          </tr></tbody></table>
+      </section>
+      <section><div class="line heading"><h2>Studio members</h2><button @click="emit('navigate','Studios')">Manage members</button></div>
+        <div class="details" v-for="s in info.studios" :key="s.id">{{s.title}} · {{s.members.join(', ')||'No members'}}</div>
+      </section>
+    </template>
+    <section v-if="view==='Settings'">
+      <h2 class="heading">Dashboard defaults</h2>
+      <form class="details actions" @submit.prevent="saveSettings">
+        <label>Default currency<select v-model="defaults.currency"><option>USD</option><option>EUR</option></select></label>
+        <label>Reporting period<select v-model="defaults.days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
+        <label><span><input type="checkbox" v-model="defaults.live"> Refresh every 30 seconds</span></label>
+        <button class="primary">Save settings</button>
+      </form>
+      <p class="details">Preferences apply to this browser. All reports use UTC. All balances are synthetic.</p>
+    </section>
     <template v-if="view==='Studios'">
       <section><h2 class="heading">Create studio</h2>
         <form class="details actions" @submit.prevent="change('studio',{studio,title})">
@@ -95,7 +139,8 @@ onUnmounted(()=>clearInterval(timer))
       </section>
     </template>
     <template v-if="view==='Releases'">
-      <section v-if="role==='studio'"><h2 class="heading">New version</h2>
+      <section v-if="role==='studio'||role==='owner'"><h2 class="heading">New version</h2>
+        <p class="details">Another account must approve your upload. Switching roles does not change the author.</p>
         <form class="details actions" @submit.prevent="run(upload)">
           <label>Studio<select aria-label="Studio" required v-model="studio"><option disabled value="">Select studio</option><option v-for="s in info.studios" :key="s.id" :value="s.id">{{s.title}}</option></select></label>
           <label>Game ID<input required v-model="game"></label>
@@ -117,7 +162,8 @@ onUnmounted(()=>clearInterval(timer))
             </details>
             <iframe v-if="preview?.digest===p.digest" sandbox="" referrerpolicy="no-referrer" title="Static game preview" :srcdoc="preview.html"></iframe>
             <button @click="run(()=>inspect(p.digest))">Preview layout</button>
-            <button v-if="role==='publisher'&&p.status==='verified'" :disabled="busy" class="primary" @click="change('approve',{digest:p.digest})">Approve release</button>
+            <p v-if="p.uploader===actor && p.status==='verified'">Awaiting another account’s approval.</p>
+            <button v-if="['publisher','owner'].includes(role)&&p.status==='verified'&&p.uploader!==actor" :disabled="busy" class="primary" @click="change('approve',{digest:p.digest})">Approve release</button>
           </div>
         </template>
       </section>
@@ -130,12 +176,15 @@ onUnmounted(()=>clearInterval(timer))
           <button class="primary" :disabled="busy">Create sandbox</button>
         </form>
       </section>
+    </template>
+    <template v-if="['Operators','API Keys'].includes(view)">
       <section><h2 class="heading">Wallet connections</h2>
+        <p v-if="view==='API Keys'" class="details">Each simulator holds its signing keys in memory. Rotation updates the wallet connection. Private keys cannot be displayed.</p>
         <table><thead><tr><th>Operator</th><th>Environment</th><th>Signing keys</th><th>Action</th></tr></thead>
           <tbody><tr v-for="w in info.wallets" :key="w.operator"><td>{{w.operator}}</td><td>{{w.environment}}</td><td>•••• · v{{w.generation}} · {{w.ready===w.generation?'Ready':'Connecting'}}</td>
           <td><button :disabled="busy||w.ready!==w.generation" @click="change('rotate',{operator:w.operator})">Rotate keys</button></td></tr></tbody></table>
       </section>
-      <section><h2 class="heading">Game policy</h2>
+      <section v-if="view==='Operators'"><h2 class="heading">Game policy</h2>
         <form class="details actions" @submit.prevent="assign">
           <label>Operator<select aria-label="Operator" v-model="operator" required><option v-for="w in info.wallets" :key="w.operator">{{w.operator}}</option></select></label>
           <label>Game and release<select aria-label="Game and release" v-model="release" required><option disabled value="">Select release</option><option v-for="v in info.releases" :key="v.digest" :value="v.digest">{{v.game}} · {{short(v.digest)}}</option></select></label>
@@ -149,6 +198,7 @@ onUnmounted(()=>clearInterval(timer))
     </template>
     <section v-if="['Assignments','Operators','Launch'].includes(view)">
       <h2 class="heading">Game assignments</h2>
+      <p class="details" v-if="!info.assignments.length">No game assignments yet.</p>
       <div v-if="view==='Launch'" class="details"><label>Test player<input v-model="player"></label></div>
       <div v-for="a in info.assignments" :key="a.operator+a.game" class="details">
         <div class="line"><strong>{{a.operator}} / {{a.game}}</strong><em>{{a.enabled?'Active':'Paused'}}</em></div>
@@ -159,19 +209,20 @@ onUnmounted(()=>clearInterval(timer))
           <button v-if="a.previous" @click="change('rollback',{operator:a.operator,game:a.game})">Roll back</button>
         </div>
         <button v-if="view==='Operators'" @click="edit(a)">Edit policy</button>
-        <div class="actions" v-if="view==='Launch' && a.enabled">
+        <p v-if="view==='Launch' && hosted && a.game!=='demo-orchard'">Only Orchard is available on the hosted game origin.</p>
+        <div class="actions" v-else-if="view==='Launch' && a.enabled">
           <button class="primary" @click="run(()=>launch(a,'wallet'))">Play with wallet</button>
           <button @click="run(()=>launch(a,'demo'))">Demo</button>
           <button @click="run(()=>launch(a,'validate'))">Self-check</button>
         </div>
       </div>
     </section>
-    <template v-if="view==='Reports'">
+    <template v-if="['Performance','Reports'].includes(view)">
       <section><h2 class="heading">Wallet delivery · last hour</h2>
         <table><thead><tr><th>Operator</th><th>Queue</th><th>Oldest</th><th>p95</th><th>p99</th><th>Errors</th></tr></thead>
         <tbody><tr v-for="m in info.monitor" :key="m.operator"><td>{{m.operator}}</td><td>{{m.pending}}</td><td>{{m.oldest}} s</td><td>{{m.p95==null?'—':Math.round(m.p95)+' ms'}}</td><td>{{m.p99==null?'—':Math.round(m.p99)+' ms'}}</td><td>{{m.errors}}</td></tr></tbody></table>
       </section>
-      <section><h2 class="heading">Settlement by day · UTC</h2>
+      <section v-if="view==='Reports'"><h2 class="heading">Settlement by day · UTC</h2>
         <table><thead><tr><th>Operator / day</th><th>Game / mode</th><th>Currency</th><th>Closed</th><th>Turnover</th><th>GGR</th><th>RTP</th><th>Open</th><th>Refunds</th></tr></thead>
         <tbody><tr v-for="(d,i) in info.daily" :key="i"><td>{{d.operator}}<br>{{d.day}}</td><td>{{d.game}} / {{d.mode}}<br><code>{{short(d.digest)}}</code></td><td>{{d.currency}}</td><td>{{d.settled}}</td><td>{{unit(d.turnover)}}</td><td>{{unit(d.ggr)}}</td><td>{{d.rtp==null?'—':d.rtp+'%'}}</td><td>{{unit(d.outstanding)}}</td><td>{{d.refunds}}</td></tr></tbody></table>
       </section>

@@ -16,9 +16,10 @@ import (
 )
 
 type Server struct {
-	Engine   rounds.Engine
-	Compare  journal.Comparator
-	sessions tickets
+	HostedOwner bool
+	Engine      rounds.Engine
+	Compare     journal.Comparator
+	sessions    tickets
 }
 
 func (s *Server) audit(r *http.Request, u identity, action, target, reason string) bool {
@@ -29,7 +30,13 @@ func (s *Server) audit(r *http.Request, u identity, action, target, reason strin
 func (s *Server) Sandbox(static http.Handler) (http.Handler, func()) {
 	s.sessions.data = map[string]entry{}
 	mux := http.NewServeMux()
-	stop := s.sandboxOIDC(mux)
+	stop := func() {}
+	if !s.HostedOwner {
+		stop = s.sandboxOIDC(mux)
+	}
+	mux.HandleFunc("POST /api/session", s.workspace)
+	mux.HandleFunc("POST /api/preview", s.workspace)
+	mux.HandleFunc("GET /api/dashboard", s.dashboard)
 	mux.Handle("/", static)
 	mux.HandleFunc("GET /api/me", s.api)
 	mux.HandleFunc("GET /api/panel", s.panel)
@@ -39,11 +46,15 @@ func (s *Server) Sandbox(static http.Handler) (http.Handler, func()) {
 	for _, path := range []string{"GET /api/{op}/queue", "GET /api/{op}/round/{id}", "GET /api/{op}/replay/{id}", "GET /api/{op}/export", "POST /api/{op}/compare", "POST /api/{op}/round/{id}/{decision}"} {
 		mux.HandleFunc(path, s.api)
 	}
+	connect := "'self'"
+	if !s.HostedOwner {
+		connect += " http://127.0.0.1:18089"
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' http://127.0.0.1:18089; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src "+connect+"; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		if r.Host != host || r.Method == "POST" && r.Header.Get("Origin") != origin {
 			w.WriteHeader(403)
 			return
@@ -84,7 +95,9 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
 		return
 	}
-	if (u.Role != "support" && u.Role != "finance") || op != u.Operator || mutating && (u.Role != "finance" || s.Compare.Operator != op) {
+	owner := u.Role == "owner"
+	if (!owner && ((u.Role != "support" && u.Role != "finance") || op != u.Operator)) ||
+		mutating && ((!owner && u.Role != "finance") || s.Compare.Operator != op) {
 		s.audit(r, u, action, id, "access denied")
 		w.WriteHeader(403)
 		return
@@ -101,7 +114,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 	case "queue", "round":
 		var raw json.RawMessage
 		if action == "queue" {
-			err = db.QueryRow(ctx, queue, op).Scan(&raw)
+			err = db.QueryRow(ctx, queue, op, owner).Scan(&raw)
 		} else {
 			err = db.QueryRow(ctx, card, op, id, number).Scan(&raw)
 		}
@@ -169,8 +182,11 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 
 const queue = `SELECT jsonb_build_object(
  'rounds',coalesce((SELECT jsonb_agg(x) FROM (SELECT id,status,mode,created_at,demo FROM rounds WHERE operator=$1 ORDER BY (status='HELD') DESC,id DESC LIMIT 50)x),'[]'),
+ 'operations',coalesce((SELECT jsonb_agg(x) FROM (SELECT o.id,o.round_id,o.action,o.units,o.status,o.receipt->>'operator_transaction_id' AS reference,s.currency,o.created_at
+ FROM wallet_operations o JOIN rounds r ON o.round_id=r.id JOIN game_sessions s ON s.ref=r.session_ref WHERE r.operator=$1 ORDER BY o.created_at DESC LIMIT 100)x),'[]'),
+ 'refunds',coalesce((SELECT jsonb_agg(x) FROM (SELECT id,status,mode,created_at,demo,refund_by FROM rounds WHERE operator=$1 AND status IN ('HELD','REFUND_PENDING','REFUNDED') ORDER BY (status='HELD') DESC,id DESC LIMIT 100)x),'[]'),
  'cases',coalesce((SELECT jsonb_agg(x) FROM (SELECT operation,reason,checked_at FROM cases WHERE operator=$1 AND NOT resolved ORDER BY checked_at DESC LIMIT 100)x),'[]'),
- 'audit',coalesce((SELECT jsonb_agg(x) FROM (SELECT actor,action,target,reason,at FROM audit WHERE operator=$1 AND action!='queue' ORDER BY id DESC LIMIT 30)x),'[]'))`
+ 'audit',coalesce((SELECT jsonb_agg(x) FROM (SELECT actor,operator,action,target,reason,at FROM audit WHERE ($2::boolean OR operator=$1) AND action!='queue' ORDER BY id DESC LIMIT 30)x),'[]'))`
 
 const card = `SELECT jsonb_build_object('id',r.id,'status',r.status,'version',s.digest,'mode',r.mode,'currency',s.currency,
  'game',s.game,'demo',r.demo,'created_at',r.created_at,'refund_by',r.refund_by,'deadline',r.deadline,

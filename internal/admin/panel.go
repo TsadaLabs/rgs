@@ -41,8 +41,8 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 	}
 	u := login.user
 	action := r.PathValue("action")
-	if !strings.Contains(" admin publisher studio operator ", " "+u.Role+" ") ||
-		action != "" && !strings.Contains(" "+roles[action]+" ", " "+u.Role+" ") {
+	if u.Role != "owner" && (!strings.Contains(" admin publisher studio operator ", " "+u.Role+" ") ||
+		action != "" && !strings.Contains(" "+roles[action]+" ", " "+u.Role+" ")) {
 		s.audit(r, u, "panel", "", "access denied")
 		w.WriteHeader(403)
 		return
@@ -50,7 +50,11 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if r.Method == "GET" {
 		var raw json.RawMessage
-		if s.Engine.DB.QueryRow(ctx, overview, u.Actor, u.Role, u.Operator).Scan(&raw) != nil {
+		scope := u.Role
+		if scope == "owner" {
+			scope = "admin"
+		}
+		if s.Engine.DB.QueryRow(ctx, overview, u.Actor, scope, u.Operator, login.studio).Scan(&raw) != nil {
 			w.WriteHeader(503)
 			return
 		}
@@ -70,7 +74,7 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(context.Background())
-	result, err := apply(ctx, tx, u, action, c)
+	result, err := apply(ctx, tx, u, login.studio, action, c)
 	if err != nil {
 		tx.Rollback(ctx)
 		s.audit(r, u, action, "", "denied or invalid")
@@ -89,7 +93,7 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 	write(w, result)
 }
 
-func apply(ctx context.Context, tx pgx.Tx, u identity, action string, c change) (any, error) {
+func apply(ctx context.Context, tx pgx.Tx, u identity, studio, action string, c change) (any, error) {
 	one := func(q string, args ...any) error {
 		tag, err := tx.Exec(ctx, q, args...)
 		if err != nil {
@@ -123,7 +127,10 @@ func apply(ctx context.Context, tx pgx.Tx, u identity, action string, c change) 
 			return nil, invalid
 		}
 		var allowed bool
-		if tx.QueryRow(ctx, "SELECT true FROM members WHERE studio=$1 AND actor=$2 FOR SHARE", c.Studio, u.Actor).Scan(&allowed) != nil {
+		if studio != "" && c.Studio != studio {
+			return nil, denied
+		}
+		if studio == "" && u.Role != "owner" && tx.QueryRow(ctx, "SELECT true FROM members WHERE studio=$1 AND actor=$2 FOR SHARE", c.Studio, u.Actor).Scan(&allowed) != nil {
 			return nil, denied
 		}
 		if _, err := tx.Exec(ctx, "INSERT INTO games VALUES($1) ON CONFLICT DO NOTHING", c.Game); err != nil {
@@ -185,11 +192,15 @@ func apply(ctx context.Context, tx pgx.Tx, u identity, action string, c change) 
 }
 
 const overview = `SELECT jsonb_build_object(
+'games',coalesce((SELECT jsonb_agg(x) FROM (SELECT g.id,sg.studio,
+ (SELECT count(*) FROM releases r WHERE r.game=g.id) AS versions,
+ (SELECT count(*) FROM assignments a WHERE a.game=g.id AND a.enabled) AS active
+ FROM games g LEFT JOIN studio_games sg ON sg.game=g.id WHERE $2='admin' ORDER BY g.id)x),'[]'),
 'studios',coalesce((SELECT jsonb_agg(x) FROM (SELECT id,title,ARRAY(SELECT actor FROM members WHERE studio=id) AS members FROM studios
- WHERE $2='admin' OR ($2='studio' AND EXISTS(SELECT FROM members WHERE studio=id AND actor=$1)) ORDER BY id)x),'[]'),
+ WHERE $2='admin' OR ($2='studio' AND (id=$4 OR ($4='' AND EXISTS(SELECT FROM members WHERE studio=id AND actor=$1)))) ORDER BY id)x),'[]'),
 'packages',coalesce((SELECT jsonb_agg(x) FROM (SELECT p.game,digest,studio,uploader,status,warm,problem,report,approver,
  lag(report) OVER(PARTITION BY game ORDER BY created_at) AS prior FROM packages p JOIN studio_games USING(game)
- WHERE $2 IN ('admin','publisher') OR ($2='studio' AND EXISTS (SELECT FROM members m WHERE m.studio=studio_games.studio AND actor=$1)) ORDER BY created_at DESC LIMIT 100)x),'[]'),
+ WHERE $2 IN ('admin','publisher') OR ($2='studio' AND (studio_games.studio=$4 OR ($4='' AND EXISTS (SELECT FROM members m WHERE m.studio=studio_games.studio AND actor=$1)))) ORDER BY created_at DESC LIMIT 100)x),'[]'),
 'wallets',coalesce((SELECT jsonb_agg(x) FROM (SELECT operator,endpoint,environment,generation,ready FROM sandbox_wallets
  WHERE $2 IN ('admin','publisher') OR ($2='operator' AND operator=$3) ORDER BY operator)x),'[]'),
 'assignments',coalesce((SELECT jsonb_agg(x) FROM (SELECT * FROM assignments WHERE $2 IN ('admin','publisher') OR ($2='operator' AND operator=$3) ORDER BY operator,game)x),'[]'),

@@ -1,6 +1,6 @@
-# Open RGS — Open source remote game server in Go
+# Tsada RGS — Open-source remote game server in Go
 
-**Open RGS** is a self-hosted remote game server (RGS) for online slots and instant games with precomputed outcomes. Game studios publish a web client and weighted outcome tables. Casino operators keep player balances in their own wallets. The Go server selects an outcome, records the round in PostgreSQL and coordinates settlement through a signed JSON API.
+**Tsada RGS** is an open-source remote game server (RGS) for online slots and instant games with precomputed outcomes. Game studios publish a web client and weighted outcome tables. Casino operators keep player balances in their own wallets. The Go server selects an outcome, records the round in PostgreSQL and coordinates settlement through a signed JSON API.
 
 [TsadaLabs documentation](https://tsadalabs.com/docs/rgs) · [Quick start](#quick-start-with-docker-compose) · [TypeScript SDK](sdk/ts) · [Wallet API](api/wallet.yaml) · [Publish Prism](docs/operator.md) · [Performance report](docs/benchmarks/m4.md) · [AGPL-3.0-only](LICENSE)
 
@@ -27,7 +27,7 @@ make demo
 
 1. Open the [operator lobby](http://127.0.0.1:18089/) using the exact loopback address. Choose **Play with simulator** for a new USD 100.00 test account. **Try demo** uses a session-local balance and skips wallet callbacks.
 2. Play Orchard. Choose a base bet and press **Spin**. Bonus costs five times the base bet. Both modes have a theoretical RTP of 95%. Note the round number.
-3. Open the [admin console](http://127.0.0.1:18091/) as **Support**. For a simulator round, search by round number and select **View replay**. The game client runs on a separate origin at port 18090.
+3. Open the [admin console](http://127.0.0.1:18091/) as **Super Admin**. Open a round from the dashboard or search **Rounds** by number and select **View replay**. Use **Super Admin** in the header to [preview another role](docs/console.md). The game client runs on a separate origin at port 18090.
 4. Follow the [Prism walkthrough](docs/operator.md) to upload the six game files, review the package and enable the game for a sandbox operator.
 
 Stop the sandbox with `make demo-down`. This discards both temporary PostgreSQL databases, including uploaded releases, accounts and round history. The demo generates ephemeral signing keys and test TLS credentials.

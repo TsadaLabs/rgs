@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   ssr: false,
   compatibilityDate: '2026-01-01',
   devtools: { enabled: false },
-  app: { head: { title: 'Open RGS · Round desk', htmlAttrs: { lang: 'en' } } },
+  app: { head: { title: 'Tsada RGS · Console', htmlAttrs: { lang: 'en' } } },
   hooks: {
     'vite:extendConfig'(config, { isClient }) {
       if (!isClient || process.env.RGS_BUILD_NOTICES !== '1') return

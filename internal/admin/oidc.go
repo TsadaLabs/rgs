@@ -27,6 +27,7 @@ type identity struct {
 }
 
 var users = map[string]identity{
+	"owner":     {"owner", "owner", ""},
 	"admin":     {"admin", "admin", ""},
 	"publisher": {"publisher", "publisher", ""},
 	"artist":    {"artist", "studio", ""},
@@ -40,6 +41,7 @@ var users = map[string]identity{
 }
 
 type entry struct {
+	studio                 string
 	user                   identity
 	nonce, state, verifier string
 	until                  time.Time

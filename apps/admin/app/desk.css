@@ -9,7 +9,7 @@ button {cursor:pointer;font-weight:600;white-space:nowrap}
 button:hover,a:hover {filter:brightness(.93)}
 button:disabled {opacity:.5;cursor:default}
 .primary {background:#0b7562;color:white;border:1px solid transparent}
-.workspace {display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh}
+.workspace {display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
 aside {display:flex;flex-direction:column;background:#122834;color:white;padding:28px 18px;gap:12px}
 .brand,nav button {display:flex;gap:12px;align-items:center}
 .brand {font-size:21px;font-weight:700;letter-spacing:-.6px;padding:0 10px}
@@ -18,7 +18,6 @@ aside button {background:none;border:none;color:#b9c9d2;width:100%;margin-bottom
 aside button:hover,.current {color:white;background:#233e49}
 .current svg {color:#66e8bc}
 .account {display:grid;margin-top:auto;padding:18px 12px 0;border-top:1px solid #334956}
-.account strong {text-transform:capitalize}
 .account span {color:#abbdc8;font-size:13px}
 .account button {text-align:left;padding:14px 0 0;color:#64dfb7}
 header,.line,.actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -27,7 +26,6 @@ header {padding:20px 4vw;background:white;border-bottom:1px solid #dee5e9;font-s
 em {font-size:11px}
 em:not(.CLOSED) {background:#e5effe;color:#2c5391}
 em.HELD,em.REJECTED {background:#fff0d9;color:#a5540a}
-article {padding:32px 4vw;max-width:1450px;margin:auto}
 .search {margin-top:24px}
 .search input {flex:1;min-width:0}
 section {margin-top:24px;border:1px solid #dee5e9;border-radius:14px;background:white;overflow:auto;box-shadow:0 2px 3px #162c3704}
@@ -59,14 +57,67 @@ pre {overflow:auto;max-height:300px}
 .login select {display:block;width:100%;margin:8px 0 14px;color:#152e3b}
 .login button {background:#61e3ba;color:#122834;display:flex;justify-content:space-between;font-weight:650}
 .login .note {font-size:12px;margin:18px 0 0}
+/* Workspace navigation and role selection */
+.workspace aside{position:sticky;top:0;height:100dvh;padding:21px 14px 14px;gap:12px}
+.workspace .brand{margin-bottom:10px;font-size:20px;gap:10px}
+nav{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#36515c transparent}
+nav small{display:block;margin:18px 12px 7px;font-size:10px}
+nav button{font-size:13px;font-weight:500;gap:11px;padding:9px 13px;margin:1px 0}
+nav .current{background:#1b4848;color:#a6f7da}
+nav button,.account button{display:flex;align-items:center}
+.account{padding:10px 12px 0;gap:6px;overflow-wrap:anywhere}
+.account span,aside .source{font-size:12px}
+.account button{margin:0;padding:2px 0;gap:9px;font-size:13px}
+aside .source{color:#9eb2be;padding:0 12px}
+main{min-width:0}
+header{height:68px;padding:0 3vw;gap:15px;justify-content:flex-end;position:sticky;top:0;z-index:5}
+.crumb{margin-right:auto;overflow-wrap:anywhere}
+.role-toggle,.back,.menu-toggle{display:flex;align-items:center;gap:9px;padding:9px 12px}
+.role-toggle{color:#193847}
+.role-picker{position:relative}
+.back{color:#067460;background:#e6f7f1;border-color:#c5eadf}
+.role-label{color:#345468;overflow-wrap:anywhere}
+.role-options{position:absolute;right:0;top:calc(100% + 10px);background:white;border:1px solid #d6e0e6;border-radius:14px;box-shadow:0 16px 54px #0e253530;padding:8px;width:min(346px,92vw);max-height:calc(100dvh - 90px);overflow:auto;z-index:8}
+.role-options button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;width:100%;border:0;text-align:left;white-space:normal;color:#152e3b;overflow-wrap:anywhere}
+.role-options small{display:block;text-transform:none;color:#607684;font-weight:400;font-size:12px;letter-spacing:0;margin:3px 0 0}
+.role-options strong{display:block;margin:9px 12px;color:#57717e}
+.role-options button:hover{background:#eef8f7;filter:none}
+.role-options p{font-size:12px;padding:10px 12px;color:#617381;border-top:1px solid #e6ecef}
+.dismiss,.scrim{position:fixed;inset:0;background:transparent;border:0;z-index:7;border-radius:0;cursor:default}
+.scrim{background:#081c28aa}
+.menu-toggle,.scrim{display:none}
+article,.scope{max-width:1550px;padding:26px 3vw;margin:auto}
+.scope{padding-bottom:0;color:#586e7b}
+.scope select{margin-left:8px}
+[role=alert]{padding:14px;color:#963711;background:#fff2e4}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #19ae9b;outline-offset:2px}
+@media(min-width:801px) and (max-height:900px){
+ .workspace aside{gap:6px;padding-top:13px}
+ nav small{margin-top:11px;margin-bottom:3px}
+ nav button{padding:6px 12px}
+}
 @media(max-width:800px){
- .workspace {display:block}
- aside {padding:16px}
- small,.account span,nav svg,header {display:none}
- nav {display:flex;overflow:auto}
- nav button {padding:8px;font-size:13px;justify-content:center}
- .account {display:flex;gap:12px;align-items:center;padding:8px 10px 0}
- .account button {padding:0;margin:0;width:auto}
- article {padding-top:18px}
- th,td {padding:12px}
+ .workspace{display:block}
+ .workspace aside{display:none;position:fixed;z-index:10;left:0;top:0;width:235px}
+ .workspace aside.revealed,.menu-toggle{display:flex}
+ .scrim,nav,nav small,.account{display:block}
+ .account button{width:auto;margin-top:8px}
+ nav{overflow-y:auto}
+ .login small{display:block}
+ header{display:flex;padding:0 14px;height:60px;gap:9px}
+ .menu-toggle{margin-right:auto;padding:8px}
+ .crumb,.back svg{display:none}
+ .role-label,.back,.env{font-size:11px}
+ .role-label{text-align:right}
+ th,td{padding:12px}
+ header:has(.back) .env{display:none}
+ .role-toggle{font-size:12px}
+ .role-options{position:fixed;right:4vw;top:57px}
+ article,.scope{padding:17px 14px}
+ .scope{padding-bottom:0}
+ .line{flex-wrap:wrap;gap:10px}
+ .search input{min-width:140px}
+ .login aside{padding:28px 20px}
+ .login h1{font-size:30px}
+ .details,.heading{padding:16px}
 }
