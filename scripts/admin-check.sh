@@ -13,7 +13,7 @@ if [ "${1:-}" = onboarding ]; then
   compose run --rm -T --no-deps browser node --test /sdk/client.test.mjs
   compose run --rm -T --no-deps browser node onboarding.mjs
   docker compose -p "$project" -f deploy/demo.yaml -f deploy/browser.yaml -f deploy/framed-test.yaml up --no-build -d --wait api admin
-  compose run --rm -T --no-deps browser node publishing.mjs
+  compose run --rm -T --no-deps -v "$PWD/bin/games:/games:ro" browser node publishing.mjs
 else
   compose run --rm -T --no-deps browser
 fi

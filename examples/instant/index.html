@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tsada RGS</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><small>Tsada RGS</small><h1 id="title"></h1></div>
+    <div class="funds"><small>Test balance</small><strong id="balance">—</strong></div>
+  </header>
+  <div class="board">
+    <section aria-label="Game board">
+      <div class="row"><small id="round">Practice</small><button id="motion" hidden>Skip</button></div>
+      <canvas width="1080" height="800" aria-hidden="true"></canvas>
+      <div role="status"><h2 id="status">Connecting…</h2><p id="receipt"></p></div>
+    </section>
+    <aside>
+      <fieldset disabled id="controls">
+        <div id="options"></div>
+        <label>Stake<select id="stake"></select></label>
+        <div id="quote"></div>
+      </fieldset>
+      <button disabled id="play">Connecting…</button>
+      <details>
+        <summary>Rules &amp; payouts</summary>
+        <p id="rules"></p>
+        <p id="table"></p>
+        <p>Gross payouts include your stake. Theoretical return is 95% over many rounds. Test funds only.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

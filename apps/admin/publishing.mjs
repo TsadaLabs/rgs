@@ -1,3 +1,4 @@
+import {instantGames} from './instant.mjs'
 import assert from 'node:assert/strict'
 
 import net from 'node:net'
@@ -81,6 +82,7 @@ try{
  await publicPage.goto(lobby)
  assert.equal(await card.count(),0)
  console.log('PASS public lobby, framed wallet game, hidden math, immediate pause')
+ await instantGames({page,browser,data,action})
 }finally{
  await browser.close()
  tunnels.forEach(t=>t.close())

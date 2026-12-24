@@ -18,6 +18,30 @@ const fruit = computed<string[]>(()=>{
   const symbols = Array.isArray(state) && state[0]?.fruit
   return Array.isArray(symbols) && symbols.length===3 && symbols.every(s=>Object.hasOwn(fruitIcons,s)) ? symbols : []
 })
+// Replay uses only recorded data. Never load the game bundle into the console.
+const instant = computed(()=>{
+  const state = replay.value?.state
+  if(!Array.isArray(state) || state.length!==1) return
+  const e=state[0]
+  if(!e || Object.values(e).some(v=>typeof v!=='string' && typeof v!=='number')) return
+  const x=(value:number)=>'×'+(value/100).toFixed(2)
+  switch(e?.type){
+    case 'flip.v1':
+      return 'Called '+e.choice+' · Landed '+e.landed
+    case 'rps.v1':
+      return 'Player '+e.player+' · House '+e.opponent+' · '+e.result
+    case 'dice.v1':
+      return e.roll+(e.direction==='OVER'?' > ':' < ')+e.threshold+
+        (replay.value?.payoutMultiplier?' · Win':' · Miss')
+    case 'wheel.v1':
+      return e.profile+' · Sector '+(e.sector+1)+' of 20'
+    case 'limbo.v1':
+      return 'Target '+x(e.target100)+' · Result '+x(e.result100)
+    case 'plinko.v1':
+      if(typeof e.mask==='string' && /^(?:[01]{8}|[01]{12})$/.test(e.mask))
+        return e.rows+' rows · '+e.mask.replaceAll('0','L').replaceAll('1','R')+' · Pocket '+(e.pocket+1)
+  }
+})
 const message = ref('')
 const reason = ref('')
 const query = ref('')
@@ -102,7 +126,8 @@ onMounted(()=>run(async()=>{
                   <div><span>Cost</span><strong>×{{replay.costMultiplier}}</strong></div>
                   <div><span>Payout</span><strong>×{{replay.payoutMultiplier}}</strong></div>
                 </div>
-                <details :open="fruit.length===0"><summary>Recorded events</summary><pre>{{JSON.stringify(replay.state,null,2)}}</pre></details>
+                <p v-if="instant" class="instant-result">{{instant}}</p>
+                <details :open="fruit.length===0 && !instant"><summary>Recorded events</summary><pre>{{JSON.stringify(replay.state,null,2)}}</pre></details>
               </div>
               <div v-if="finance && card.status==='HELD'" class="actions">
                 <input placeholder="Reason for decision" v-model="reason" maxlength="300">

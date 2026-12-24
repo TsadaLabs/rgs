@@ -34,7 +34,12 @@ e2e: deps
 bench-smoke: deps
 	sh scripts/test.sh bench
 .PHONY: admin-check test-recovery test-onboarding
-test-onboarding: deps
+.PHONY: games test-games
+games:
+	python3 -B examples/instant/build.py
+test-games: games
+	python3 -B examples/instant/test_games.py
+test-onboarding: deps test-games
 	sh scripts/test.sh onboarding
 	sh scripts/admin-check.sh onboarding
 admin-check:

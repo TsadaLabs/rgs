@@ -121,7 +121,7 @@ onUnmounted(()=>clearInterval(timer))
           <img v-else-if="orchard" :src="'/orchard/orchard.svg'" alt=""><b v-else class="gem">◇</b>
           <div><strong>{{orchard?'Orchard':p?.title||g.id}}</strong><span>{{g.id}} · {{orchard?'Slots':p?.category}}</span></div></div></td>
         <td>{{info.studios.find(s=>s.id===g.studio)?.title||'Bundled'}}</td>
-        <td>{{orchard?'95%':p?.report?.modes?.map(m=>percent(m.rtp)).join(' / ')||'—'}}</td>
+        <td>{{orchard?'95%':[...new Set(p?.report?.modes?.map(m=>percent(m.rtp)))].join(' / ')||'—'}}</td>
         <td><code>{{(live?.digest||p?.digest)?.slice(0,10)||'—'}}</code><span>{{g.versions}} approved</span></td>
         <td><em :class="{CLOSED:g.active}">{{g.active?'Live · '+g.active: g.versions?'Paused':'Draft'}}</em>
           <span v-if="pending">{{last?.problem?'Validation failed':last?.warm?'Ready to publish':last?.status}}</span></td>
