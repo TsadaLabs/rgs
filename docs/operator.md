@@ -5,11 +5,21 @@ Use test identities and simulated balances only. The local launcher is a referen
 ## Publish as Super Admin
 
 1. Open **Games → New game**. Enter a name, unique ID (for example `prism`), studio and category. Choose **Orchard Lab** or create a studio in **Studios**. An optional PNG or JPEG cover can be up to 512 KiB, 4096 pixels per side and 8 megapixels.
-2. Select **Use Prism sample**, upload the downloaded example ZIP or select game files directly. The ZIP can be flat or contain a single folder. Use a flat set of HTML, JS, CSS, PNG, JPG or WebP assets and math files. Include `index.html` and `index.json`. The uncompressed package and the encoded request each have an 8 MiB JSON limit including base64 overhead.
+2. Select **Use Prism sample**, upload the downloaded example ZIP or select game files directly. The ZIP can be flat or contain a single folder. Include `index.html` and `index.json`. Keep scripts, stylesheets and math at the root. Use a ZIP for [release media](#release-media) in nested directories.
 3. Choose **Upload and validate**. Review the report and compare each mode to the prior version. Validation checks files and math. Review the client code separately before approval. **Approve in sandbox** is available only in the sandbox owner's own role. Self-approval writes a distinct audit entry and leaves independent approval empty. Existing finance approval rules are unchanged.
 4. Choose **Create preview link → Open preview** for a demo with 100 USD. Links work once within 60 seconds. Preview sessions use an isolated operator without a wallet, separate from the lobby and normal reports. Approval enables serving the release assets by digest. Never include secrets in frontend files.
 5. Choose **Choose operators**, select one or more ready operators and review the policy. **local** controls the public lobby. **Publish game** activates all selections in one transaction. Other operators are unchanged. Existing limits are preserved unless you request replacement.
 6. Use **Games → New version** to upload an update. **Continue** resumes a pending submission. **Assignments** can pause or roll back individual operators. The lobby reflects changes on refresh.
+
+### Release media
+
+The ZIP upload uses multipart form data. The archive and its expanded contents each have a 250 MiB limit, with up to 2,000 files including the root files. Keep root files to 40 entries of up to 3 MiB each. They must fit an 8 MiB JSON manifest including base64 overhead, media references and metadata. Direct file selection and legacy JSON uploads retain the 8 MiB request limit.
+
+Put public media in `assets/` or its subdirectories. Allowed extensions are png, jpg, jpeg, webp, mp3, ogg, wav, woff2, atlas, skel and json. Each file can be up to 32 MiB. Use relative URLs such as `./assets/sky.png`. Never place private math or credentials there. The player serves these files from approved releases with immutable caching and byte ranges.
+
+The demo mounts the same `game-assets` volume at `RGS_ASSET_DIR` on both services. The console writes files by SHA-256 digest. The API reads them through a read-only mount and checks hashes at warmup. Keep this volume with database backups. Media may be shared across versions. Failed submissions may leave unreferenced files. Monitor disk usage, including temporary ZIP space. The local volume persists after a normal Compose shutdown, while the disposable databases do not.
+
+For framed hosting, forward GET requests for `/r/<digest>/assets/<path>` to the game service with the existing origin checks. Keep the root file allowlist and restrict the upload endpoint to authenticated console users. Allow up to 252 MiB for multipart overhead on that endpoint if supported by all proxies. Lower upstream limits still apply. The [Storm of Aether example](../examples/storm-of-aether/README.md) runs with a single shared volume.
 
 ### Hosted client integration
 
@@ -25,7 +35,7 @@ Set `RGS_FRAMED_DEMO=1` on the local demo API to test this player on loopback. `
 4. As **Publisher**, inspect the event sample, the scriptless layout preview and the mode report. Expect a cost of 1, hit rate of 45%, theoretical RTP of 95% and maximum multiplier of 3. Approve the version. Wait for **Ready**. A failed warmup leaves the current assignment untouched.
 5. The first release creates a new catalog entry. To publish an update, submit the changed package under the same game ID. Compare the earlier and current RTP before approving. Activation is a separate operator-specific action.
 
-A studio can read only its submissions. Membership is checked on every upload. The sandbox checks flat filenames, file types and lengths, limits the encoded body to 8 MiB and accepts at most 40 files, each up to 3 MiB. The validator reads data in a separate process with a 4-second soft CPU limit, 7-second elapsed timeout, one Go scheduler thread and a 192 MiB Go memory target. The Linux build also sets a 2 GiB virtual address ceiling. Uploads are stored in PostgreSQL under a digest of the game ID, metadata and files. Only approved releases are warmed. The default local game host serves static assets on a separate release-specific origin. It never serves math files.
+A studio can read only its submissions. Membership is checked on every upload. The sandbox checks filenames, file types and lengths. The encoded release manifest including inline files is limited to 8 MiB. The validator reads data in a separate process with a 4-second soft CPU limit, 7-second elapsed timeout, one Go scheduler thread and a 192 MiB Go memory target. The Linux build also sets a 2 GiB virtual address ceiling. PostgreSQL stores the release under a digest of the game ID, metadata, inline files and media references. Only approved releases are warmed. The default local game host serves static assets on a separate release-specific origin. It never serves math files.
 
 ## Connect a second wallet
 

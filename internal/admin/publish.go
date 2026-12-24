@@ -4,11 +4,13 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"unicode/utf8"
 
@@ -17,54 +19,145 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Decode in memory only. Limit both the metadata and the actual bytes read.
-// Accept a flat archive or one enclosing directory, including Finder archives.
-func unpack(data []byte) (map[string][]byte, error) {
-	z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil || len(z.File) > 100 {
+// Multipart avoids a second, Base64-encoded copy of the ZIP in memory.
+// Metadata is bounded separately. Only the server can create asset references.
+func (c *change) multipart(r *http.Request) (func(), error) {
+	reader, err := r.MultipartReader()
+	if err != nil {
 		return nil, invalid
 	}
+	file, err := os.CreateTemp("", "rgs-archive-*")
+	if err != nil {
+		return nil, invalid
+	}
+	cleanup := func() { file.Close(); os.Remove(file.Name()) }
+	var size int64
+	var metadata bool
+	for {
+		part, err := reader.NextPart()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return cleanup, invalid
+		}
+		switch part.FormName() {
+		case "metadata":
+			if metadata {
+				return cleanup, invalid
+			}
+			raw, err := io.ReadAll(io.LimitReader(part, (1<<20)+1))
+			if err != nil || len(raw) > 1<<20 {
+				return cleanup, invalid
+			}
+			var meta struct {
+				Title, Game, Studio, Category string
+				Cover                         []byte
+			}
+			if json.Unmarshal(raw, &meta) != nil {
+				return cleanup, invalid
+			}
+			c.Title, c.Game, c.Studio, c.Category, c.Cover = meta.Title, meta.Game, meta.Studio, meta.Category, meta.Cover
+			metadata = true
+		case "archive":
+			if size != 0 {
+				return cleanup, invalid
+			}
+			size, err = io.Copy(file, io.LimitReader(part, platform.MaxArchive+1))
+			if err != nil || size < 1 || size > platform.MaxArchive {
+				return cleanup, invalid
+			}
+		default:
+			return cleanup, invalid
+		}
+	}
+	if !metadata || size == 0 {
+		return cleanup, invalid
+	}
+	c.Files, c.media, err = readArchive(file, size)
+	return cleanup, err
+}
+
+func readArchive(input io.ReaderAt, size int64) (map[string][]byte, map[string]*zip.File, error) {
+	if size < 1 || size > platform.MaxArchive {
+		return nil, nil, invalid
+	}
+	z, err := zip.NewReader(input, size)
+	if err != nil || len(z.File) > 2*platform.MaxEntries {
+		return nil, nil, invalid
+	}
 	files := map[string][]byte{}
+	media := map[string]*zip.File{}
 	seen := map[string]bool{}
-	remaining := int64(6 << 20)
+	remaining := uint64(platform.MaxArchive)
+	inline := int64(6 << 20)
 	dir := ""
 	for _, f := range z.File {
-		if strings.HasPrefix(f.Name, "__MACOSX/") || f.FileInfo().IsDir() {
+		if strings.HasPrefix(f.Name, "__MACOSX/") || f.FileInfo().IsDir() || f.Name == ".DS_Store" {
 			continue
 		}
-		folder, name := "", f.Name
-		if i := strings.IndexByte(name, '/'); i >= 0 {
-			folder, name = name[:i+1], name[i+1:]
-			if folder == "/" || folder == "../" || folder == "./" || strings.Contains(folder, "\\") {
-				return nil, invalid
+		if len(seen) == 0 {
+			folder, _, nested := strings.Cut(f.Name, "/")
+			if nested && folder != "assets" {
+				if !platform.ValidName(folder) {
+					return nil, nil, invalid
+				}
+				dir = folder + "/"
 			}
 		}
+		name, ok := strings.CutPrefix(f.Name, dir)
 		if name == ".DS_Store" {
 			continue
 		}
-		if len(files) == 0 {
-			dir = folder
+		lower := strings.ToLower(name)
+		if !ok || !f.Mode().IsRegular() || seen[lower] || len(seen) >= platform.MaxEntries || f.UncompressedSize64 > remaining {
+			return nil, nil, invalid
 		}
-		if folder != dir || !f.Mode().IsRegular() || !platform.ValidName(name) || seen[strings.ToLower(name)] || len(files) >= 40 || f.UncompressedSize64 > 3<<20 {
-			return nil, invalid
+		seen[lower] = true
+		remaining -= f.UncompressedSize64
+		if platform.ValidAsset(name) {
+			if f.UncompressedSize64 < 1 || f.UncompressedSize64 > platform.MaxAsset {
+				return nil, nil, invalid
+			}
+			media[name] = f
+			continue
 		}
-		seen[strings.ToLower(name)] = true
+		if !platform.ValidName(name) || len(files) >= 40 || f.UncompressedSize64 > 3<<20 {
+			return nil, nil, invalid
+		}
 		src, err := f.Open()
 		if err != nil {
-			return nil, invalid
+			return nil, nil, invalid
 		}
-		b, err := io.ReadAll(io.LimitReader(src, min(remaining, 3<<20)+1))
+		b, err := io.ReadAll(io.LimitReader(src, min(inline, 3<<20)+1))
 		src.Close()
-		remaining -= int64(len(b))
-		if err != nil || len(b) > 3<<20 || remaining < 0 {
-			return nil, invalid
+		inline -= int64(len(b))
+		if err != nil || uint64(len(b)) != f.UncompressedSize64 || inline < 0 {
+			return nil, nil, invalid
 		}
 		files[name] = b
 	}
 	if len(files["index.html"]) == 0 || len(files["index.json"]) == 0 {
-		return nil, invalid
+		return nil, nil, invalid
 	}
-	return files, nil
+	return files, media, nil
+}
+
+func (c *change) saveMedia() (map[string]platform.Asset, error) {
+	assets := map[string]platform.Asset{}
+	for name, f := range c.media {
+		src, err := f.Open()
+		if err != nil {
+			return nil, invalid
+		}
+		a, err := platform.PutAsset(src, int64(f.UncompressedSize64))
+		src.Close()
+		if err != nil {
+			return nil, invalid
+		}
+		assets[name] = a
+	}
+	return assets, nil
 }
 
 func (c *change) prepare() error {
@@ -88,11 +181,11 @@ func (c *change) prepare() error {
 		if len(c.Files) > 0 {
 			return invalid
 		}
-		files, err := unpack(c.Archive)
+		files, media, err := readArchive(bytes.NewReader(c.Archive), int64(len(c.Archive)))
 		if err != nil {
 			return err
 		}
-		c.Files = files
+		c.Files, c.media = files, media
 	}
 	return nil
 }

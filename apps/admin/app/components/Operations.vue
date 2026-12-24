@@ -19,6 +19,17 @@ const fruit = computed<string[]>(()=>{
   return Array.isArray(symbols) && symbols.length===3 && symbols.every(s=>Object.hasOwn(fruitIcons,s)) ? symbols : []
 })
 // Replay uses only recorded data. Never load the game bundle into the console.
+const aether = computed(()=>{
+  const state = replay.value?.state
+  if(!Array.isArray(state) || ![1,16].includes(state.length) ||
+    !state.every((e,i)=>e?.type==='aether.v1' && e.index===i &&
+      e.kind===(i?'free':state.length===1?'spin':'gate') && Array.isArray(e.steps) &&
+      [e.factor,e.win100,e.orb].every(Number.isSafeInteger))) return
+  return state.map(e=>({
+    label:e.kind==='free'?'Free spin '+e.index:e.kind==='gate'?'Portal':'Spin',
+    cascades:e.steps.length, factor:e.factor, orb:e.orb, win:(e.win100/100).toFixed(2)
+  }))
+})
 const instant = computed(()=>{
   const state = replay.value?.state
   if(!Array.isArray(state) || state.length!==1) return
@@ -127,7 +138,13 @@ onMounted(()=>run(async()=>{
                   <div><span>Payout</span><strong>×{{replay.payoutMultiplier}}</strong></div>
                 </div>
                 <p v-if="instant" class="instant-result">{{instant}}</p>
-                <details :open="fruit.length===0 && !instant"><summary>Recorded events</summary><pre>{{JSON.stringify(replay.state,null,2)}}</pre></details>
+                <table v-if="aether" class="aether-result">
+                  <thead><tr><th>Stage</th><th>Cascades</th><th>Orb</th><th>Power</th><th>Gross / stake</th></tr></thead>
+                  <tbody><tr v-for="e in aether" :key="e.label">
+                    <td>{{e.label}}</td><td>{{e.cascades}}</td><td>{{e.orb?'×'+e.orb:'—'}}</td><td>×{{e.factor}}</td><td>×{{e.win}}</td>
+                  </tr></tbody>
+                </table>
+                <details :open="fruit.length===0 && !instant && !aether"><summary>Recorded events</summary><pre>{{JSON.stringify(replay.state,null,2)}}</pre></details>
               </div>
               <div v-if="finance && card.status==='HELD'" class="actions">
                 <input placeholder="Reason for decision" v-model="reason" maxlength="300">

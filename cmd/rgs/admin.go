@@ -30,7 +30,7 @@ func console(ctx context.Context, pool *pgxpool.Pool) error {
 	api := admin.Server{HostedOwner: os.Getenv("RGS_SANDBOX_OWNER") == "1", Engine: rounds.Engine{DB: pool, Release: release}, Compare: journal.Comparator{Operator: "local", DB: pool, Ledger: db}}
 	handler, stop := api.Sandbox(http.FileServer(http.Dir("/admin")))
 	defer stop()
-	srv := http.Server{Addr: ":18091", Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 30 * time.Second}
+	srv := http.Server{Addr: ":18091", Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 6 * time.Minute, IdleTimeout: 30 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()
 	select {

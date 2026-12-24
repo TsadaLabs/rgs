@@ -30,6 +30,7 @@ var ID = regexp.MustCompile("^[a-z][a-z0-9-]{1,39}$")
 var filename = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,89}$")
 
 type Package struct {
+	Assets      map[string]Asset  `json:"assets,omitempty"`
 	Title       string            `json:"title,omitempty"`
 	Category    string            `json:"category,omitempty"`
 	CoverDigest string            `json:"coverDigest,omitempty"`
@@ -52,7 +53,23 @@ func (p Package) Load(raw []byte) (*catalog.Release, error) {
 	}
 	math := fstest.MapFS{}
 	seen := map[string]bool{}
+	if len(p.Assets)+len(p.Files) > MaxEntries {
+		return nil, missingAsset
+	}
+	var total int64
+	for name, a := range p.Assets {
+		lower := strings.ToLower(name)
+		if seen[lower] || !ValidAsset(name) || !assetHash.MatchString(a.Hash) || a.Size <= 0 || a.Size > MaxAsset {
+			return nil, missingAsset
+		}
+		seen[lower] = true
+		total += a.Size
+	}
 	for name, data := range p.Files {
+		total += int64(len(data))
+		if total > MaxArchive {
+			return nil, missingAsset
+		}
 		lower := strings.ToLower(name)
 		if !ValidName(name) || seen[lower] || len(data) > 3<<20 {
 			return nil, errors.New("unsafe path, duplicate or oversized file")

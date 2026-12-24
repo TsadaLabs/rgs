@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Storm of Aether · Tsada RGS</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <button id="info" class="round" aria-label="Rules and payouts" title="Rules and payouts">i</button>
+ <h1>Storm <i>of</i> Aether</h1>
+ <button id="audio" class="round" aria-label="Sound" aria-pressed="false" title="Sound">
+ <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+ </button>
+</header>
+<div id="sky">
+ <canvas id="guardian" width="660" height="920" aria-hidden="true"></canvas>
+ <div id="frame">
+   <canvas id="grid" width="1440" height="1200" aria-label="Six columns of five relics"></canvas>
+   <div class="corner tl"></div><div class="corner tr"></div><div class="corner br"></div><div class="corner bl"></div>
+   <div id="banner" hidden><span></span><strong></strong></div>
+ </div>
+ <aside>
+  <div id="power"><b id="factor">×1</b><small>Storm power</small></div>
+  <button id="feature" disabled><small>Buy bonus</small><strong>15 free spins</strong><span id="price"></span></button>
+ </aside>
+</div>
+<div class="message" role="status"><span id="status">Opening the sky vault…</span></div>
+<footer>
+ <div><small>Test balance</small><b id="balance">—</b></div>
+ <div class="stake"><button class="round" id="minus" disabled aria-label="Decrease stake">−</button><div><small>Stake</small><b id="stake">—</b></div><button class="round" id="plus" disabled aria-label="Increase stake">+</button></div>
+ <button id="spin" disabled><svg viewBox="0 0 48 48"><path d="M6 22a18 18 0 0 1 32-9l3 4m0-12v12H29m13 9a18 18 0 0 1-32 9l-3-4m0 12V31h12"/></svg><span>Spin</span></button>
+ <div><small>Win</small><b id="win">—</b></div>
+ <div class="tools"><button id="fast" class="round" aria-label="Turbo" title="Turbo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9-12 7 6-7 6"/></svg></button><button id="replay" class="round" aria-label="Replay" title="Replay" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m1-1 5 3-5 3Z"/></svg></button></div>
+</footer>
+<div id="note">Tsada RGS · Test funds only</div>
+</main>
+<dialog id="rules">
+<div class="actions"><button class="round" id="closeRules" aria-label="Close">×</button></div>
+<h2>Storm of Aether</h2>
+<p>Eight or more matching relics anywhere pay once per type. Winning relics vanish. New ones fall in. All cascades belong to one round.</p>
+<div id="pays"></div>
+<p>A lightning orb multiplies the spin’s combined wins by ×2 to ×500. Four portals award 15 free spins. A gold Super portal among them starts the feature at ×2. The highest orb stays active through the remaining free spins.</p>
+<p>Buying the feature costs 10 stakes. Payouts use the base stake. Maximum gross payout per round is ×10,000 the base stake. Both modes have a theoretical return of 96.5% over many rounds. High volatility.</p>
+<p>Skip reveals the settled outcome. Replay shows the last round without another stake. Synthetic funds only.</p>
+</dialog>
+<dialog id="confirm">
+<h2>15 free spins</h2><p id="cost"></p>
+<div class="actions"><button id="cancel">Cancel</button><button id="yes">Buy bonus</button></div>
+</dialog>
+</body>
+</html>

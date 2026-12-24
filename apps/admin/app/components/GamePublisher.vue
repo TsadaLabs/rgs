@@ -77,8 +77,13 @@ async function upload(){
   const input=files.value
   if(sample.value)body.archive=await encode(await $fetch<Blob>('/api/panel/prism.zip',{responseType:'blob'}))
   else if(input.length===1&&input[0]!.name.toLowerCase().endsWith('.zip')){
-    if(input[0]!.size>6*1024*1024)throw Error('The ZIP must be smaller than 6 MB.')
-    body.archive=await encode(input[0]!)
+    if(input[0]!.size>250*1024*1024)throw Error('The ZIP must be at most 250 MiB.')
+    const form=new FormData()
+    form.append('metadata',JSON.stringify(body))
+    form.append('archive',input[0]!)
+    digest.value=(await $fetch<{digest:string}>('/api/panel/actions/upload',{method:'POST',body:form})).digest
+    go(3);emit('refresh')
+    return
   }else{
     if(input.length>40||input.reduce((n,f)=>n+f.size,0)>6*1024*1024)throw Error('Choose up to 40 files totaling less than 6 MB.')
     body.files=Object.create(null)
@@ -158,7 +163,7 @@ onUnmounted(()=>clearInterval(timer))
       <h2>Upload game package</h2>
       <p>Select a ZIP or individual frontend and math files. Include index.html and index.json. Use relative asset paths and import connect from ./sdk.js.</p>
       <label class="picker">Game files<input type="file" multiple @change="e=>{files=pick(e);sample=false}"></label>
-      <p>Up to 40 files, 3 MB each, 8 MB total after encoding. A ZIP can contain one enclosing folder.</p>
+      <p>ZIP up to 250 MiB compressed and expanded, 2,000 files total. Place images, audio, fonts and animation data in assets/ (32 MiB each). Keep code and math at the root (40 files, 3 MiB each, 8 MiB after encoding).</p>
       <div class="row"><button type="button" :disabled="busy" @click="sample=true">Use Prism sample</button>
         <a :href="'/api/panel/prism.zip'" download>Download Prism ZIP</a></div>
       <p v-if="sample" role="status">Prism sample selected. This replaces any file selection.</p>

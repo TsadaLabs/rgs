@@ -1,0 +1,11 @@
+# Storm of Aether artwork
+
+Original game assets generated with the built-in imagegen tool. The client draws the guardian, effects and interface in code.
+
+## assets/sky.png
+
+Wide 16:9 edge-to-edge premium painted fantasy video game environment background art, theatrical twilight in a sea of clouds and flying islands. Far left third features an extraordinary floating citadel of luminous ivory and gold astronomical temples with cobalt tiled domes and long glowing waterfalls plunging through curling peach and mauve clouds. Right edge towering dramatic purple storm clouds and a much closer cliff with golden spires and turquoise glow, blue lightning on far right, large ringed moon upper right. Luminous coral horizon, midnight indigo zenith fading into lavender and warm sun-gold at horizon, tiny distant birds, deep blue shadowed clouds across bottom. Central area much simpler hazy blue atmospheric distance, leaving room for game overlay. Polished detailed stylized AAA fantasy concept art, painterly brushwork, crisp forms, glowing rimlight. Original. No humans, no characters, no UI, no lettering or text, no frame, no symbols.
+
+## assets/relics.png
+
+SQUARE transparent game icon sprite atlas. An exact rigid 3 by 3 equal grid of NINE distinct small polished fantasy magical relics. One completely isolated cutout exactly centered in each equal square, transparent background and wide transparent clearance around each, same icon size, each takes 76 percent of its cell and does not touch any border. Absolutely no tiles, no shadows outside, no labels, no numbers, no text, no gridlines or backgrounds. Symmetrical front views, high contrast, thick sculpted gold rims, big readable silhouettes, dramatic glossy stylized 3D game illustration, sharp white gleaming highlights, colorful saturated jewels with deep dark edges. Top row: faceted red ruby heart in narrow gold trim, emerald green faceted hexagon, blue sapphire brilliant teardrop. Middle row: golden yellow sparkling four pointed star, vivid purple amethyst crescent moon, bright turquoise ornate feather. Bottom row: red enamel gold trimmed ornate magic lantern, wide gold winged blue scarab, ornate ivory golden horned owl mask with glowing violet eyes. Transparent isolated objects. Nine separate icons, no words.

@@ -12,6 +12,7 @@ LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 COPY LICENSE COPYRIGHT.md THIRD_PARTY_NOTICES.md DISCLAIMER.md CODE_OF_CONDUCT.md /usr/share/doc/open-rgs/
 COPY --from=builder /legal/ /usr/share/doc/open-rgs/
 COPY --from=builder /out/rgs /usr/local/bin/rgs
+RUN mkdir /assets && chown 65532:65532 /assets
 USER 65532:65532
 ENTRYPOINT ["rgs"]
 CMD ["serve"]

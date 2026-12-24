@@ -39,7 +39,12 @@ games:
 	python3 -B examples/instant/build.py
 test-games: games
 	python3 -B examples/instant/test_games.py
-test-onboarding: deps test-games
+.PHONY: storm test-storm
+storm:
+	python3 -B examples/storm-of-aether/build.py
+test-storm: storm
+	python3 -B examples/storm-of-aether/test_game.py
+test-onboarding: deps test-games test-storm
 	sh scripts/test.sh onboarding
 	sh scripts/admin-check.sh onboarding
 admin-check:

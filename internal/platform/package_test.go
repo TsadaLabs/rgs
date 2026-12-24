@@ -70,3 +70,56 @@ func TestWarmIntegrity(t *testing.T) {
 		t.Fatal("missing row")
 	}
 }
+
+func TestMediaRelease(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("RGS_ASSET_DIR", dir)
+	p := sample(t)
+	const name = "assets/music/clip.mp3"
+	for _, bad := range []string{"assets/../clip.mp3", "assets/.x.mp3", "assets//x.mp3", "assets/x.js", "assets/x.svg", "assets/x.csv", "assets/clip.mp3/../z.wav", "private/a.png"} {
+		if ValidAsset(bad) {
+			t.Fatal(bad)
+		}
+	}
+	if _, err := PutAsset(strings.NewReader("abc"), 2); err == nil {
+		t.Fatal("accepted excess data")
+	}
+	a, err := PutAsset(strings.NewReader("abc"), 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Assets = map[string]Asset{name: a}
+	data, _ := json.Marshal(p)
+	digest := Digest(data)
+	c := new(Cache)
+	if !c.warm(digest, data) {
+		t.Fatal("media warmup")
+	}
+	for _, framed := range []bool{false, true} {
+		url := "http://" + Host(digest) + "/" + name
+		if framed {
+			url = "https://play.invalid/r/" + digest + "/" + name
+		}
+		r := httptest.NewRequest("GET", url, nil)
+		r.Header.Set("Range", "bytes=1-2")
+		w := httptest.NewRecorder()
+		if framed {
+			c.Frame(w, r, "https://api.invalid", "https://play.invalid")
+		} else {
+			c.ServeHTTP(w, r)
+		}
+		if w.Code != 206 || w.Body.String() != "bc" || w.Header().Get("Content-Type") != "audio/mpeg" || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
+			t.Fatal(w.Code, w.Header())
+		}
+	}
+	if err := os.WriteFile(dir+"/"+a.Hash, []byte("def"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if new(Cache).warm(digest, data) {
+		t.Fatal("accepted changed media")
+	}
+	t.Setenv("RGS_ASSET_DIR", "")
+	if new(Cache).warm(digest, data) {
+		t.Fatal("accepted missing media")
+	}
+}

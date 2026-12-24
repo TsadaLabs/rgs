@@ -21,7 +21,9 @@ services:
       dockerfile: deploy/Dockerfile
     command: ["demo"]
     environment:
+      RGS_ASSET_DIR: /assets
       RGS_DATABASE_URL: postgres://simulator@db/sandbox?sslmode=disable
+    volumes: [game-assets:/assets:ro]
     ports:
       - "127.0.0.1:18089:8080"
       - "127.0.0.1:18090:8081"
@@ -40,7 +42,9 @@ services:
       dockerfile: deploy/Dockerfile
       target: console
     environment:
+      RGS_ASSET_DIR: /assets
       RGS_DATABASE_URL: postgres://simulator@db/sandbox?sslmode=disable
+    volumes: [game-assets:/assets]
     ports:
       - "127.0.0.1:18091:18091"
     networks: [default, private]
@@ -54,3 +58,5 @@ services:
 networks:
   private:
     internal: true
+volumes:
+  game-assets:

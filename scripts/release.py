@@ -16,7 +16,9 @@ OUTPUT = ROOT / "coverage-release"
 ALLOWED = {".go", ".ts", ".vue", ".js", ".mjs", ".json", ".jsonl", ".md", ".css",
            ".csv", ".sql", ".html", ".svg", ".yaml", ".yml", ".sh", ".py"}
 EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitignore", "go.mod", "go.sum",
-         "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
+         "examples/storm-of-aether/cover.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
+EXACT.update("examples/storm-of-aether/assets/" + name for name in
+             ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3"))
 PRIVATE = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_|sk_live_)[A-Za-z0-9_]{20,}|"
                      rb"postgres(?:ql)?://[^\s/]+:[^\s/]+@|/(?:Users|home)/[^/\s]+/|"
                      rb"(?i:authorization:\s*bearer\s+[\w.-]{20,})")
@@ -83,6 +85,8 @@ def stage(target):
         if not raw:
             continue
         name = raw.decode()
+        if Path(name).name == "AGENTS.md":
+            continue
         src = ROOT / name
         if not src.is_file() or src.is_symlink() or not src.resolve().is_relative_to(ROOT):
             raise SystemExit("Unexpected path in source tree")

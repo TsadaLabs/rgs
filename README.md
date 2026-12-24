@@ -30,6 +30,8 @@ make demo
 3. Open the [admin console](http://127.0.0.1:18091/) as **Super Admin**. Open a round from the dashboard or search **Rounds** by number and select **View replay**. Use **Super Admin** in the header to [preview another role](docs/console.md). The game client runs on a separate origin at port 18090.
 4. Follow the [Prism walkthrough](docs/operator.md) to upload the six game files, review the package and enable the game for a sandbox operator.
 
+Build [Storm of Aether](examples/storm-of-aether/README.md), an animated 6 × 5 cascade slot with 15 free spins, using `make test-storm` and Python 3.10+.
+
 Build six more [instant games](examples/instant/README.md) with `make test-games` and Python 3.10+. Upload any of the generated ZIPs in `bin/games/` through **Games → New game**.
 
 Stop the sandbox with `make demo-down`. This discards both temporary PostgreSQL databases, including uploaded releases, accounts and round history. The demo generates ephemeral signing keys and test TLS credentials.

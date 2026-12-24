@@ -75,7 +75,10 @@ func (s *Server) Sandbox(static http.Handler) (http.Handler, func()) {
 		}
 		limit := int64(4096)
 		if r.URL.Path == "/api/panel/actions/upload" {
-			limit = 8 << 20
+			limit = platform.MaxBody
+			if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data;") {
+				limit = platform.MaxArchive + (2 << 20)
+			}
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		mux.ServeHTTP(w, r)

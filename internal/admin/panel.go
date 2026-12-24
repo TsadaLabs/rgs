@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"archive/zip"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -17,6 +18,7 @@ import (
 )
 
 type change struct {
+	media                                                                           map[string]*zip.File
 	Category                                                                        string
 	Archive, Cover                                                                  []byte
 	Operators                                                                       []string
@@ -73,11 +75,22 @@ func (s *Server) panel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var c change
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-	if dec.Decode(&c) != nil {
-		w.WriteHeader(400)
-		return
+	if action == "upload" && strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data;") {
+		cleanup, err := c.multipart(r)
+		if cleanup != nil {
+			defer cleanup()
+		}
+		if err != nil {
+			w.WriteHeader(400)
+			return
+		}
+	} else {
+		dec := json.NewDecoder(r.Body)
+		dec.DisallowUnknownFields()
+		if dec.Decode(&c) != nil {
+			w.WriteHeader(400)
+			return
+		}
 	}
 	if action == "upload" && c.prepare() != nil {
 		w.WriteHeader(400)
@@ -157,7 +170,11 @@ func apply(ctx context.Context, tx pgx.Tx, u identity, studio, action string, c 
 		if err := one(`INSERT INTO studio_games VALUES($1,$2) ON CONFLICT(game) DO UPDATE SET studio=excluded.studio WHERE studio_games.studio=$2`, c.Game, c.Studio); err != nil {
 			return nil, denied
 		}
-		raw, err := json.Marshal(platform.Package{Game: c.Game, Files: c.Files, Title: c.Title, Category: c.Category, CoverDigest: platform.Digest(c.Cover)})
+		assets, err := c.saveMedia()
+		if err != nil {
+			return nil, err
+		}
+		raw, err := json.Marshal(platform.Package{Assets: assets, Game: c.Game, Files: c.Files, Title: c.Title, Category: c.Category, CoverDigest: platform.Digest(c.Cover)})
 		if err != nil || len(raw) > platform.MaxBody {
 			return nil, invalid
 		}

@@ -1,3 +1,4 @@
+import {storm} from './storm.mjs'
 import {instantGames} from './instant.mjs'
 import assert from 'node:assert/strict'
 
@@ -83,6 +84,7 @@ try{
  assert.equal(await card.count(),0)
  console.log('PASS public lobby, framed wallet game, hidden math, immediate pause')
  await instantGames({page,browser,data,action})
+ await storm({page,browser,data})
 }finally{
  await browser.close()
  tunnels.forEach(t=>t.close())

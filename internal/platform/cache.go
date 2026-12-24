@@ -14,6 +14,7 @@ import (
 )
 
 type loaded struct {
+	Assets  map[string]Asset
 	Release *catalog.Release
 	Files   map[string][]byte
 }
@@ -46,7 +47,7 @@ func (c *Cache) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
-	serveAsset(w, v.(loaded).Files, name)
+	v.(loaded).serve(w, r, name)
 }
 func serveAsset(w http.ResponseWriter, files map[string][]byte, name string) {
 	mime := map[string]string{".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}[path.Ext(name)]
@@ -75,7 +76,12 @@ func (c *Cache) warm(hash string, raw []byte) bool {
 	if err != nil {
 		return false
 	}
-	c.versions.Store(hash, loaded{release, p.Files})
+	for _, a := range p.Assets {
+		if !a.intact() {
+			return false
+		}
+	}
+	c.versions.Store(hash, loaded{Release: release, Files: p.Files, Assets: p.Assets})
 	return true
 }
 func (c *Cache) Warm(ctx context.Context, db *pgxpool.Pool) {
