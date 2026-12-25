@@ -18,7 +18,11 @@ Play from [the lobby](http://127.0.0.1:18089/). The local databases are in memor
 
 Each session starts with 100 test units. Use − and + to choose a base stake of 1, 2, 5 or 10. **Bet** displays the actual debit for the next spin. Both purchases require confirmation and use the base stake regardless of Double Chance. Autoplay runs 5, 10 or 25 spins, limited by available funds. Stop cancels future spins. A feature, hidden tab, loss of focus or error ends the series.
 
-Tap the thunder cat between rounds for a reply. This has no cost or effect on the next outcome. Press Space to spin and hold to accelerate. **Skip** ends the presentation. **Replay** animates the previous result without sending another wager. Sound is opt-in. The player respects reduced motion and skips pending effects when hidden.
+Tap the thunder cat between rounds for a reply. Every fourth tap previews the vase scene for free, without calling the wallet. With reduced motion enabled, only the replies appear.
+
+The first spin of a round that adds 10 or more to the stored multiplier (after the ×500 cap) triggers the scene before the orbs are collected. The vase breaks and lightning hits the symbols of the first winning cascade. This works on replays too. It never changes the awards or the next outcome.
+
+Press Space to spin and hold to accelerate. **Skip** ends the presentation. **Replay** animates the previous result without sending another wager. Sound is opt-in. The player respects reduced motion and skips pending effects when hidden.
 
 ## Math
 

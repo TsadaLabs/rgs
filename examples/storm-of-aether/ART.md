@@ -10,3 +10,7 @@ Original game illustrations made with imagegen for this release. The guardian is
 - `assets/sky.png` depicts the temples of Meowlympus with cat statues and fish weather vanes. The eclipse scene, two music loops and four sound effects are retained from Storm of Aether. The audio was generated with the Sound plugin.
 
 The slot engine converts the PNGs to WebP when packaging. The cat flap medallions, paw latches, lightning orbs and bonus effects are procedural.
+
+## The vase
+
+The transparent paw and amphora sprites were created with imagegen. The stage in `vase.js` renders a marble cornice and two paw movements, followed by a pivot, a fall and 50 individually rotating fragments cut from the same vessel. The lightning uses the displayed column order. The Sound plugin generated the ceramic impact in `assets/smash.mp3`, trimmed to one second with a short tail fade and a 1.5 dB gain adjustment.

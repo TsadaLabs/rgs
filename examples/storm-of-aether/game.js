@@ -1,3 +1,4 @@
+import {drawVase,vaseReady,impact} from './vase.js'
 import {mixer} from './audio.js'
 import {align,arrange,columns} from './motion.js'
 import {connect} from './sdk.js'
@@ -7,6 +8,7 @@ import {pays,prices} from './rules.js'
 
 const $=id=>document.getElementById(id)
 const grid=$('grid').getContext('2d')
+const stage=$('mischief')
 const cat=$('guardian').getContext('2d')
 const stars=$('stars').getContext('2d')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -21,7 +23,7 @@ const money=units=>(units/1e6).toFixed(2)
 const intro='20361S'+'745028'+'1S8734'+'862570'+'304156'
 const audio=mixer()
 const sound=audio.effect
-let enabled=false, fast=false, held=false, bonus=false, gpu
+let enabled=false, fast=false, held=false, bonus=false, gpu, canShowVase=false
 function music(){audio.set(enabled,bonus)}
 function scene(active){
   if(bonus===active)return
@@ -48,14 +50,64 @@ const reactions=['Do not pet a god.','Well… behind the ears.', 'Purrr… I mea
 $('pet').onclick=()=>{
   if(busy||remaining)return
   decree(reactions[pats++%reactions.length])
-  if(!reduced.matches)petStart=performance.now()
+  if(!reduced.matches){
+    if(pats%reactions.length===0&&canShowVase)previewVase()
+    else petStart=performance.now()
+  }
+}
+
+// Only a presentation step. Preview reuses the settled board, never the wallet.
+async function knockOver(board,orbs,targets){
+  if(skip||!canShowVase||reduced.matches||document.hidden)return
+  let tapped=false,smashed=false
+  stage.hidden=false
+  try{
+    await show({phase:'vase',board,orbs,targets},2650,t=>{
+      if(skip)return
+      if(!tapped&&t>=.22){
+        tapped=true
+        sound('spark',.82)
+      }
+      if(!smashed&&t>=impact){
+        smashed=true
+        decree('It jumped.')
+        sound('smash')
+        sound('bolt',1.16)
+      }
+    })
+  }finally{
+    stage.hidden=true
+  }
+}
+async function previewVase(){
+  const previous=frame,oldHint=$('hint').textContent
+  busy=playing=true
+  skip=false
+  controls()
+  hint('Vase preview · No bet')
+  try{
+    await knockOver(previous.board,previous.orbs||[],[7,10,13,16,20,21])
+  }finally{
+    hint(oldHint)
+    frame=previous
+    playing=busy=false
+    controls()
+    render(performance.now())
+  }
 }
 
 function render(now){
   const time=reduced.matches?0:now/1000
   const petTime=(now-petStart)/850
   const petting=!playing&&!reduced.matches&&petTime>=0&&petTime<1
-  guardian(cat,time,['orb','clear','prize'].includes(frame.phase)?Math.sin(frame.t*Math.PI):0,petting?petTime:0)
+  const charge=frame.phase==='vase'?Math.max(0,1-Math.abs(frame.t-impact)*4):
+    ['orb','clear','prize'].includes(frame.phase)?Math.sin(frame.t*Math.PI):0
+  guardian(cat,time,charge,petting?petTime:0)
+  if(frame.phase==='vase'){
+    // An unavailable effect must not interrupt the settled result.
+    try{drawVase(frame.t,frame.targets)}
+    catch{canShowVase=false;stage.hidden=true}
+  }
   sky(stars,time,bonus)
   try{
     paint(grid,frame,time,gpu)
@@ -89,6 +141,8 @@ function resize(){
   const dpr=Math.min(devicePixelRatio,2)
   grid.canvas.width=Math.min(1920,Math.ceil(box.width*dpr))
   grid.canvas.height=Math.min(1440,Math.ceil(box.height*dpr))
+  stage.width=grid.canvas.width
+  stage.height=grid.canvas.height
   gpu?.resize(grid.canvas.width,grid.canvas.height)
   render(performance.now())
 }
@@ -262,7 +316,7 @@ async function reveal(round,replay){
   skip=reduced.matches||document.hidden
   controls()
   decree('Let there be tuna!')
-  let paid=0,total=15,power=0
+  let paid=0,total=15,power=0,broken=false
   counter(0)
   const credit=n=>Math.round(round.amount*n/100)
   const stars=round.state.at(-1)
@@ -304,8 +358,16 @@ async function reveal(round,replay){
       banner('','')
     }
     if(orbs.length){
-      if(!skip)sound('bolt')
-      decree('Fear my static fur!')
+      if(!skip&&canShowVase&&!broken&&event.power-power>=10&&steps.length){
+        broken=true
+        decree('What if I just…')
+        const shown=arrange(board,order)
+        const targets=Array.from(shown,(_,i)=>i).filter(i=>steps[0].symbols.includes(shown[i]))
+        await knockOver(shown,orbs,targets)
+      }else{
+        if(!skip)sound('bolt')
+        decree('Fear my static fur!')
+      }
       hint('Purr power +'+orbs.join(' + '))
       await show(display({phase:'orb',board,orbs}),800,t=>{
         $('factor').textContent='×'+Math.max(1,Math.round(power+(event.power-power)*t*t))
@@ -421,7 +483,7 @@ async function run(action){
 }
 try{
   const loaded=()=>{$('progress').value++}
-  await Promise.all([ready,guardianReady,...['logo','day','night'].map(id=>$(id).decode())].map(job=>job.then(loaded)))
+  await Promise.all([ready,guardianReady,vaseReady.then(()=>{canShowVase=true},()=>{}),...['logo','day','night'].map(id=>$(id).decode())].map(job=>job.then(loaded)))
   const names=['Yarn','Mouse','Fish','Thread','Sushi','Paw','Milk','Tuna','Crown']
   for(const [id,tiers] of Object.entries(pays)){
     const icon=document.createElement('canvas')

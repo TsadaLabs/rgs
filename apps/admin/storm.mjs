@@ -49,7 +49,12 @@ export async function storm({page,browser,data,root='/games/',look}){
     await click(f,'Pet the thunder cat')
     assert.equal(await f.locator('#decree').textContent(),reply)
   }
+  await click(f,'Pet the thunder cat')
+  await f.locator('#mischief:visible').waitFor()
+  await f.locator('#spin[data-state=skip]').click()
+  await f.locator('#mischief:hidden').waitFor()
   assert.equal(await f.locator('#balance').textContent(),balanceBeforePet)
+  assert.ok(await f.locator('#replay').isDisabled())
   await f.locator('#info').click()
   assert.equal(await f.locator('#pays canvas').count(),9)
   await click(f,'Close')

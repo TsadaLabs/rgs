@@ -21,6 +21,7 @@ EXACT.update(f"examples/{game}/mascot.webp" for game in
              ("dice", "flip", "limbo", "plinko", "rock-paper-scissors", "wheel"))
 EXACT.update("examples/storm-of-aether/assets/" + name for name in
              ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3", "crest.png", "cat.png",
+              "vase.png", "paw.png", "smash.mp3",
               "eclipse.png", "eclipse.mp3", "rush.mp3", "reward.mp3"))
 PRIVATE = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_|sk_live_)[A-Za-z0-9_]{20,}|"
                      rb"postgres(?:ql)?://[^\s/]+:[^\s/]+@|/(?:Users|home)/[^/\s]+/|"

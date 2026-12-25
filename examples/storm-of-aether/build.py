@@ -163,7 +163,7 @@ def build():
     files['index.json'] = json.dumps(dict(modes=modes)).encode()
     client = OUT.parent/'storm'/'client'
     subprocess.run(['node','build.mjs',HERE/'assets',client],cwd=ENGINE,check=True)
-    for name in ['sky','eclipse','cat','crest','relics']:
+    for name in ['sky','eclipse','cat','crest','relics','vase','paw']:
         files['assets/'+name+'.webp'] = (client/(name+'.webp')).read_bytes()
     files['webgl.js'] = (client/'webgl.js').read_bytes()
     for module in ['motion.js','audio.js']:

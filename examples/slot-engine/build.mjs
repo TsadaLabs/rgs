@@ -26,9 +26,9 @@ for(const dir of [...deps].sort()){
 }
 const notice='/*!\n'+notices.join('\n').replaceAll('*/','* /')+'\n*/\n'
 await writeFile(path.join(out,'webgl.js'),notice+bundle.outputFiles[0].text)
-for(const name of ['sky','eclipse','cat','crest','relics']){
+for(const name of ['sky','eclipse','cat','crest','relics','vase','paw']){
   const image=sharp(path.join(input,name+'.png'))
-  if(['cat','crest'].includes(name))image.resize({width:720,withoutEnlargement:true})
+  if(['cat','crest','vase','paw'].includes(name))image.resize({width:720,withoutEnlargement:true})
   await image.webp({quality:name==='relics'?94:87,effort:5}).toFile(path.join(out,name+'.webp'))
 }
 
