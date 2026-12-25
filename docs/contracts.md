@@ -57,6 +57,21 @@ Follow the [Engine math format](https://stake-engine.com/docs/math/math-file-for
 
 Use `GET /bet/replay/{game}/{version}/{mode}/{event}` for [read-only replay](https://stake-engine.com/docs/approval-guidelines/game-replay-requirements). This `event` identifies a simulation in a math version, distinct from the animation cursor. Serve only the cost and payout multipliers and recorded state. Return 404 for missing entries. Public replay is opt-in per release. Otherwise require a scoped replay link. Signed round history issues a five-minute `replay_url` with a random `ticket` for visible rounds. The version is the release digest and the event is the zero-based table position. Do not expose player data, balances, wallet references or betting controls.
 
+### Paired outcomes
+
+Tsada RGS supports one optional independent award table in an immediately settled mode. For example, [Storm of Aether](../examples/storm-of-aether/README.md) includes these fields in each mode definition.
+
+```json
+{
+  "endRound": "always+extra",
+  "extra": {"weights": "runes.csv", "events": "runes.jsonl.zst"}
+}
+```
+
+The importer requires both fields and normalizes the closure policy to `always`. Older servers reject the new policy. The two tables share the existing import limits. They use the same base stake and there is only one debit. Each table must have positive expected gross payout. The combined maximum must be representable at every bet level.
+
+For ticket totals A and B, draw one uniform integer in [0, A × B). The quotient and remainder on division by B select the two weighted rows independently. A row pair (i, j) has zero-based replay position i × number of extra rows + j. Ticket totals must fit uint64 and the row product must fit a positive PostgreSQL integer. Append the second event list to the first, add their payout multipliers and archive the combined result. RTP and maximum are additive. A loss requires zero gross payout from both rows.
+
 ### Retry protection and compatibility
 
 The published play body cannot distinguish a duplicate of an already closed loss from an intentional identical next spin. End-round also lacks a round selector. The sandbox implements two [tested profiles](compatibility.md).

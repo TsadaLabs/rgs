@@ -8,7 +8,7 @@
 <script type="module" src="./game.js"></script>
 </head>
 <body>
-<div id="sky"><img id="day" src="./assets/sky.png" alt=""><img id="night" src="./assets/eclipse.png" alt=""></div>
+<div id="sky"><img id="day" src="./assets/sky.webp" alt=""><img id="night" src="./assets/eclipse.webp" alt=""></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffad5"/><stop offset=".18" stop-color="#ffc335"/><stop offset=".46" stop-color="#9d4506"/><stop offset=".7" stop-color="#ffdc53"/><stop offset="1" stop-color="#fff1a7"/></linearGradient>
@@ -22,9 +22,12 @@
  </symbol>
 </defs></svg>
 <main>
-<header><span id="hint">8 matching relics anywhere pay</span></header>
+<header>
+ <div id="runes" aria-label="Constellation"><i></i><i></i><i></i><i></i><i></i></div>
+ <span id="hint">8 matching relics anywhere pay</span></header>
 <div id="frame">
  <canvas id="grid" width="1728" height="1080" aria-label="Six columns of five relics"></canvas>
+ <canvas id="sprites" aria-hidden="true" hidden></canvas>
  <svg class="corner tl"><use href="#wing"/></svg><svg class="corner tr"><use href="#wing"/></svg>
  <svg class="corner bl"><use href="#wing"/></svg><svg class="corner br"><use href="#wing"/></svg>
  <div id="banner" hidden><span></span><strong></strong></div>
@@ -36,8 +39,8 @@
  <div id="ledger"><small>Last spins</small><div id="history">No rounds yet</div></div>
 </aside>
 <section id="totem">
- <img id="logo" src="./assets/crest.png" alt="Storm of Aether">
- <canvas id="guardian" width="660" height="936" aria-hidden="true"></canvas>
+ <img id="logo" src="./assets/crest.webp" alt="Storm of Aether">
+ <canvas id="guardian" width="1040" height="936" aria-hidden="true"></canvas>
  <div id="power"><b id="factor">×1</b><small>Storm power</small></div>
 </section>
 <footer>
@@ -63,9 +66,10 @@
 <h2>Storm of Aether</h2>
 <p>Match 8 or more identical relics anywhere. All winning types pay together, then disappear. Columns refill until no matches remain. Awards below are multiples of your base stake.</p>
 <div id="pays"><b>Relic</b><b>8–9</b><b>10–11</b><b>12+</b></div>
-<p>Lightning orbs add together up to ×500 and multiply the whole spin, including cascades. Power carries across free spins. Four portals start 15 free spins. One gold portal starts power at ×2. Three portals during free spins add 5 spins, up to 25 total.</p>
-<p>Double chance charges 1.5 stakes, doubles the portal probability from 1% to 2% and uses different weights for ordinary outcomes. Buy free spins for 10 stakes or super free spins for 50 stakes. Super starts at ×5 with four gold portals. Double chance does not affect purchases.</p>
-<p>Maximum gross payout is 10,000 base stakes. Each mode has a theoretical return of 96.5% over many rounds. High volatility. Bonus payouts may be zero. Test funds only.</p>
+<p>Lightning orbs add together up to ×500 and multiply the whole spin, including cascades. Power carries across free spins. Four portals start 15 free spins. Gold portals pay immediately. One pays ×2, two ×10, three ×50 and four ×250, without the storm multiplier. Any gold starts ordinary free spins at ×2. Three portals during free spins add 5 spins, up to 25 total.</p>
+<p>Double chance charges 1.5 stakes, doubles the portal probability from 1% to 2% and uses different weights for ordinary outcomes. Buy free spins for 10 stakes or super free spins for 50 stakes. Super starts at ×5 regardless of portal colour. Double chance does not affect purchases.</p>
+<p>Once per paid round, the five runes above the board are drawn independently of the reels. Four identical runes anywhere pay ×0.75. Five pay ×10. This award is added once, without the storm multiplier.</p>
+<p>Maximum gross payout is 10,010 base stakes. Each mode has a theoretical return of 96.5% over many rounds. High volatility. Bonus payouts may be zero. Test funds only.</p>
 <p>Hold Space to accelerate the current spin. Skip goes to the settled result. Replay repeats the last animation for free. Autoplay stops after a bonus, an error or when the tab is hidden.</p>
 </dialog>
 <dialog id="confirm">
@@ -79,6 +83,6 @@
 <p>Stop at any time. A spin already submitted will settle. A bonus ends autoplay.</p>
 <button id="cancelAuto">Cancel</button>
 </dialog>
-<div id="loading" role="status"><img src="./assets/crest.png" alt="Storm of Aether"><progress id="progress" max="6" value="0"></progress><p id="loadText">Loading the sky vault…</p></div>
+<div id="loading" role="status"><img src="./assets/crest.webp" alt="Storm of Aether"><progress id="progress" max="7" value="0"></progress><p id="loadText">Loading the sky vault…</p></div>
 </body>
 </html>

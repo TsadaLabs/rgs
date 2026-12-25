@@ -63,3 +63,42 @@ func TestSharedEvents(t *testing.T) {
 		t.Fatal("weight")
 	}
 }
+
+func TestProduct(t *testing.T) {
+	var a, b Index
+	a.Add(2, 0, []byte("[ ]"))
+	a.Add(1, 40, []byte("[1,2]"))
+	b.Add(0, 20, []byte("[3]"))
+	b.Add(3, 10, []byte("[4]"))
+	b.Add(1, 0, []byte("[]"))
+	x, err := Product(a, b)
+	if err != nil || x.Total() != 12 {
+		t.Fatal(err)
+	}
+	counts := make([]int, 6)
+	for i := range x.Total() {
+		counts[x.search(i)]++
+	}
+	if !slices.Equal(counts, []int{0, 6, 2, 0, 3, 1}) {
+		t.Fatal(counts)
+	}
+	for i, want := range []string{"[3]", "[4]", "[]", "[1,2,3]", "[1,2,4]", "[1,2]"} {
+		pay, data, err := x.At(i)
+		if err != nil || pay != []uint64{20, 10, 0, 60, 50, 40}[i] || string(data) != want {
+			t.Fatal(i, pay, string(data))
+		}
+	}
+	for _, i := range []int{-1, 6} {
+		if _, _, err := x.At(i); err == nil {
+			t.Fatal(i)
+		}
+	}
+	var huge Index
+	huge.Add(^uint64(0), 0, nil)
+	if _, err := Product(a, huge); err == nil {
+		t.Fatal("ticket overflow")
+	}
+	if _, err := Product(a, x); err == nil {
+		t.Fatal("nested product")
+	}
+}

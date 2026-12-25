@@ -21,3 +21,7 @@ Tall vertical transparent cutout sprite, full body of an imposing celestial owl 
 ## assets/eclipse.png
 
 Wide cinematic 16:9 premium fantasy game scene background, midnight high in the sky during a spectacular golden solar eclipse with a gold halo and radiant aurora of electric jade, turquoise and indigo. Huge stormy cumulus clouds lit from within by forks of gold and cyan lightning. On the very left and right edges, floating white marble observatories with celestial gold brass astrolabes and turquoise crystal spires, waterfalls tumbling over sides of floating rocks, mystical stars. Center kept atmospheric, darker. Painterly polished AAA fantasy concept art with sharp and fine detail on edges, dramatic theatrical light. No people, no words, no UI elements, no borders.
+
+## Version 3.0
+
+The package uses WebP derivatives of the five original PNGs. The guardian has a pair of articulated decorative wings drawn in code behind the existing owl. The portal medallions, gold detailing, constellation and win effects are procedural. The soundtrack and four effects are the original Sound plugin recordings from version 2.0.

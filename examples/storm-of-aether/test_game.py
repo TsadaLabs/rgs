@@ -18,12 +18,14 @@ def check(events,mode):
     for i, event in enumerate(events):
         board = list(event["board"])
         assert len(board)==30 and set(board)<=set(PAYS)|set("ABCSX")
-        assert event["type"]=="aether.v2" and event["index"]==i
+        assert event["type"]=="aether.v3" and event["index"]==i
         assert event["kind"]==("free" if i else "gate" if feature else "spin")
         portals = board.count("S")+board.count("X")
         if feature and not i:
             assert portals==4 and not event["steps"] and not event["orbs"]
-            power = {0:0,1:2,4:5}[board.count("X")]
+            gold = board.count("X")
+            seen.add(("gold",gold))
+            power = 5 if mode=="SUPER" else 2 if gold else 0
             assert (power==5)==(mode=='SUPER')
         elif i:
             assert i<=count and "X" not in board and portals in (0,3)
@@ -42,7 +44,9 @@ def check(events,mode):
             seen.add('stack')
         power = min(500,power+sum(orbs))
         assert event["power"]==power
-        paid = 0
+        paid = [0,200,1000,5000,25000][gold] if feature and not i else 0
+        if len(event["steps"])>5:
+            seen.add("long")
         for step in event["steps"]:
             symbols = ''.join(s for s in PAYS if board.count(s)>=8)
             assert symbols and symbols==step["symbols"]
@@ -75,7 +79,24 @@ with ZipFile(ROOT/'bin/games/storm-of-aether.zip') as package:
     assert package.testzip() is None
     modes = json.loads(package.read('index.json'))['modes']
     assert [(m['name'],m['cost']) for m in modes]==[('BASE',1),('DOUBLE',1.5),('BONUS',10),('SUPER',50)]
+    sky = list(csv.reader(io.StringIO(package.read("runes.csv").decode())))
+    records = subprocess.check_output(["zstd","-qd","-c"],input=package.read("runes.jsonl.zst")).splitlines()
+    constellations = set()
+    for i,(row,raw) in enumerate(zip(sky,records),1):
+        star = json.loads(raw)
+        event, = star['events']
+        r = event['runes']
+        assert len(r)==5 and set(r)<=set("01234") and event['type']=='aether.runes'
+        constellations.add(r)
+        pay = 1000 if len(set(r))==1 else 75 if any(r.count(c)==4 for c in r) else 0
+        assert pay==event["win100"]==star["payoutMultiplier"] and i==star["id"]
+        assert list(map(int,row))==[i,1,pay]
+    assert len(sky)==len(records)==len(constellations)==3125
+    sky_gross = sum(int(row[2]) for row in sky)
+    assert sky_gross==12500
     for mode in modes:
+        assert mode["endRound"]=="always+extra"
+        assert mode["extra"]=={"weights":"runes.csv","events":"runes.jsonl.zst"}
         name = mode['name']
         rows = list(csv.reader(io.StringIO(package.read(mode['weights']).decode())))
         records = subprocess.check_output(['zstd','-qd','-c'],input=package.read(mode['events'])).splitlines()
@@ -93,7 +114,10 @@ with ZipFile(ROOT/'bin/games/storm-of-aether.zip') as package:
             total += weight
             gross += weight*multiplier
             maximum = max(maximum,multiplier)
-        assert maximum==1000000 and 4*gross==193*total*int(2*mode["cost"])
+        assert maximum==1000000 and len(rows)*len(sky)>=3_000_000
+        combined = gross*len(sky)+sky_gross*total
+        assert 4*combined==193*total*len(sky)*int(2*mode["cost"])
+        assert 4950*sum(int(row[1])**2 for row in rows)<0.003*total**2*len(sky)
         assert gates*100==total*{'BASE':1,'DOUBLE':2,'BONUS':100,'SUPER':100}[name]
         if name=='BASE':
             features = bonus
@@ -101,5 +125,5 @@ with ZipFile(ROOT/'bin/games/storm-of-aether.zip') as package:
             assert bonus==[(2*w,e) for w,e in features]
         elif name=='BONUS':
             assert features==bonus
-        print(name,len(rows),"records verified, RTP 96.50%")
-    assert seen=={1,2,4,'multi','orbs','stack','retrigger'}
+        print(name,len(rows)*len(sky),"weighted combinations verified by factorization, RTP 96.50%")
+    assert seen=={1,2,4,'multi','orbs','stack','retrigger','long'} | {('gold',n) for n in range(5)}, seen

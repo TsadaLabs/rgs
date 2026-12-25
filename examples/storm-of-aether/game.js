@@ -1,6 +1,8 @@
+import {mixer} from './audio.js'
+import {align,arrange,columns} from './motion.js'
 import {connect} from './sdk.js'
 import {cascade} from './cascade.js'
-import {ready,guardianReady,sprite,guardian,paint,sky} from './art.js'
+import {ready,guardianReady,sprite,guardian,paint,sky,tile} from './art.js'
 import {pays,prices} from './rules.js'
 
 const $=id=>document.getElementById(id)
@@ -16,20 +18,10 @@ const status=s=>$('status').textContent=s
 const hint=s=>$('hint').textContent=s
 const money=units=>(units/1e6).toFixed(2)
 const intro='20361S'+'745028'+'1S8734'+'862570'+'304156'
-const tracks={}
-let enabled=false, fast=false, held=false, bonus=false
-function sound(key){
-  if(!enabled||document.hidden)return
-  const track=tracks[key]??=new Audio('./assets/'+key+'.mp3')
-  track.loop=key==='sky'||key==='eclipse'
-  track.volume=track.loop ? .16 : .45
-  if(!track.loop)track.currentTime=0
-  track.play().catch(()=>{})
-}
-function music(){
-  for(const s of Object.values(tracks))s.pause()
-  sound(bonus?'eclipse':'sky')
-}
+const audio=mixer()
+const sound=audio.effect
+let enabled=false, fast=false, held=false, bonus=false, gpu
+function music(){audio.set(enabled,bonus)}
 function scene(active){
   if(bonus===active)return
   bonus=active
@@ -52,16 +44,41 @@ let frame={board:intro,t:1},lastTick=-1
 let playing=false,skip=false,finish
 function render(now){
   const time=reduced.matches?0:now/1000
-  guardian(owl,time,frame.phase==='orb'||frame.phase==='clear'?Math.sin(frame.t*Math.PI):0)
+  guardian(owl,time,['orb','clear','prize'].includes(frame.phase)?Math.sin(frame.t*Math.PI):0)
   sky(stars,time,bonus)
-  paint(grid,frame,time)
+  try{
+    paint(grid,frame,time,gpu)
+  }catch(err){
+    if(!gpu)throw err
+    fallback()
+    paint(grid,frame,time)
+  }
+}
+function fallback(){
+  gpu=undefined
+  $('sprites').hidden=true
+  document.body.dataset.renderer='canvas'
+}
+async function graphics(){
+  const target=$('sprites')
+  fallback()
+  if(!window.WebGLRenderingContext)return
+  try{
+    const {createStage}=await import('./webgl.js')
+    gpu=await createStage(target,30,tile)
+    target.addEventListener('webglcontextlost',()=>{fallback();render(performance.now())})
+    target.hidden=false
+    document.body.dataset.renderer='webgl'
+  }catch{fallback()}
 }
 function resize(){
   stars.canvas.width=innerWidth
   stars.canvas.height=innerHeight
   const box=grid.canvas.getBoundingClientRect()
-  grid.canvas.width=Math.min(1920,Math.ceil(box.width*2))
-  grid.canvas.height=Math.min(1440,Math.ceil(box.height*2))
+  const dpr=Math.min(devicePixelRatio,2)
+  grid.canvas.width=Math.min(1920,Math.ceil(box.width*dpr))
+  grid.canvas.height=Math.min(1440,Math.ceil(box.height*dpr))
+  gpu?.resize(grid.canvas.width,grid.canvas.height)
   render(performance.now())
 }
 function idle(now){
@@ -113,6 +130,7 @@ document.addEventListener('visibilitychange',()=>{
 reduced.addEventListener('change',()=>{stop();render(performance.now())})
 function banner(title,subtitle){
   $('banner').hidden=!title
+  if(!title)delete $('banner').dataset.tier
   $('banner').firstElementChild.textContent=title
   $('banner').lastElementChild.textContent=subtitle
 }
@@ -211,6 +229,22 @@ function record(round){
   if(history.children.length>3)history.lastElementChild.remove()
 }
 function counter(amount){$('win').textContent='Win '+money(amount)}
+function constellation(event){
+  const runes=event.runes
+  if(!/^[0-4]{5}$/.test(runes))throw Error('CONFIG')
+  const count=Array.from(runes,r=>runes.split(r).length-1)
+  const best=Math.max(...count)
+  const win=best===5?1000:best===4?75:0
+  if(event.win100!==win)throw Error('CONFIG')
+  Array.from($('runes').children).forEach((el,i)=>{
+    const id=Number(runes[i])
+    el.textContent=['✦','☾','♢','☀','♛'][id]
+    el.style.color=['#66f3ff','#fac2ff','#84ffc0','#ffde87','#ff957e'][id]
+    el.classList.toggle('lit',count[i]>=4)
+  })
+  $('runes').setAttribute('aria-label','Constellation '+runes+' · ×'+win/100)
+  return columns(parseInt(runes,5))
+}
 async function reveal(round,replay){
   playing=true
   skip=reduced.matches||document.hidden
@@ -218,7 +252,13 @@ async function reveal(round,replay){
   let paid=0,total=15,power=0
   counter(0)
   const credit=n=>Math.round(round.amount*n/100)
-  for(const event of round.state){
+  const stars=round.state.at(-1)
+  const order=constellation(stars)
+  const events=round.state.slice(0,-1)
+  function display(data){
+    return {...data,board:arrange(data.board,order),tiles:data.tiles&&align(data.tiles,order)}
+  }
+  for(const event of events){
     let {board,orbs,kind,index,steps}=event
     const free=kind==='free'
     const extra=free&&board.split('S').length===4
@@ -229,24 +269,35 @@ async function reveal(round,replay){
     status(replay?'Replay · No debit':title)
     const tiles=Array.from(board,(id,i)=>({id,from:i-30}))
     if(!skip&&!free)sound('rush')
-    await show({phase:'deal',board,tiles,orbs},free?470:730)
+    await show(display({phase:'deal',board,tiles,orbs}),free?470:730)
     if(kind==='gate'||extra){
       if(extra)total+=5
+      if(kind==='gate'){
+        const gold=board.split('X').length-1
+        const instant=[0,200,1000,5000,25000][gold]
+        if(instant!==event.win100)throw Error('CONFIG')
+        if(instant){
+          counter(credit(paid+instant))
+          banner('Gold portals · ×'+instant/100,'+'+money(credit(instant)))
+          if(!skip)sound('reward')
+          await show(display({phase:'prize',board,orbs,tier:2}),1150)
+        }
+      }
       scene(true)
       banner(extra?'Portal returns':power?'Super portal · ×'+power:'Portal open',extra?'+5 free spins':'15 free spins')
       if(!skip)sound('bolt')
-      await show({phase:'prize',board,orbs},1450)
+      await show(display({phase:'prize',board,orbs}),1450)
       banner('','')
     }
     if(orbs.length){
       if(!skip)sound('bolt')
       hint('Power +'+orbs.join(' + '))
-      await show({phase:'orb',board,orbs},800,t=>{
+      await show(display({phase:'orb',board,orbs}),800,t=>{
         $('factor').textContent='×'+Math.max(1,Math.round(power+(event.power-power)*t*t))
       })
       power=event.power
     }
-    let subtotal=0
+    let subtotal=0,depth=0
     for(const step of steps){
       const next=cascade(board,step)
       const award=Array.from(step.symbols).reduce((sum,id)=>{
@@ -254,23 +305,36 @@ async function reveal(round,replay){
         return sum+pays[id][n>=12?2:n>=10?1:0]
       },0)*Math.max(1,power)
       hint(next.removed.length+' relics · +'+money(credit(award)))
-      if(!skip)sound('spark')
-      await show({phase:'clear',board,orbs,removed:next.removed},620,t=>counter(credit(paid+subtotal+award*t)))
+      if(!skip)sound('spark',Math.min(1.6,1+depth++*.09))
+      const removed=next.removed.map(i=>i-i%6+order.indexOf(i%6))
+      await show(display({phase:'clear',board,orbs,removed}),620,t=>counter(credit(paid+subtotal+award*t)))
       subtotal+=award
       board=next.board
-      await show({phase:'fall',board,tiles:next.tiles,orbs},450)
+      await show(display({phase:'fall',board,tiles:next.tiles,orbs}),450)
     }
-    if(subtotal!==event.win100)throw Error('CONFIG')
+    if(kind!=='gate'&&subtotal!==event.win100)throw Error('CONFIG')
     paid+=event.win100
     counter(credit(paid))
-    if(free)await show({board,orbs},200)
+    if(free)await show(display({board,orbs}),200)
+  }
+  if(stars.win100){
+    paid+=stars.win100
+    counter(credit(paid))
+    banner('Constellation · ×'+stars.win100/100,'+'+money(credit(stars.win100)))
+    if(!skip)sound('spark')
+    await show({board:frame.board,orbs:frame.orbs,phase:'prize',tier:1},1100)
+    banner('','')
   }
   if(credit(paid)!==round.payout)throw Error('CONFIG')
-  const m=round.payoutMultiplier
+  const amount=round.amount*prices[round.mode]
+  const m=round.payout/amount
   if((m>=10||bonus)&&!skip){
+    hint('Round total')
     const label=m>=100?'Epic win':m>=50?'Mega win':m>=10?'Big win':'Feature total'
     if(round.payout)sound('reward')
-    await show({board:frame.board,orbs:frame.orbs,phase:'prize'},1850,t=>{
+    const tier=m>=100?3:m>=50?2:m>=10?1:0
+    if(tier)$('banner').dataset.tier=tier
+    await show({board:frame.board,orbs:frame.orbs,phase:'prize',tier},1500+tier*340,t=>{
       banner(label,money(Math.round(round.payout*(1-(1-Math.min(1,t*1.6))**3)))+' '+funds.currency)
     })
   }
@@ -279,9 +343,8 @@ async function reveal(round,replay){
   frame={board:frame.board,orbs:frame.orbs,t:1}
   render(performance.now())
   counter(round.payout)
-  const amount=round.amount*prices[round.mode]
   const net=round.payout-amount
-  hint(round.state.length>1?'Free spins complete · '+total+' spins':paid?'Total win · ×'+m:'8 matching relics anywhere pay')
+  hint(events.length>1?'Free spins complete · '+total+' spins':stars.win100?'Constellation · ×'+stars.win100/100:paid?'Total win · ×'+round.payoutMultiplier:'8 matching relics anywhere pay')
   status((replay?'Replay · ':'')+'#'+round.betID+' · '+round.mode+' '+money(amount)+' · Net '+(net>0?'+':'')+money(net)+' '+funds.currency)
 }
 async function run(action){
@@ -310,9 +373,10 @@ async function run(action){
     }
     if(result.round){
       const round=result.round
-      if(round.active||!round.state?.every(e=>e.type==='aether.v2'))throw Error('CONFIG')
+      if(round.active||round.state?.at(-1)?.type!=='aether.runes'||round.state.length<2||
+        !round.state.slice(0,-1).every(e=>e.type==='aether.v3'))throw Error('CONFIG')
       idx=Math.max(0,levels.indexOf(round.amount))
-      if(round.state.length>1)remaining=0
+      if(round.state.length>2)remaining=0
       last=round
       await reveal(round,false)
       record(round)
@@ -352,6 +416,8 @@ try{
       $('pays').append(value)
     }
   }
+  await graphics()
+  loaded()
   resize()
   addEventListener('resize',resize)
   requestAnimationFrame(idle)

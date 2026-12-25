@@ -10,3 +10,4 @@
 /apps/admin/.output/
 /apps/admin/.nuxt/
 /sdk/ts/node_modules/
+/examples/slot-engine/node_modules/

@@ -20,21 +20,28 @@ const fruit = computed<string[]>(()=>{
 })
 // Replay uses only recorded data. Never load the game bundle into the console.
 const aether = computed(()=>{
-  const state = replay.value?.state
-  if(!Array.isArray(state)) return
-  const v2=state[0]?.type==='aether.v2'
-  if(!(v2?[1,16,21,26]:[1,16]).includes(state.length) ||
-    !state.every((e,i)=>e?.type===(v2?'aether.v2':'aether.v1') && e.index===i &&
+  const raw = replay.value?.state
+  if(!Array.isArray(raw)) return
+  const v3=raw[0]?.type==='aether.v3'
+  const rune=raw.at(-1)
+  if(v3 && (rune?.type!=='aether.runes'||typeof rune.runes!=='string'||
+    !/^[0-4]{5}$/.test(rune.runes)||!Number.isSafeInteger(rune.win100)))return
+  const state=v3?raw.slice(0,-1):raw
+  const modern=v3||state[0]?.type==='aether.v2'
+  if(!(modern?[1,16,21,26]:[1,16]).includes(state.length) ||
+    !state.every((e,i)=>e?.type===(v3?'aether.v3':modern?'aether.v2':'aether.v1') && e.index===i &&
       e.kind===(i?'free':state.length===1?'spin':'gate') && Array.isArray(e.steps) &&
-      Number.isSafeInteger(e.win100) && (v2?
+      Number.isSafeInteger(e.win100) && (modern?
         Number.isSafeInteger(e.power) && Array.isArray(e.orbs) && e.orbs.length<=3 && e.orbs.every(Number.isSafeInteger):
         [e.factor,e.orb].every(Number.isSafeInteger)))) return
-  return state.map(e=>({
+  const rows=state.map(e=>({
     label:(e.kind==='free'?'Free spin '+e.index:e.kind==='gate'?'Portal':'Spin')+
-      (v2&&e.index&&typeof e.board==='string'&&e.board.split('S').length===4?' (+5)':''),
-    cascades:e.steps.length, factor:v2?Math.max(1,e.power):e.factor,
-    orb:v2?e.orbs.join(' + '):e.orb, win:(e.win100/100).toFixed(2)
+      (modern&&e.index&&typeof e.board==='string'&&e.board.split('S').length===4?' (+5)':''),
+    cascades:e.steps.length, factor:modern?Math.max(1,e.power):e.factor,
+    orb:modern?e.orbs.join(' + '):e.orb, win:(e.win100/100).toFixed(2)
   }))
+  if(v3)rows.push({label:'Constellation '+rune.runes,cascades:0,factor:1,orb:'',win:(rune.win100/100).toFixed(2)})
+  return rows
 })
 const instant = computed(()=>{
   const state = replay.value?.state

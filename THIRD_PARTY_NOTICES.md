@@ -73,3 +73,7 @@ Engine and Slotegrator describe compatibility or integration context, without
 affiliation or endorsement. No right to redistribute another studio's packages,
 vendor manuals, trademarks or proprietary game data is granted. Review
 [the distribution checklist](docs/licensing.md) for each release.
+
+## Storm of Aether game package
+
+The game build uses [locked dependencies](examples/slot-engine/package-lock.json). The generated WebGL module includes license notices for bundled dependencies, including PixiJS. The published @pixi/colord 2.9.6 package declares MIT and omgovich/colord as its upstream. Its [upstream MIT notice](https://github.com/omgovich/colord/blob/master/LICENSE.md) is [included locally](examples/slot-engine/colord-license.md). Sharp and esbuild are build tools.

@@ -27,7 +27,10 @@ const maxRecords = 1_000_000
 
 var modeName = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,32}$`)
 
+type Table struct{ Weights, Events string }
+
 type Definition struct {
+	Extra    *Table `json:"extra,omitempty"`
 	Name     string
 	Cost     json.Number
 	Weights  string
@@ -98,19 +101,51 @@ func Load(root fs.FS, levels []int64) (*Release, error) {
 			return nil, errors.New("invalid or duplicate mode")
 		}
 		seen[lower] = true
+		// Older importers must reject this mode instead of dropping a payment.
+		if (d.Extra != nil) != (d.EndRound == "always+extra") {
+			return nil, errors.New("extra table requires always+extra")
+		}
 		switch d.EndRound {
+		case "always+extra":
+			d.EndRound = "always"
 		case "":
 			d.EndRound = "no_change"
 		case "always", "never", "no_change":
 		default:
 			return nil, errors.New("invalid closure policy")
 		}
-		if !allowed[d.Weights] || !allowed[d.Events] || !strings.HasSuffix(d.Weights, ".csv") || !(strings.HasSuffix(d.Events, ".jsonl") || strings.HasSuffix(d.Events, ".jsonl.zst") || strings.HasSuffix(d.Events, ".jsonl.zstd")) {
+		valid := func(d Table) bool {
+			return allowed[d.Weights] && allowed[d.Events] && strings.HasSuffix(d.Weights, ".csv") && (strings.HasSuffix(d.Events, ".jsonl") || strings.HasSuffix(d.Events, ".jsonl.zst") || strings.HasSuffix(d.Events, ".jsonl.zstd"))
+		}
+		if !valid(Table{d.Weights, d.Events}) || (d.Extra != nil && !valid(*d.Extra)) {
 			return nil, errors.New("invalid package path")
 		}
 		mode := &Mode{Definition: d}
 		if err := mode.load(root, levels, hash, &budget, &rows); err != nil {
 			return nil, fmt.Errorf("%s: %w", d.Name, err)
+		}
+		if d.Extra != nil {
+			extra := Mode{Definition: Definition{Cost: d.Cost, Weights: d.Extra.Weights, Events: d.Extra.Events}}
+			if err := extra.load(root, levels, hash, &budget, &rows); err != nil {
+				return nil, fmt.Errorf("%s extra: %w", d.Name, err)
+			}
+			product, err := selection.Product(mode.Index, extra.Index)
+			if err != nil {
+				return nil, err
+			}
+			// Individual payments are already exact multiples of the currency quantum.
+			// Their sum must still fit the wallet at every permitted stake.
+			maximum := mode.Maximum + extra.Maximum
+			for _, level := range levels {
+				if _, _, err := money.Calculate(level, d.Cost.String(), maximum, 2); err != nil || maximum < mode.Maximum {
+					return nil, errors.New("unrepresentable combined payout")
+				}
+			}
+			losses := (mode.Index.Total() - mode.Winning) * (extra.Index.Total() - extra.Winning)
+			mode.Index = product
+			mode.Maximum = maximum
+			mode.Winning = product.Total() - losses
+			mode.RTP.Add(mode.RTP, extra.RTP)
 		}
 		release.Modes[d.Name] = mode
 		release.Names = append(release.Names, d.Name)

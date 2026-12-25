@@ -1,5 +1,7 @@
-"""Generate weighted, server-settled Storm of Aether 2 tables."""
+"""Generate weighted, server-settled Storm of Aether 3 tables."""
 import json
+from itertools import product
+from math import hypot
 from pathlib import Path
 import random
 import subprocess
@@ -15,6 +17,9 @@ PAYS = {str(i): [v, v*2, v*4] for i,v in enumerate([20,30,40,50,80,100,150,200,5
 PRICES = {'BASE': 1, 'DOUBLE': 1.5, 'BONUS': 10, 'SUPER': 50}
 CAP = 1000000
 TICKETS = 100_000_000
+GOLD = [0, 200, 1000, 5000, 25000]
+RUNE_MEAN = 4  # hundredths per round, independent of mode
+ENGINE = HERE.parent/'slot-engine'
 
 
 def calibrate(pool, total, gross):
@@ -69,7 +74,7 @@ def build():
                 second = rng.choice([s for s in '012345' if s!=symbol])
                 first[second] = rng.randint(8,11)
             groups.append(first)
-            while len(groups)<5 and rng.random()<.23:
+            while rng.random()<.27:
                 groups.append({rng.choice('00112233456'):8})
             if rng.random()<(.32 if index else .12):
                 count = rng.choices([1,2,3],[74,22,4])[0]
@@ -78,12 +83,15 @@ def build():
         board, steps = engine.board(groups,special+'ABC'[:len(orbs)])
         power = min(500,power+sum(orbs))
         value = sum(PAYS[s][int(n>=10)+int(n>=12)] for g in groups for s,n in g.items())
-        return dict(type='aether.v2', kind=kind, index=index, board=board, steps=steps,
-                    power=power, orbs=orbs, win100=value*max(1,power))
+        if kind=='gate':
+            value = GOLD[special.count('X')]
+        return dict(type='aether.v3', kind=kind, index=index, board=board, steps=steps,
+                    power=power, orbs=orbs, win100=value if kind=='gate' else value*max(1,power))
 
     def feature(super_mode=False, maximum=False):
-        start = 5 if super_mode else (2 if rng.random()<.12 else 0)
-        events = [spin('gate',0,start,'XXXX' if super_mode else 'SSSX' if start else 'SSSS')]
+        gold = 0 if maximum else rng.choices(range(5), [700,210,65,21,4] if super_mode else [885,90,18,6,1])[0]
+        start = 5 if super_mode else (2 if gold else 0)
+        events = [spin('gate',0,start,'S'*(4-gold)+'X'*gold)]
         count = 15
         while len(events)<=count:
             extra = not maximum and count<25 and rng.random()<.013
@@ -105,22 +113,43 @@ def build():
     features = {}
     for mode,cost in [('BONUS',10),('SUPER',50)]:
         rows = pool(lambda cap:feature(mode=='SUPER',cap),1200)
-        features[mode] = calibrate(rows,TICKETS,TICKETS*193*cost//2)
+        features[mode] = calibrate(rows,TICKETS,TICKETS*(193*cost//2-RUNE_MEAN))
     regular = pool(lambda cap:[spin('spin',0,0,'S'*rng.choices(range(4),[55,30,12,3])[0],cap)],12000)
     files = {f.name:f.read_bytes() for f in HERE.iterdir() if f.suffix in ('.js','.css','.html')}
     files['rules.js'] = ('export const pays = '+json.dumps(PAYS)+'\nexport const prices = '+json.dumps(PRICES)+'\n').encode()
     files['cascade.js'] = (HERE.parent/'cascades'/'cascade.js').read_bytes()
+    # One independent constellation per paid round. All 5**5 sequences
+    # are equally likely, with 5 full and 100 four-of-a-kind awards.
+    stars = []
+    for rune in product('01234', repeat=5):
+        count = max(rune.count(r) for r in set(rune))
+        pay = {4:75,5:1000}.get(count,0)
+        stars.append((1,pay,[dict(type='aether.runes',runes=''.join(rune),win100=pay)]))
+    extra,sky = compile_mode('RUNES',1,stars,files)
+    assert sky['gross100']==len(stars)*RUNE_MEAN
+    files['runes.jsonl.zst'] = subprocess.run(
+        ['zstd','-q','-6','-T1','-c'],input=files.pop('runes.jsonl'),stdout=subprocess.PIPE,check=True).stdout
     modes, report = [], {}
     for name,cost in PRICES.items():
         if name in features:
             rows = features[name]
         else:
             gates = 2 if name=='DOUBLE' else 1
-            gross = TICKETS*(14475 if gates==2 else 9650)
-            rows = calibrate(regular,(100-gates)*TICKETS,gross-gates*TICKETS*965)
+            gross = TICKETS*((14475 if gates==2 else 9650)-100*RUNE_MEAN)
+            rows = calibrate(regular,(100-gates)*TICKETS,gross-gates*TICKETS*(965-RUNE_MEAN))
             rows += [(w*gates,m,e) for w,m,e in features['BONUS']]
         manifest, stats = compile_mode(name,cost,rows,files)
-        if stats['gross100']*2 != 193*stats['tickets']*cost or stats['maxBase']!=10000:
+        manifest.update(endRound='always+extra',extra=dict(weights=extra['weights'],events='runes.jsonl.zst'))
+        stats['primaryRows'] = len(rows)
+        stats['outcomes'] *= len(stars)
+        stats['gross100'] = (stats['gross100'] + RUNE_MEAN*stats['tickets'])*len(stars)
+        stats['tickets'] *= len(stars)
+        stats['maxBase'] += sky['maxBase']
+        stats['stdDevBase'] = hypot(stats['stdDevBase'], sky['stdDevBase'])
+        stats['hit'] = 1-(1-stats['hit'])*(1-sky['hit'])
+        stats['rtp'] = stats['gross100']/(stats['tickets']*100*cost)
+        stats['repeatPairs100'] = 4950*sum(w*w for w,_,_ in rows)/(sum(w for w,_,_ in rows)**2*len(stars))
+        if stats['gross100']*2 != 193*stats['tickets']*cost or stats['maxBase']!=10010:
             raise ValueError(stats)
         filename = manifest['events']
         manifest['events'] += '.zst'
@@ -129,9 +158,18 @@ def build():
         modes.append(manifest)
         report[name]=stats
     files['index.json'] = json.dumps(dict(modes=modes)).encode()
-    assert max(map(len,files.values()))<=3<<20 and sum(map(len,files.values()))<5900000
+    client = OUT.parent/'storm'/'client'
+    subprocess.run(['node','build.mjs',HERE/'assets',client],cwd=ENGINE,check=True)
+    for name in ['sky','eclipse','owl','crest','relics']:
+        files['assets/'+name+'.webp'] = (client/(name+'.webp')).read_bytes()
+    files['webgl.js'] = (client/'webgl.js').read_bytes()
+    for module in ['motion.js','audio.js']:
+        files[module] = (ENGINE/module).read_bytes()
+    inline = [v for k,v in files.items() if not k.startswith('assets/')]
+    assert max(map(len,inline))<=3<<20 and sum(map(len,inline))<5900000
+    # assets/ is streamed into content-addressed storage.
     for f in (HERE/'assets').iterdir():
-        if f.suffix in ('.mp3','.png'):
+        if f.suffix=='.mp3':
             files['assets/'+f.name]=f.read_bytes()
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'storm-of-aether.jpg').write_bytes((HERE/'cover-v2.jpg').read_bytes())

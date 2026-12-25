@@ -40,9 +40,12 @@ games:
 test-games: games
 	python3 -B examples/instant/test_games.py
 .PHONY: storm test-storm
-storm:
+examples/slot-engine/node_modules/.package-lock.json: examples/slot-engine/package-lock.json examples/slot-engine/package.json
+	cd examples/slot-engine && npm ci --no-audit --no-fund --ignore-scripts
+storm: examples/slot-engine/node_modules/.package-lock.json
 	python3 -B examples/storm-of-aether/build.py
 test-storm: storm
+	node --test examples/slot-engine/motion.test.mjs
 	python3 -B examples/storm-of-aether/test_game.py
 test-onboarding: deps test-games test-storm
 	sh scripts/test.sh onboarding

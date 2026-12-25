@@ -1,6 +1,8 @@
+import {pose,wings} from './motion.js'
 const tau=2*Math.PI
 const atlas=new Image()
-atlas.src='./assets/relics.png'
+atlas.crossOrigin='anonymous'
+atlas.src='./assets/relics.webp'
 export const ready=atlas.decode()
 const sources=[[24,32,378,364],[460,16,334,375],[895,10,294,383],[24,409,374,378],[450,409,356,378],[883,399,340,390],[20,794,380,422],[407,800,437,410],[849,796,390,424]]
 export function sprite(c,id,x,y,size){
@@ -42,13 +44,14 @@ function glow(c,x,y,r,color){
 }
 
 const owl=new Image()
-owl.src='./assets/owl.png'
+owl.crossOrigin='anonymous'
+owl.src='./assets/owl.webp'
 export const guardianReady=owl.decode()
 
 // Layered astral dial and a charge released from the guardian's crystal.
 export function guardian(c,time,charge){
-  c.setTransform(2,0,0,2,330,432)
-  c.clearRect(-165,-216,330,468)
+  c.setTransform(2,0,0,2,520,432)
+  c.clearRect(-260,-216,520,468)
   const gold=gradient(c,-145,286,'#ffec99','#cc7919','#ffda7d','#864226','#ffe6ab')
   glow(c,0,0,164,charge?'#c6faff':'#733ee8')
   c.save()
@@ -61,6 +64,7 @@ export function guardian(c,time,charge){
   c.restore()
   c.translate(0,Math.sin(time*1.6)*6)
   c.imageSmoothingQuality='high'
+  wings(c,time,charge)
   c.drawImage(owl,-143,-205,286,429)
   c.globalCompositeOperation='lighter'
   for(const x of [-16,16])glow(c,x,-153,7+charge*16,'#00a4f0')
@@ -88,7 +92,7 @@ export function sky(c,time,bonus){
   c.globalAlpha=1
 }
 
-function tile(c,id,orb,t){
+export function tile(c,id,orb,t=0){
   if(id>='0'&&id<='8'){
     c.save()
     c.translate(0,1.4*Math.sin(t*1.9+Number(id)))
@@ -107,12 +111,30 @@ function tile(c,id,orb,t){
   const rare=id==='X', lightning='ABC'.includes(id)
   const color=rare?'#ff9b20':lightning?'#317aff':'#bd4bff'
   glow(c,0,0,60,color)
-  circle(c,0,0,45,gradient(c,-45,90,'#fff4af',color,'#260f5b'),'#ffdf84',4)
+  const rim=gradient(c,-49,98,'#fffaaf','#b05c0e','#ffeb86','#894100','#fff39b')
+  circle(c,0,3,49,'#42153c','#240b25',3)
+  circle(c,0,0,48,rim,'#fff6b8',1.5)
+  const core=c.createRadialGradient(-12,-19,1,0,0,44)
+  core.addColorStop(0,'#fffce2')
+  core.addColorStop(.24,color)
+  core.addColorStop(.75,rare?'#ce3f09':lightning?'#092ea5':'#480599')
+  core.addColorStop(1,'#140637')
+  circle(c,0,0,42,core,'#653203',2)
+  circle(c,0,0,39,null,'#fff4afaa',1)
+  for(const side of [-1,1]){
+    c.save()
+    c.scale(side,1)
+    for(let i=0;i<3;i++){
+      c.rotate(.28)
+      line(c,'M28 -19 Q46 -18 50 -39 Q61 -17 29 -6Z',rim,'#652905',1.4)
+    }
+    c.restore()
+  }
   c.save()
   c.rotate(t)
   for(let i=0;i<12;i++){
     c.rotate(tau/12)
-    line(c,'M-3 -45 0 -56 3 -45Z','#ffec99')
+    circle(c,0,-45,2,'#fff8cd','#85431a',.6)
   }
   c.restore()
   if(lightning){
@@ -121,7 +143,8 @@ function tile(c,id,orb,t){
   }else{
     line(c,'M-19 20V-6A19 19 0 0 1 19 -6V20Z','#2e1151','#ffdf8d',5)
     line(c,'M0 -18 4 -9 14 -6 4 -3 0 9 -4 -3 -14 -6 -4 -9Z','#fff7b2')
-    label(c,rare?'SUPER':'PORTAL',25,20,'#fff9c0')
+    line(c,'M-50 13 Q0 5 50 13 L45 31 Q0 38 -45 31Z','#341456',rim,3)
+    label(c,rare?'GOLD':'PORTAL',24,19,'#fff9c0')
   }
 }
 
@@ -144,7 +167,7 @@ function bolt(c,x,y,t){
   c.restore()
 }
 
-export function paint(c,frame,time){
+export function paint(c,frame,time,gpu){
   const {board,phase,tiles,removed=[],orbs=[],t}=frame
   const ratio=c.canvas.clientHeight*720/(c.canvas.clientWidth*600)
   c.setTransform(c.canvas.width/720,0,0,c.canvas.height/600,0,0)
@@ -182,32 +205,36 @@ export function paint(c,frame,time){
         if(f>.83)y-=10*Math.sin((f-.83)/.17*Math.PI)
       }
     }
-    if(y < -60)continue
-    c.save()
-    c.translate(x,y)
-    if(phase==='clear' && removed.includes(i)){
-      const s=t<.46?1+Math.sin(t*7)*.12:limit((1-t)*1.95)
-      c.scale(s,s)
-    }
     const id=board[i]
     const orb=orbs['ABC'.indexOf(id)]
-    c.scale(Math.min(1,ratio),Math.min(1,1/ratio))
-    if(tiles && tiles[i].from!==i && t>.15 && t<.76){
+    const hit=phase==='clear' && removed.includes(i)
+    const shape=pose(id,time+i*.38,hit?t:0)
+    const size=shape.scale*(hit?Math.min(1,(1-t)*2):1)
+    const sx=Math.min(1,ratio)*size,sy=Math.min(1,1/ratio)*size
+    y+=shape.y
+    if(gpu){
+      gpu.cell(i,id,orb,x,y,sx,sy,shape.rotation,y < -60?0:1)
+      if(hit&&t>.25){
+        const u=(t-.25)/.75
+        for(let j=0;j<12;j++){
+          const a=j*2.4+i,r=(55+j*6)*u
+          gpu.particle(x+Math.cos(a)*r,y+Math.sin(a)*r+60*u*u,10-u*6,a,j%2?0xffdc62:0x58f6ff,1-u)
+        }
+      }
+    }else if(y>=-60){
       c.save()
-      c.globalAlpha=.16
-      c.translate(0,-28)
-      c.scale(1,1.34)
-      tile(c,id,orb,time)
+      c.translate(x,y)
+      c.scale(sx,sy)
+      c.rotate(shape.rotation)
+      tile(c,id,orb,time+i*.38)
       c.restore()
     }
-    tile(c,id,orb,time+i*.38)
-    c.restore()
   }
   if(phase==='clear'){
     for(const i of removed){
       const x=i%6*120+60,y=Math.floor(i/6)*120+60
       if(t<.42 && i===removed[0])bolt(c,x,y,time)
-      if(t<.36)continue
+      if(gpu||t<.36)continue
       const u=(t-.36)/.64
       for(let j=0;j<20;j++){
         const a=j*2.4+i, speed=70+(j%8)*10
@@ -219,7 +246,10 @@ export function paint(c,frame,time){
     orbs.forEach((value,k)=>{
       const i=board.indexOf('ABC'[k])
       const x=i%6*120+60,y=Math.floor(i/6)*120+60
-      if(t<.42)bolt(c,x,y,time)
+      if(t<.55){
+        bolt(c,x,y,time)
+        bolt(c,x+18,y-16,time+.15)
+      }
       const u=limit((t-.18-k*.065)*1.6)
       const px=x+(720-x)*u,py=y+(550-y)*u-Math.sin(u*Math.PI)*120
       glow(c,px,py,55,'#1cf6ff')
@@ -230,9 +260,16 @@ export function paint(c,frame,time){
     })
   }
   if(phase==='prize'){
-    for(let i=0;i<130;i++){
-      const y=((i*137+t*1100)%900)-150
-      circle(c,(i*97+35*Math.sin(time*4+i))%720,y,2+i%6,i%2?'#ffcc51':'#fffdda')
+    const tier=frame.tier||0
+    const colors=[0xffdb62,0x68f9ff,0xff75d2,0xffab42]
+    for(let i=0;i<110+64*tier;i++){
+      const angle=i*2.4
+      const radius=60+(i%29)*14
+      const x=tier>=2?360+Math.cos(angle)*radius*t*1.6:(i*97+35*Math.sin(time*4+i))%720
+      const y=tier>=2?300+Math.sin(angle)*radius*t*1.6+120*t*t:((i*137+t*1100)%900)-150
+      if(gpu)gpu.particle(x,y,5+i%10,angle+time*3,i%2?colors[tier]:0xffefb5,Math.sin(t*Math.PI))
+      else circle(c,x,y,2+i%6,i%2?'#ffcc51':'#fffdda')
     }
   }
+  gpu?.render(time,['clear','orb','prize'].includes(phase)?Math.sin(t*Math.PI):0)
 }

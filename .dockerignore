@@ -18,3 +18,4 @@ apps/admin/.nuxt/
 !CODE_OF_CONDUCT.md
 !scripts/go-notices.sh
 !scripts/npm-notices.mjs
+examples/slot-engine/node_modules/

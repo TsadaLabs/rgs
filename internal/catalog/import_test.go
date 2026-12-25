@@ -66,3 +66,44 @@ func TestPackage(t *testing.T) {
 		t.Fatal("truncated zstd accepted")
 	}
 }
+
+func TestIndependentExtra(t *testing.T) {
+	files := fstest.MapFS{
+		"index.json": {Data: []byte(`{"modes":[{"name":"MAIN","endRound":"always+extra","cost":1,"weights":"main.csv","events":"main.jsonl","extra":{"weights":"extra.csv","events":"extra.jsonl"}}]}`)},
+		"main.csv":   {Data: []byte("1,1,0\n2,1,100")},
+		"extra.csv":  {Data: []byte("1,2,0\n2,1,75")},
+		"main.jsonl": {Data: []byte(`{"id":1,"events":[],"payoutMultiplier":0}
+{"id":2,"events":[{"a":1}],"payoutMultiplier":100}`)},
+		"extra.jsonl": {Data: []byte(`{"id":1,"events":[],"payoutMultiplier":0}
+{"id":2,"events":[{"b":2}],"payoutMultiplier":75}`)},
+	}
+	levels := []int64{1000000}
+	r, err := Load(files, levels)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := r.Modes["MAIN"]
+	if m.EndRound != "always" || m.Maximum != 175 || m.Winning != 4 || m.Index.Total() != 6 || m.RTP.Cmp(big.NewRat(3, 4)) != 0 {
+		t.Fatal(m)
+	}
+	payout, state, err := m.Index.At(3)
+	if payout != 175 || string(state) != `[{"a":1},{"b":2}]` || err != nil {
+		t.Fatal(payout, string(state), err)
+	}
+	original := files["index.json"].Data
+	for _, manifest := range []string{
+		strings.Replace(string(original), "always+extra", "always", 1),
+		strings.Replace(string(original), "extra.csv", "../extra.csv", 1),
+		strings.Replace(string(original), `"extra":`, `"missing":`, 1),
+	} {
+		files["index.json"].Data = []byte(manifest)
+		if _, err := Load(files, levels); err == nil {
+			t.Fatal("invalid extension accepted")
+		}
+	}
+	files["index.json"].Data = original
+	files["extra.csv"].Data = []byte("1,2,0\n2,1,74")
+	if _, err := Load(files, levels); err == nil {
+		t.Fatal("unchecked secondary payout")
+	}
+}
