@@ -12,7 +12,7 @@ OUT = HERE.parents[1] / 'bin' / 'games'
 def flip():
     sides = ['HEADS', 'TAILS']
     for choice in sides:
-        yield choice, {}, [(1, 190 if side == choice else 0,
+        yield choice, {}, [(1, 200 if side == choice else 0,
                             dict(choice=choice, landed=side)) for side in sides]
 
 
@@ -22,29 +22,29 @@ def rps():
         rows = []
         for opponent in beats:
             result = 'tie' if player == opponent else 'win' if beats[player] == opponent else 'loss'
-            rows.append((1, {'tie': 100, 'win': 185, 'loss': 0}[result],
+            rows.append((1, {'tie': 100, 'win': 200, 'loss': 0}[result],
                          dict(player=player, opponent=opponent, result=result)))
         yield player, {}, rows
 
 
 def dice():
     for direction in ('UNDER', 'OVER'):
-        for k in (5, 10, 20, 25, 50, 76):
+        for k in (5, 10, 20, 25, 50, 80):
             threshold = k + 1 if direction == 'UNDER' else 100 - k
             settings = dict(direction=direction, threshold=threshold, chance=k)
             rows = []
             for roll in range(1, 101):
                 won = roll < threshold if direction == 'UNDER' else roll > threshold
-                rows.append((1, 9500 // k if won else 0,
+                rows.append((1, 10000 // k if won else 0,
                              dict(direction=direction, threshold=threshold, roll=roll)))
             yield f'{direction}_{k}', settings, rows
 
 
 def wheel():
     for profile, sectors in {
-        'LOW': [200, 100, 50, 100, 100, 50, 100, 100, 50, 100] * 2,
-        'MEDIUM': [700, 0, 100, 0, 200, 0, 100, 0, 100, 0, 200, 0, 100, 0, 100, 0, 200, 0, 100, 0],
-        'HIGH': [1300, 0, 0, 0, 0] + [200, 0, 0, 0, 0] * 3,
+        'LOW': [200, 100, 50, 100, 100, 100, 100, 50, 100, 100] * 2,
+        'MEDIUM': [800, 0, 100, 0, 200, 0, 100, 0, 100, 0, 200, 0, 100, 0, 100, 0, 200, 0, 100, 0],
+        'HIGH': [1400, 0, 0, 0, 0] + [200, 0, 0, 0, 0] * 3,
     }.items():
         yield profile, dict(sectors=sectors), [
             (1, payout, dict(profile=profile, sector=i)) for i, payout in enumerate(sectors)]
@@ -53,7 +53,7 @@ def wheel():
 def limbo():
     grid = list(range(100, 1001)) + list(range(1010, 10001, 10))
     tickets = 6_000_000
-    survival = [tickets] + [95 * tickets // x for x in grid[1:]] + [0]
+    survival = [100 * tickets // x for x in grid] + [0]
     for target in (125, 150, 200, 300, 500, 1000, 2500, 5000, 10000):
         yield f'TARGET_{target}', dict(target100=target), [
             (survival[i] - survival[i+1], target if x >= target else 0,
@@ -62,12 +62,12 @@ def limbo():
 
 def plinko():
     for name, left in {
-        'R8_LOW': [307, 170, 105, 88, 75],
-        'R8_MEDIUM': [640, 250, 140, 75, 40],
-        'R8_HIGH': [3080, 400, 130, 40, 0],
-        'R12_LOW': [557, 260, 180, 119, 101, 89, 70],
-        'R12_MEDIUM': [5035, 600, 350, 180, 105, 65, 35],
-        'R12_HIGH': [29130, 1200, 600, 250, 90, 15, 0],
+        'R8_LOW': [312, 175, 110, 93, 80],
+        'R8_MEDIUM': [645, 255, 145, 80, 45],
+        'R8_HIGH': [3080, 410, 140, 45, 0],
+        'R12_LOW': [562, 265, 185, 124, 106, 94, 75],
+        'R12_MEDIUM': [5040, 605, 355, 185, 110, 70, 40],
+        'R12_HIGH': [29130, 1210, 600, 260, 98, 20, 0],
     }.items():
         pockets = left + left[-2::-1]
         n = len(pockets) - 1
@@ -80,12 +80,12 @@ def plinko():
 
 
 GAMES = {
-    'flip': ('Flip', 'Toss coin', '#ffcc66', flip),
-    'rock-paper-scissors': ('Rock Paper Scissors', 'Play hand', '#fe9986', rps),
-    'dice': ('Dice', 'Roll', '#5be3be', dice),
-    'wheel': ('Wheel', 'Spin', '#bd9bff', wheel),
-    'limbo': ('Limbo', 'Launch', '#71d5ff', limbo),
-    'plinko': ('Plinko', 'Drop ball', '#ff8ac2', plinko),
+    'flip': ('Paws or Tails', 'Flip coin', '#ffce39', flip),
+    'rock-paper-scissors': ('Rock Paper Claws', 'Play hand', '#ff7566', rps),
+    'dice': ('Mice Dice', 'Roll dice', '#ffaf34', dice),
+    'wheel': ('Wheel of Purrtune', 'Spin wheel', '#c398ff', wheel),
+    'limbo': ('Meowltiplier', 'Launch', '#5feaff', limbo),
+    'plinko': ('Pawlinko', 'Drop yarn', '#ff77c7', plinko),
 }
 
 
@@ -96,7 +96,8 @@ def encode(obj):
 def package(game):
     title, action, color, modes = GAMES[game]
     files = {f: (HERE / f).read_bytes() for f in ('index.html', 'style.css', 'game.js', 'art.js')}
-    files['scene.js'] = (HERE.parent / game / 'scene.js').read_bytes()
+    for filename in ('scene.js', 'mascot.webp'):
+        files[filename] = (HERE.parent / game / filename).read_bytes()
     config = dict(id=game, title=title, action=action, color=color, modes=[])
     manifest, report = [], []
     kind = 'rps' if game == 'rock-paper-scissors' else game
@@ -111,7 +112,7 @@ def package(game):
         files[events] = b'\n'.join(outcomes) + b'\n'
         total = sum(w for w, _, _ in rows)
         gross = sum(w * m for w, m, _ in rows)
-        if gross != total * 95 or any(w <= 0 or m < 0 for w, m, _ in rows):
+        if gross != total * 100 or any(w <= 0 or m < 0 for w, m, _ in rows):
             raise ValueError(f'Bad distribution for {game}/{name}')
         profit = sum(w for w, m, _ in rows if m > 100)
         paid = sum(w for w, m, _ in rows if m > 0)

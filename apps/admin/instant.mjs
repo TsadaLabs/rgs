@@ -135,14 +135,14 @@ export async function instantGames({page,browser,data,action}) {
     await click(page,'Continue to upload →')
     await page.getByLabel('Game files').setInputFiles(root+game+'.zip')
     await click(page,'Upload and validate')
-    await page.getByText('95.00%',{exact:true}).first().waitFor()
+    await page.getByText('100.00%',{exact:true}).first().waitFor()
     const pkg=(await data()).packages.find(p=>p.game===game)
     const {digest}=pkg
     assert.equal(pkg.status,'verified')
     assert.equal(pkg.report.modes.length,report.modes.length)
     for(const mode of pkg.report.modes){
       const stats=report.modes.find(m=>m.name===mode.name)
-      assert.equal(Number(mode.rtp),.95)
+      assert.equal(Number(mode.rtp),1)
       assert.equal(mode.max,stats.max100)
       assert.equal(mode.payouts['10000000'],Math.round(stats.maxAt10*1e6))
     }

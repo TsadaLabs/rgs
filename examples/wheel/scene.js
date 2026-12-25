@@ -1,4 +1,4 @@
-import {disc, ease, gradient, name, path, tau, text, x} from './art.js'
+import {box,cat,cream,disc,ease,gold,ink,lime,name,path,tau,text,x} from './art.js'
 
 export const initial = 1
 export const multiple = true
@@ -16,33 +16,39 @@ export function angle(start, end, t) {
   return -center(start) + (2*tau+delta)*ease(t)
 }
 export function draw(c,m,e,t,previous) {
-  const colors = {0:'#25304d',50:'#4f568c',100:'#7362cf',200:'#23b399',700:'#f88467',1300:'#f7b94b'}
+  const colors = {0:'#47226d',50:'#905fe2',100:'#e2bcff',200:'#ff9450',800:lime,1400:lime}
   const turn = e ? angle(previous?.sector??0,e.sector,t) : -center(0)
-  c.translate(0,9)
-  disc(c,0,3,179,'#131936','#877bae',3)
-  disc(c,0,0,172,'#192540','#d9cdff',4)
+  c.translate(0,6)
+  disc(c,0,5,183,ink,ink,5)
+  disc(c,0,0,183,gold,ink,6)
   c.save()
   c.rotate(turn)
   for(const [i,n] of m.sectors.entries()){
     c.beginPath()
     c.moveTo(0,0)
-    c.arc(0,0,165,-tau/4,-tau/4+tau/20)
+    c.arc(0,0,166,-tau/4,-tau/4+tau/20)
+    c.closePath()
     c.fillStyle=colors[n]
     c.fill()
-    c.lineWidth=2
-    c.strokeStyle='#121934'
+    c.lineWidth=3
+    c.strokeStyle=ink
     c.stroke()
     c.save()
     c.rotate(tau/40)
-    disc(c,0,-153,3,'#fff9')
-    c.translate(0,-115)
-    c.rotate(-tau/4)
-    text(c,'×'+n/100,0,0,21,n>100?'#121934':'#fff')
+    disc(c,0,-174,4,cream,ink,2)
+    c.translate(0,-128)
+    // Keep the multipliers upright while the wheel spins.
+    c.rotate(-turn-center(i))
+    text(c,'×'+n/100,0,0,n===50?14:n>=1000?16:20,n>=100?ink:cream)
     c.restore()
     c.rotate(tau/20)
   }
   c.restore()
-  disc(c,0,0,68,gradient(c,-45,-60,50,60,'#4e476f','#171732'),'#c8b7ff',5)
-  text(c,e&&t===1 ? x(m.sectors[e.sector]) : '20',0,0,30)
-  path(c,'M-19 -195 19 -195 0 -151Z','#ffe697','#582d52',3)
+  disc(c,0,0,88,cream,ink,6)
+  cat(c,0,-6,148)
+  if(e && t===1){
+    box(c,0,53,134,44,16,ink)
+    text(c,x(m.sectors[e.sector]),0,54,24,cream)
+  }
+  path(c,'M-20 -195 20 -195 0 -149Z',lime,ink,5)
 }

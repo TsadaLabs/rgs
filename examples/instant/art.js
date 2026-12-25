@@ -2,23 +2,30 @@ export const tau = 2 * Math.PI
 export const ease = t => 1 - (1-t)**3
 export const x = n => '×' + (n/100).toFixed(2)
 export const name = s => s[0] + s.slice(1).toLowerCase()
+export const ink = '#210d2d', cream = '#fff2cc', lime = '#c1fa2d', gold = '#ffce38'
 
+// Loaded by both the game and the cover renderer. Pure trajectory helpers also run in Node.
+let sprite
+export async function loadMascot() {
+  const image = new Image()
+  image.src = './mascot.webp'
+  await image.decode()
+  sprite = image
+}
+export function cat(c,a,b,size) {
+  if (sprite) c.drawImage(sprite,a-size/2,b-size/2,size,size)
+}
 export function disc(c, a, b, r, color, stroke, width=1) {
   c.beginPath()
   c.arc(a, b, r, 0, tau)
   if (color) { c.fillStyle=color; c.fill() }
   if (stroke) { c.lineWidth=width; c.strokeStyle=stroke; c.stroke() }
 }
-export function gradient(c, a, b, d, e, ...colors) {
-  const g=c.createLinearGradient(a,b,d,e)
-  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1), v))
-  return g
-}
-export function text(c, s, a, b, size, color='#fff', weight=750) {
+export function text(c, s, a, b, size, color=cream, weight=900) {
   c.fillStyle=color
   c.textAlign='center'
   c.textBaseline='middle'
-  c.font=weight+' '+size+'px system-ui, sans-serif'
+  c.font=weight+' '+size+'px "Arial Black",system-ui,sans-serif'
   c.fillText(s,a,b)
 }
 export function path(c, data, color, stroke, width=2) {
@@ -26,16 +33,24 @@ export function path(c, data, color, stroke, width=2) {
   if (color) { c.fillStyle=color; c.fill(shape) }
   if (stroke) { c.lineWidth=width; c.strokeStyle=stroke; c.stroke(shape) }
 }
+export function box(c,a,b,w,h,r,color,stroke=ink,width=5) {
+  c.beginPath()
+  c.roundRect(a-w/2,b-h/2,w,h,r)
+  c.fillStyle=color
+  c.fill()
+  c.lineWidth=width
+  c.strokeStyle=stroke
+  c.stroke()
+}
+export function star(c,a,b,s,color) {
+  c.save()
+  c.translate(a,b)
+  c.scale(s,s)
+  path(c,'M0 -1 Q.14 -.15 .86 0 Q.14 .15 0 1 Q-.14 .15 -.86 0 Q-.14 -.15 0 -1',color)
+  c.restore()
+}
 export function backdrop(c, accent) {
-  for (let i=0;i<80;i++) {
-    const a=262*Math.sin(i*17.64), b=192*Math.cos(i*6.92)
-    disc(c,a,b,i%3+0.6,accent+'32')
-    if (i%9===0) {
-      c.save()
-      c.translate(a,b)
-      path(c,'M0 -10 Q1 0 8 0 Q1 0 0 10 Q-1 0 -8 0 Q-1 0 0 -10','#ffffffaa')
-      c.restore()
-    }
+  for (const [a,b,s] of [[-211,-137,22],[-238,-109,7],[196,-113,11],[222,57,19],[209,78,6],[-182,86,9],[61,-151,7]]) {
+    star(c,a,b,s,s>10?accent:cream)
   }
-  for(const r of [142,167,191]) disc(c,0,0,r,null,accent+'22')
 }

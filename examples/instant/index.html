@@ -10,12 +10,19 @@
 <body>
 <main>
   <header>
-    <div><small>Tsada RGS</small><h1 id="title"></h1></div>
+    <div class="identity">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">
+        <ellipse cx="7" cy="18" rx="5" ry="7"/><ellipse cx="18" cy="9" rx="5" ry="7"/>
+        <ellipse cx="31" cy="9" rx="5" ry="7"/><ellipse cx="41" cy="18" rx="5" ry="7"/>
+        <path d="M24 19C17 19 5 31 7 39S19 42 24 42S39 47 41 39S31 19 24 19"/>
+      </svg>
+      <div><small>BrokeCatBet <span>Originals</span></small><h1 id="title"></h1></div>
+    </div>
     <div class="funds"><small>Test balance</small><strong id="balance">—</strong></div>
   </header>
   <div class="board">
     <section aria-label="Game board">
-      <div class="row"><small id="round">Practice</small><button id="motion" hidden>Skip</button></div>
+      <div class="row"><small id="round">Practice</small><small class="rtp">100% RTP</small><button id="motion" hidden>Skip</button></div>
       <canvas width="1080" height="800" aria-hidden="true"></canvas>
       <div role="status"><h2 id="status">Connecting…</h2><p id="receipt"></p></div>
     </section>
@@ -30,10 +37,11 @@
         <summary>Rules &amp; payouts</summary>
         <p id="rules"></p>
         <p id="table"></p>
-        <p>Gross payouts include your stake. Theoretical return is 95% over many rounds. Test funds only.</p>
+        <p>Gross payouts include your stake. Theoretical return is 100% over many rounds. Individual rounds can lose the full stake. Test funds only.</p>
       </details>
     </aside>
   </div>
+  <footer>Powered by Tsada RGS</footer>
 </main>
 </body>
 </html>

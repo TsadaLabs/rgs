@@ -1,6 +1,6 @@
 import {connect} from './sdk.js'
 import game from './config.js'
-import {backdrop, x} from './art.js'
+import {backdrop, loadMascot, x} from './art.js'
 import * as scene from './scene.js'
 
 const $ = id => document.getElementById(id)
@@ -17,7 +17,8 @@ const settings = []
 let currency, busy = false, reconnect = true, last, finish
 let mode = game.modes[scene.initial ?? 0]
 
-document.title = game.title + ' · Tsada RGS'
+document.title = game.title + ' · BrokeCatBet'
+document.body.dataset.game = game.id
 document.documentElement.style.setProperty('--accent', game.color)
 $('title').textContent = game.title
 $('rules').textContent = scene.rules
@@ -81,7 +82,7 @@ function draw(event, progress=1, previous) {
     ctx.setTransform(2,0,0,2,540,400)
     ctx.clearRect(-270,-200,540,400)
     ctx.lineJoin = ctx.lineCap = 'round'
-    backdrop(ctx, game.color)
+    if (!scene.clearBoard) backdrop(ctx, game.color)
     scene.draw(ctx, mode, event, progress, previous)
   } finally { ctx.restore() }
 }
@@ -196,4 +197,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) finis
 reduced.addEventListener('change', () => finish?.())
 $('stake').onchange = preview
 $('play').onclick = run
+// A missing illustration must never block account recovery or text results.
+loadMascot().then(() => { if (!busy) draw(last?.state[0]) }).catch(() => {})
 run()
