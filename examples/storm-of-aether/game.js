@@ -1,183 +1,289 @@
 import {connect} from './sdk.js'
 import {cascade} from './cascade.js'
-import {ready,sprite,guardian,paint} from './art.js'
-import {pays} from './rules.js'
+import {ready,guardianReady,sprite,guardian,paint,sky} from './art.js'
+import {pays,prices} from './rules.js'
 
 const $=id=>document.getElementById(id)
 const grid=$('grid').getContext('2d')
 const owl=$('guardian').getContext('2d')
+const stars=$('stars').getContext('2d')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const query=new URLSearchParams(location.search)
 if(self===top)history.replaceState(null,'',location.pathname)
 const client=connect(location.protocol==='https:'?'https://tsadargs.com':'http://127.0.0.1:18089',
   query.get('sessionID'),'storm-of-aether')
 const status=s=>$('status').textContent=s
+const hint=s=>$('hint').textContent=s
 const money=units=>(units/1e6).toFixed(2)
-const sound={sky:new Audio(),spark:new Audio(),bolt:new Audio()}
-let enabled=false, fast=false
-function playSound(key){
-  if(!enabled)return
-  const track=sound[key]
-  if(!track.src)track.src='./assets/'+key+'.mp3'
-  track.loop=key==='sky'
-  track.volume=track.loop?.16:.45
-  track.currentTime=0
+const intro='20361S'+'745028'+'1S8734'+'862570'+'304156'
+const tracks={}
+let enabled=false, fast=false, held=false, bonus=false
+function sound(key){
+  if(!enabled||document.hidden)return
+  const track=tracks[key]??=new Audio('./assets/'+key+'.mp3')
+  track.loop=key==='sky'||key==='eclipse'
+  track.volume=track.loop ? .16 : .45
+  if(!track.loop)track.currentTime=0
   track.play().catch(()=>{})
+}
+function music(){
+  for(const s of Object.values(tracks))s.pause()
+  sound(bonus?'eclipse':'sky')
+}
+function scene(active){
+  if(bonus===active)return
+  bonus=active
+  document.body.classList.toggle('bonus',active)
+  music()
 }
 $('audio').onclick=()=>{
   enabled=!enabled
   $('audio').setAttribute('aria-pressed',enabled)
-  if(enabled)playSound('sky')
-  else Object.values(sound).forEach(s=>s.pause())
+  music()
 }
 $('fast').onclick=()=>{
   fast=!fast
   $('fast').setAttribute('aria-pressed',fast)
 }
-$('info').onclick=()=>$('rules').showModal()
-const intro='20361S'+'745028'+'1S8734'+'862570'+'304156'
-let frame={board:intro,t:1}, lastTick=-1
+$('info').onclick=()=>{stopAuto();$('rules').showModal()}
+$('closeRules').onclick=()=>$('rules').close()
+
+let frame={board:intro,t:1},lastTick=-1
 let playing=false,skip=false,finish
 function render(now){
   const time=reduced.matches?0:now/1000
   guardian(owl,time,frame.phase==='orb'||frame.phase==='clear'?Math.sin(frame.t*Math.PI):0)
+  sky(stars,time,bonus)
   paint(grid,frame,time)
 }
+function resize(){
+  stars.canvas.width=innerWidth
+  stars.canvas.height=innerHeight
+  const box=grid.canvas.getBoundingClientRect()
+  grid.canvas.width=Math.min(1920,Math.ceil(box.width*2))
+  grid.canvas.height=Math.min(1440,Math.ceil(box.height*2))
+  render(performance.now())
+}
 function idle(now){
-  if(!playing && !reduced.matches && now-lastTick>50){
+  if(!playing&&!reduced.matches&&now-lastTick>55){
     render(now)
     lastTick=now
   }
   requestAnimationFrame(idle)
 }
-function show(data,ms){
-  frame=data
-  if(skip || document.hidden || reduced.matches){
+addEventListener('pointermove',e=>{
+  if(reduced.matches||e.pointerType!=='mouse')return
+  $('sky').style.setProperty('--dx',(e.clientX/innerWidth-.5)*-26+'px')
+  $('sky').style.setProperty('--dy',(e.clientY/innerHeight-.5)*-18+'px')
+})
+function show(data,ms,update){
+  frame={...data,bonus,t:0}
+  if(skip||document.hidden||reduced.matches){
     frame.t=1
+    update?.(1)
     return
   }
-  return new Promise(resolve=>{
-    let raf
-    const start=performance.now()
-    const duration=fast?ms*.32:ms
+  return new Promise((resolve,reject)=>{
+    let raf,previous=performance.now()
     finish=()=>{
       cancelAnimationFrame(raf)
       frame.t=1
       finish=undefined
+      update?.(1)
       resolve()
     }
     const tick=now=>{
-      frame.t=Math.min(1,Math.max(0,(now-start)/duration))
-      try{render(now)}catch{stop();return}
+      frame.t=Math.min(1,frame.t+Math.max(0,now-previous)*(fast||held?3.2:1)/ms)
+      previous=now
+      try{
+        update?.(frame.t)
+        render(now)
+      }catch(error){finish=undefined;reject(error);return}
       if(frame.t===1)finish()
       else raf=requestAnimationFrame(tick)
     }
     raf=requestAnimationFrame(tick)
   })
 }
-function stop(){
-  skip=true
-  finish?.()
-}
+function stop(){skip=true;finish?.()}
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){stop();sound.sky.pause()}
-  else if(enabled)sound.sky.play().catch(()=>{})
+  if(document.hidden){held=false;stopAuto();stop()}
+  music()
 })
-reduced.addEventListener('change',stop)
+reduced.addEventListener('change',()=>{stop();render(performance.now())})
 function banner(title,subtitle){
   $('banner').hidden=!title
   $('banner').firstElementChild.textContent=title
   $('banner').lastElementChild.textContent=subtitle
 }
 
-let funds,levels=[],idx=0,busy=true,retry=true,last
+let funds,levels=[],idx=0,busy=true,retry=true,last,mode='BASE',offer
+let remaining=0,timer
 function controls(){
   const stake=levels[idx]
-  const idle=!busy&&!retry
-  $('spin').disabled=busy&&!playing
+  const idle=!busy&&!retry&&!remaining
+  $('spin').disabled=busy&&!playing||!!remaining&&!playing
   $('spin').dataset.state=playing?'skip':retry?'retry':'spin'
   $('spin').lastElementChild.textContent=playing?'Skip':retry?'Reconnect':'Spin'
   $('minus').disabled=!idle||idx===0
   $('plus').disabled=!idle||idx===levels.length-1
-  $('feature').disabled=!idle||funds.amount<stake*10
+  $('feature').disabled=!idle||funds.amount<stake*prices.BONUS
+  $('super').disabled=!idle||funds.amount<stake*prices.SUPER
+  $('double').disabled=!idle
+  $('double').setAttribute('aria-pressed',mode==='DOUBLE')
   $('replay').disabled=!idle||!last
+  $('auto').disabled=!idle&&!remaining
+  $('auto').classList.toggle('running',!!remaining)
+  $('auto').textContent=remaining?'Stop · '+remaining:'Autoplay'
   if(funds){
-    $('stake').textContent=money(stake)
+    $('stake').textContent=money(stake*prices[mode])
     $('balance').textContent=money(funds.amount)+' '+funds.currency
-    $('price').textContent=money(10*stake)+' '+funds.currency
+    $('price').textContent=money(prices.BONUS*stake)
+    $('superPrice').textContent=money(prices.SUPER*stake)
+    $('doublePrice').textContent='Bet '+money(stake*prices.DOUBLE)
+    if(!busy&&!retry&&funds.amount<stake*prices[mode])$('spin').disabled=true
   }
 }
 function adjust(change){
-  if(busy||retry)return
+  if(busy||retry||remaining)return
   idx=Math.max(0,Math.min(idx+change,levels.length-1))
   controls()
-  status('8 matching relics anywhere pay')
+  status('Base stake '+money(levels[idx])+' '+funds.currency)
+  hint(mode==='DOUBLE'?'2% portal chance · Bet ×1.5':'8 matching relics anywhere pay')
 }
 $('plus').onclick=()=>adjust(1)
 $('minus').onclick=()=>adjust(-1)
-$('feature').onclick=()=>{
-  $('cost').textContent='Spend '+money(10*levels[idx])+' '+funds.currency+' in test funds for 15 spins at a base stake of '+money(levels[idx])+'?'
+$('double').onclick=()=>{mode=mode==='BASE'?'DOUBLE':'BASE'; adjust(0)}
+function buy(key){
+  offer=key
+  $('offer').textContent=key==='SUPER'?'15 super spins · ×5 power':'15 free spins'
+  $('cost').textContent='Spend '+money(prices[key]*levels[idx])+' '+funds.currency+' in test funds at a base stake of '+money(levels[idx])+'?'
   $('confirm').returnValue='no'
   $('confirm').showModal()
 }
-$('closeRules').onclick=()=>$('rules').close()
+$('feature').onclick=()=>buy('BONUS')
+$('super').onclick=()=>buy('SUPER')
 $('cancel').onclick=()=>$('confirm').close('no')
-$('yes').onclick=()=>$('confirm').close('yes')
-$('confirm').onclose=()=>{if($('confirm').returnValue==='yes')run('BONUS')}
-$('spin').onclick=()=>playing?stop():run(retry?'RESUME':'BASE')
+$('yes').onclick=()=>{$('confirm').close('yes');run(offer)}
+$('spin').onclick=()=>playing?stop():run(retry?'RESUME':mode)
 $('replay').onclick=()=>run('REPLAY')
 
+function stopAuto(){
+  clearTimeout(timer)
+  remaining=0
+  controls()
+}
+$('auto').onclick=()=>{
+  if(remaining){stopAuto();return}
+  const cost=levels[idx]*prices[mode]
+  $('seriesCost').textContent=(mode==='DOUBLE'?'Double chance · ':'')+money(cost)+' '+funds.currency+' in test funds per spin.'
+  for(const button of document.querySelectorAll('[data-count]')){
+    const count=Number(button.dataset.count)
+    button.textContent=count+' spins'
+    button.disabled=cost*count>funds.amount
+    button.onclick=()=>{
+      $('series').close()
+      remaining=count
+      run(mode)
+    }
+  }
+  $('series').showModal()
+}
+$('cancelAuto').onclick=()=>$('series').close()
+addEventListener('keydown',e=>{
+  if(e.code!=='Space'||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.target.matches('button:focus-visible')&&e.target!==$('spin')&&!held)return
+  e.preventDefault()
+  if(e.repeat){held=true;return}
+  if(!playing&&!$('spin').disabled)$('spin').click()
+})
+addEventListener('keyup',e=>{if(e.code==='Space')held=false})
+addEventListener('blur',()=>{held=false;stopAuto()})
+
+function record(round){
+  const history=$('history')
+  if(!history.children.length)history.replaceChildren()
+  const row=document.createElement('div')
+  const value=document.createElement('b')
+  value.textContent=money(round.payout)
+  row.append(round.mode,value)
+  history.prepend(row)
+  if(history.children.length>3)history.lastElementChild.remove()
+}
+function counter(amount){$('win').textContent='Win '+money(amount)}
 async function reveal(round,replay){
   playing=true
-  skip=reduced.matches || document.hidden
+  skip=reduced.matches||document.hidden
   controls()
-  let paid=0
-  $('win').textContent='0.00'
+  let paid=0,total=15,power=0
+  counter(0)
+  const credit=n=>Math.round(round.amount*n/100)
   for(const event of round.state){
-    let {board,orb,factor,kind,index,steps}=event
+    let {board,orbs,kind,index,steps}=event
     const free=kind==='free'
-    const title=free?'Free spin '+index+' / 15':kind==='gate'?'Bonus unlocked':'Storm of Aether'
-    $('factor').textContent='×'+factor
-    status(title)
+    const extra=free&&board.split('S').length===4
+    if(!free)power=kind==='gate'?event.power:0
+    const title=free?'Free spin '+index+' / '+total:kind==='gate'?'Bonus unlocked':'Storm of Aether'
+    $('factor').textContent='×'+(power||1)
+    hint(title)
+    status(replay?'Replay · No debit':title)
     const tiles=Array.from(board,(id,i)=>({id,from:i-30}))
-    await show({phase:'deal',board,tiles,orb},free?440:730)
-    if(kind==='gate'){
-      banner(board.includes('X')?'Super portal · ×2':'Portal open','15 free spins')
-      if(!skip)playSound('bolt')
-      await show({phase:'prize',board},1500)
+    if(!skip&&!free)sound('rush')
+    await show({phase:'deal',board,tiles,orbs},free?470:730)
+    if(kind==='gate'||extra){
+      if(extra)total+=5
+      scene(true)
+      banner(extra?'Portal returns':power?'Super portal · ×'+power:'Portal open',extra?'+5 free spins':'15 free spins')
+      if(!skip)sound('bolt')
+      await show({phase:'prize',board,orbs},1450)
       banner('','')
     }
-    if(orb){
-      if(!skip)playSound('bolt')
-      status(title+' · Storm power ×'+orb)
-      await show({phase:'orb',board,orb},520)
+    if(orbs.length){
+      if(!skip)sound('bolt')
+      hint('Power +'+orbs.join(' + '))
+      await show({phase:'orb',board,orbs},800,t=>{
+        $('factor').textContent='×'+Math.max(1,Math.round(power+(event.power-power)*t*t))
+      })
+      power=event.power
     }
+    let subtotal=0
     for(const step of steps){
       const next=cascade(board,step)
-      status(title+' · '+next.removed.length+' relics · ×'+pays[step.symbol]/100+' × '+factor)
-      if(!skip)playSound('spark')
-      await show({phase:'clear',board,orb,removed:next.removed},620)
+      const award=Array.from(step.symbols).reduce((sum,id)=>{
+        const n=board.split(id).length-1
+        return sum+pays[id][n>=12?2:n>=10?1:0]
+      },0)*Math.max(1,power)
+      hint(next.removed.length+' relics · +'+money(credit(award)))
+      if(!skip)sound('spark')
+      await show({phase:'clear',board,orbs,removed:next.removed},620,t=>counter(credit(paid+subtotal+award*t)))
+      subtotal+=award
       board=next.board
-      await show({phase:'fall',board,tiles:next.tiles,orb},450)
+      await show({phase:'fall',board,tiles:next.tiles,orbs},450)
     }
+    if(subtotal!==event.win100)throw Error('CONFIG')
     paid+=event.win100
-    $('win').textContent=money(round.amount*paid/100)
-    if(free)await show({board,orb},200)
+    counter(credit(paid))
+    if(free)await show({board,orbs},200)
   }
+  if(credit(paid)!==round.payout)throw Error('CONFIG')
   const m=round.payoutMultiplier
-  if(m>=10 && !skip){
-    banner(m>=100?'Epic win':m>=50?'Mega win':'Big win',money(round.payout)+' '+funds.currency)
-    await show({...frame,phase:'prize'},1650)
-    banner('','')
+  if((m>=10||bonus)&&!skip){
+    const label=m>=100?'Epic win':m>=50?'Mega win':m>=10?'Big win':'Feature total'
+    if(round.payout)sound('reward')
+    await show({board:frame.board,orbs:frame.orbs,phase:'prize'},1850,t=>{
+      banner(label,money(Math.round(round.payout*(1-(1-Math.min(1,t*1.6))**3)))+' '+funds.currency)
+    })
   }
-  frame={board:frame.board,orb:frame.orb,t:1}
+  banner('','')
+  scene(false)
+  frame={board:frame.board,orbs:frame.orbs,t:1}
   render(performance.now())
-  $('win').textContent=money(round.payout)
-  const amount=round.amount*(round.mode==='BONUS'?10:1)
+  counter(round.payout)
+  const amount=round.amount*prices[round.mode]
   const net=round.payout-amount
-  status((replay?'Replay · ':'')+'#'+round.betID+' · '+(round.mode==='BONUS'?'Bonus':'Spin')+' '+money(amount)+' · Net '+(net>0?'+':'')+money(net)+' '+funds.currency)
+  hint(round.state.length>1?'Free spins complete · '+total+' spins':paid?'Total win · ×'+m:'8 matching relics anywhere pay')
+  status((replay?'Replay · ':'')+'#'+round.betID+' · '+round.mode+' '+money(amount)+' · Net '+(net>0?'+':'')+money(net)+' '+funds.currency)
 }
-
 async function run(action){
   if(busy)return
   busy=true
@@ -192,48 +298,66 @@ async function run(action){
       status('Connecting…')
       const session=await client.authenticate()
       const modes=session.config.gameModes
-      if(![['BASE',1],['BONUS',10]].every(([name,cost])=>modes.some(m=>m.mode===name&&m.costMultiplier===cost)))throw Error('CONFIG')
+      if(!Object.entries(prices).every(([name,cost])=>modes.some(m=>m.mode===name&&m.costMultiplier===cost)))throw Error('CONFIG')
       levels=session.config.betLevels
       idx=Math.min(idx,levels.length-1)
       funds=session.balance
       result=await client.resume() || session
-      status('8 matching relics anywhere pay')
+      status('Hold Space for turbo')
     }else{
       status('Confirming round…')
       result=await client.play(action,levels[idx])
     }
     if(result.round){
       const round=result.round
-      if(round.active||!round.state?.every(e=>e.type==='aether.v1'))throw Error('CONFIG')
+      if(round.active||!round.state?.every(e=>e.type==='aether.v2'))throw Error('CONFIG')
       idx=Math.max(0,levels.indexOf(round.amount))
+      if(round.state.length>1)remaining=0
       last=round
       await reveal(round,false)
+      record(round)
     }
     funds=result.balance
     retry=false
   }catch(err){
+    remaining=0
+    scene(false)
+    banner('','')
     retry=action==='RESUME'||!['ERR_VAL','ERR_IPB'].includes(err.message)
     const known={CONFIG:'Incompatible release',ERR_IPB:'Insufficient test funds',ERR_VAL:'Check the operator stake limits'}
     status(known[err.message]||'Unconfirmed · Reconnect to check the previous round')
   }finally{
     playing=busy=false
+    if(remaining){
+      remaining--
+      if(document.hidden||funds.amount<levels[idx]*prices[mode])remaining=0
+      if(remaining)timer=setTimeout(()=>run(mode),fast?340:850)
+    }
     controls()
   }
 }
 try{
-  await ready
+  const loaded=()=>{$('progress').value++}
+  await Promise.all([ready,guardianReady,...['logo','day','night'].map(id=>$(id).decode())].map(job=>job.then(loaded)))
   const names=['Heart','Emerald','Drop','Star','Moon','Feather','Lantern','Scarab','Owl']
-  for(const [id,pay] of Object.entries(pays)){
-    const row=document.createElement('div')
+  for(const [id,tiers] of Object.entries(pays)){
     const icon=document.createElement('canvas')
     icon.width=icon.height=100
     icon.setAttribute('aria-label',names[id])
     sprite(icon.getContext('2d'),id,50,50,94)
-    row.append(icon,'×'+(pay/100).toFixed(2))
-    $('pays').append(row)
+    $('pays').append(icon)
+    for(const pay of tiers){
+      const value=document.createElement('span')
+      value.textContent='×'+(pay/100).toFixed(2)
+      $('pays').append(value)
+    }
   }
-  render(0)
+  resize()
+  addEventListener('resize',resize)
   requestAnimationFrame(idle)
+  $('loadText').textContent='Connecting to Tsada RGS…'
   busy=false
-  run('RESUME')
-}catch{status('Unable to load the game art. Relaunch from the lobby.')}
+  await run('RESUME')
+  loaded()
+  $('loading').hidden=true
+}catch{$('loadText').textContent='Unable to load the game. Relaunch from the lobby.'}

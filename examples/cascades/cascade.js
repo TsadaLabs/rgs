@@ -6,7 +6,7 @@ export function cascade(board,step,width=6) {
   for(let col=0;col<width;col++){
     const kept=[]
     for(let i=col;i<board.length;i+=width){
-      if(board[i]===step.symbol) removed.push(i)
+      if(step.symbols.includes(board[i])) removed.push(i)
       else kept.push({id:board[i],from:i})
     }
     const count=board.length/width-kept.length

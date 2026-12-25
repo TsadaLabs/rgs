@@ -12,15 +12,17 @@ class Cascade:
         self.pays = pays
         self.minimum = minimum
 
-    def fill(self, kept, count, winner):
+    def fill(self, kept, count, winners):
         # Construct only attainable boards. Other symbols must stay below threshold.
         tally = Counter(kept)
-        need = self.minimum - tally[winner] if winner else 0
-        if not 0 <= need <= count:
-            raise ValueError('unreachable cascade')
-        additions = [winner] * need
+        additions = []
+        for symbol, target in winners.items():
+            need = target - tally[symbol]
+            if target < self.minimum or not 0 <= need <= count-len(additions):
+                raise ValueError('unreachable cascade')
+            additions.extend([symbol]*need)
         while len(additions) < count:
-            choices = [s for s in self.pays if s != winner and tally[s] < self.minimum-1]
+            choices = [s for s in self.pays if s not in winners and tally[s] < self.minimum-1]
             symbol = self.rng.choice(choices)
             additions.append(symbol)
             tally[symbol] += 1
@@ -28,16 +30,16 @@ class Cascade:
         return additions
 
     def board(self, chain, specials):
-        first = chain[0] if chain else None
+        first = chain[0] if chain else {}
         grid = self.fill([], self.size-len(specials), first) + list(specials)
         self.rng.shuffle(grid)
         start = ''.join(grid)
         steps = []
-        for i, symbol in enumerate(chain):
-            following = chain[i+1] if i+1 < len(chain) else None
-            columns = [[s for s in grid[x::self.width] if s != symbol] for x in range(self.width)]
-            add = self.fill([s for col in columns for s in col], grid.count(symbol), following)
-            steps.append(dict(symbol=symbol, add=''.join(add)))
+        for i, winners in enumerate(chain):
+            following = chain[i+1] if i+1 < len(chain) else {}
+            columns = [[s for s in grid[x::self.width] if s not in winners] for x in range(self.width)]
+            add = self.fill([s for col in columns for s in col], sum(winners.values()), following)
+            steps.append(dict(symbols="".join(sorted(winners)), add=''.join(add)))
             offset = 0
             for x, col in enumerate(columns):
                 n = self.size//self.width-len(col)

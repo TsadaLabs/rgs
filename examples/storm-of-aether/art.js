@@ -41,72 +41,70 @@ function glow(c,x,y,r,color){
   circle(c,x,y,r,g)
 }
 
-// Articulated clockwork owl. Feather hinges follow the shoulder at a phase delay.
+const owl=new Image()
+owl.src='./assets/owl.png'
+export const guardianReady=owl.decode()
+
+// Layered astral dial and a charge released from the guardian's crystal.
 export function guardian(c,time,charge){
-  c.setTransform(2,0,0,2,330,310)
-  c.clearRect(-165,-155,330,460)
-  c.translate(0,Math.sin(time*1.65)*6)
-  const gold=gradient(c,-90,260,'#ffe9a1','#b86520','#ffdf77','#955023','#fff7a4')
-  const blue=gradient(c,-60,255,'#9343b5','#2a4289','#110a43','#40b7e9')
-  glow(c,0,25,164,'#6fedff')
+  c.setTransform(2,0,0,2,330,432)
+  c.clearRect(-165,-216,330,468)
+  const gold=gradient(c,-145,286,'#ffec99','#cc7919','#ffda7d','#864226','#ffe6ab')
+  glow(c,0,0,164,charge?'#c6faff':'#733ee8')
   c.save()
-  c.rotate(time*.12)
-  for(const r of [109,117,127])circle(c,0,0,r,null,'#ffeab8',1.8)
+  c.rotate(time*.15)
+  for(const r of [122,128,142])circle(c,0,0,r,null,gold,1.8)
   for(let i=0;i<36;i++){
     c.rotate(tau/36)
-    line(c,i%3?'M0 -111V-118':'M-4 -122 0 -138 4 -122Z',gold,'#fff6bb',1.6)
+    line(c,i%3?'M0 -124V-136':'M-4 -132 0 -151 4 -132Z',gold,'#fff6bb',1.6)
   }
   c.restore()
-  for(let i=-3;i<=3;i++){
-    c.save()
-    c.translate(i*10,95)
-    c.rotate(-i*.093+.05*Math.sin(time*2+i*.55))
-    const y=170-Math.abs(i)*16
-    line(c,'M-20 0 Q-24 90 0 '+y+'Q24 90 20 0Z',blue,gold,4)
-    line(c,'M0 24V'+(y-12),null,'#65ecff',2)
-    c.restore()
-  }
-  for(const side of [-1,1]){
-    c.save()
-    c.scale(side,1)
-    c.translate(55,8)
-    c.rotate(-charge*.65-.11*Math.cos(time*2))
+  c.translate(0,Math.sin(time*1.6)*6)
+  c.imageSmoothingQuality='high'
+  c.drawImage(owl,-143,-205,286,429)
+  c.globalCompositeOperation='lighter'
+  for(const x of [-16,16])glow(c,x,-153,7+charge*16,'#00a4f0')
+  glow(c,0,-80,17+charge*42,'#39adff')
+  if(charge){
+    circle(c,0,-80,charge*98,null,'#97fff5',2)
     for(let i=0;i<7;i++){
-      c.save()
-      c.rotate(-.43+i*.12+Math.sin(time*2-i*.19)*.06)
-      const reach=174-i*9
-      line(c,'M-14 -28 Q46 10 0 '+reach+'Q-22 75 -14 -28Z',blue,gold,4)
-      line(c,'M0 20V'+(reach-16),null,'#85eeff',2)
-      c.restore()
+      const a=i*tau/7+time
+      glow(c,Math.cos(a)*charge*120,-80+Math.sin(a)*charge*120,7,'#2dddff')
     }
-    line(c,'M-42 -24Q10 -63 58 22L20 12 35 46 -20 16Z',gold,'#fff3b6')
-    circle(c,1,-1,15,'#2fd9ea','#78362b',4)
-    c.restore()
   }
-  line(c,'M-62 -15 Q-89 84 0 174 Q89 84 62 -15Z',blue,gold,6)
-  for(let i=0;i<4;i++){
-    const y=122-i*22
-    c.save()
-    c.translate(0,y)
-    const w=30+i*8
-    line(c,'M-'+w+' -18 Q0 5 '+w+' -18 L0 27Z',blue,gold,3)
-    c.restore()
+  c.globalCompositeOperation='source-over'
+}
+
+export function sky(c,time,bonus){
+  const w=c.canvas.width,h=c.canvas.height
+  c.clearRect(0,0,w,h)
+  for(let i=0;i<92;i++){
+    const layer=i%3+1
+    const x=(i*173+time*layer*4)%w
+    const y=h-(i*271+time*layer*10)%h
+    c.globalAlpha=.5+.4*Math.sin(i+time*layer)
+    circle(c,x,y,layer*.64,bonus?'#70fff3':'#fff4c2')
   }
-  glow(c,0,70,62,charge?'#dafbff':'#006fff')
-  circle(c,0,72,22,'#441d75',gold,5)
-  line(c,'M6 52 -12 74 0 74 -5 92 14 67 2 67Z','#91ffff')
-  c.rotate(Math.sin(.91*time)*.06)
-  sprite(c,'8',0,-32,185)
-  for(const s of [-1,1]){
-    const x=s*34,y=-29
-    glow(c,x,y,17+charge*20,'#9bfcff')
-    circle(c,x,y,3.8+charge*2,'white')
-  }
+  c.globalAlpha=1
 }
 
 function tile(c,id,orb,t){
-  if(id>='0'&&id<='8'){sprite(c,id,0,0,101);return}
-  const rare=id==='X', lightning=id==='M'
+  if(id>='0'&&id<='8'){
+    c.save()
+    c.translate(0,1.4*Math.sin(t*1.9+Number(id)))
+    c.rotate(Math.sin(2*t+Number(id))*.028)
+    c.translate(0,4)
+    c.globalAlpha*=.28
+    sprite(c,id,0,0,113)
+    c.globalAlpha/=.28
+    c.translate(0,-5)
+    sprite(c,id,0,0,113)
+    const pulse=Math.sin(t+Number(id)*2)
+    if(pulse>.96)glow(c,18,-23,10+(pulse-.96)*280,'#fffddf')
+    c.restore()
+    return
+  }
+  const rare=id==='X', lightning='ABC'.includes(id)
   const color=rare?'#ff9b20':lightning?'#317aff':'#bd4bff'
   glow(c,0,0,60,color)
   circle(c,0,0,45,gradient(c,-45,90,'#fff4af',color,'#260f5b'),'#ffdf84',4)
@@ -147,17 +145,25 @@ function bolt(c,x,y,t){
 }
 
 export function paint(c,frame,time){
-  const {board,phase,tiles,removed=[],orb,t}=frame
-  c.setTransform(2,0,0,2,0,0)
-  c.fillStyle=gradient(c,0,600,'#241958','#130f37','#21134b')
+  const {board,phase,tiles,removed=[],orbs=[],t}=frame
+  const ratio=c.canvas.clientHeight*720/(c.canvas.clientWidth*600)
+  c.setTransform(c.canvas.width/720,0,0,c.canvas.height/600,0,0)
+  c.fillStyle=frame.bonus?gradient(c,0,600,'#011e37','#084859','#032637'):gradient(c,0,600,'#210735','#512057','#1f0a3b')
   c.fillRect(0,0,720,600)
+  for(let col=0;col<6;col++){
+    c.fillStyle=col%2?'#ffffff06':'#00000012'
+    c.fillRect(col*120,0,120,600)
+    c.fillStyle=gradient(c,0,600,'#c27d3055','#ffdc759a','#c27d3055')
+    c.fillRect(col*120,0,1.15,600)
+    for(let row=0;row<5;row++){
+      c.save()
+      c.translate(col*120+60,row*120+60)
+      line(c,'M0 -48 44 0 0 48 -44 0Z M0 -32 31 0 0 32 -31 0Z',null,'#ffffff08',3)
+      c.restore()
+    }
+  }
   for(let i=0;i<30;i++){
     const x=i%6*120+60,y=Math.floor(i/6)*120+60
-    c.fillStyle=(i+Math.floor(i/6))%2?'#ffffff06':'#00000012'
-    c.fillRect(x-59,y-59,118,118)
-    c.strokeStyle='#b899f334'
-    c.lineWidth=1.5
-    c.strokeRect(x-60,y-60,120,120)
     if(removed.includes(i)){
       glow(c,x,y,82,'#32daff')
       c.strokeStyle='#ffdc7e'
@@ -183,7 +189,18 @@ export function paint(c,frame,time){
       const s=t<.46?1+Math.sin(t*7)*.12:limit((1-t)*1.95)
       c.scale(s,s)
     }
-    tile(c,board[i],orb,time)
+    const id=board[i]
+    const orb=orbs['ABC'.indexOf(id)]
+    c.scale(Math.min(1,ratio),Math.min(1,1/ratio))
+    if(tiles && tiles[i].from!==i && t>.15 && t<.76){
+      c.save()
+      c.globalAlpha=.16
+      c.translate(0,-28)
+      c.scale(1,1.34)
+      tile(c,id,orb,time)
+      c.restore()
+    }
+    tile(c,id,orb,time+i*.38)
     c.restore()
   }
   if(phase==='clear'){
@@ -199,8 +216,18 @@ export function paint(c,frame,time){
     }
   }
   if(phase==='orb'){
-    const i=board.indexOf('M')
-    bolt(c,i%6*120+60,Math.floor(i/6)*120+60,time)
+    orbs.forEach((value,k)=>{
+      const i=board.indexOf('ABC'[k])
+      const x=i%6*120+60,y=Math.floor(i/6)*120+60
+      if(t<.42)bolt(c,x,y,time)
+      const u=limit((t-.18-k*.065)*1.6)
+      const px=x+(720-x)*u,py=y+(550-y)*u-Math.sin(u*Math.PI)*120
+      glow(c,px,py,55,'#1cf6ff')
+      c.save()
+      c.translate(px,py)
+      label(c,'+'+value,0,34,'#fff1a0')
+      c.restore()
+    })
   }
   if(phase==='prize'){
     for(let i=0;i<130;i++){

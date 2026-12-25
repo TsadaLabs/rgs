@@ -16,9 +16,10 @@ OUTPUT = ROOT / "coverage-release"
 ALLOWED = {".go", ".ts", ".vue", ".js", ".mjs", ".json", ".jsonl", ".md", ".css",
            ".csv", ".sql", ".html", ".svg", ".yaml", ".yml", ".sh", ".py"}
 EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitignore", "go.mod", "go.sum",
-         "examples/storm-of-aether/cover.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
+         "examples/storm-of-aether/cover.jpg", "examples/storm-of-aether/cover-v2.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
 EXACT.update("examples/storm-of-aether/assets/" + name for name in
-             ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3"))
+             ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3", "crest.png", "owl.png",
+              "eclipse.png", "eclipse.mp3", "rush.mp3", "reward.mp3"))
 PRIVATE = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_|sk_live_)[A-Za-z0-9_]{20,}|"
                      rb"postgres(?:ql)?://[^\s/]+:[^\s/]+@|/(?:Users|home)/[^/\s]+/|"
                      rb"(?i:authorization:\s*bearer\s+[\w.-]{20,})")
