@@ -7,7 +7,7 @@ import {pays,prices} from './rules.js'
 
 const $=id=>document.getElementById(id)
 const grid=$('grid').getContext('2d')
-const owl=$('guardian').getContext('2d')
+const cat=$('guardian').getContext('2d')
 const stars=$('stars').getContext('2d')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const query=new URLSearchParams(location.search)
@@ -15,6 +15,7 @@ if(self===top)history.replaceState(null,'',location.pathname)
 const client=connect(location.protocol==='https:'?'https://tsadargs.com':'http://127.0.0.1:18089',
   query.get('sessionID'),'storm-of-aether')
 const status=s=>$('status').textContent=s
+const decree=s=>$('decree').textContent=s
 const hint=s=>$('hint').textContent=s
 const money=units=>(units/1e6).toFixed(2)
 const intro='20361S'+'745028'+'1S8734'+'862570'+'304156'
@@ -42,9 +43,19 @@ $('closeRules').onclick=()=>$('rules').close()
 
 let frame={board:intro,t:1},lastTick=-1
 let playing=false,skip=false,finish
+let pats=0,petStart=-Infinity
+const reactions=['Do not pet a god.','Well… behind the ears.', 'Purrr… I mean, THUNDER!', 'Tell no one.']
+$('pet').onclick=()=>{
+  if(busy||remaining)return
+  decree(reactions[pats++%reactions.length])
+  if(!reduced.matches)petStart=performance.now()
+}
+
 function render(now){
   const time=reduced.matches?0:now/1000
-  guardian(owl,time,['orb','clear','prize'].includes(frame.phase)?Math.sin(frame.t*Math.PI):0)
+  const petTime=(now-petStart)/850
+  const petting=!playing&&!reduced.matches&&petTime>=0&&petTime<1
+  guardian(cat,time,['orb','clear','prize'].includes(frame.phase)?Math.sin(frame.t*Math.PI):0,petting?petTime:0)
   sky(stars,time,bonus)
   try{
     paint(grid,frame,time,gpu)
@@ -140,6 +151,7 @@ let remaining=0,timer
 function controls(){
   const stake=levels[idx]
   const idle=!busy&&!retry&&!remaining
+  $('pet').disabled=!idle
   $('spin').disabled=busy&&!playing||!!remaining&&!playing
   $('spin').dataset.state=playing?'skip':retry?'retry':'spin'
   $('spin').lastElementChild.textContent=playing?'Skip':retry?'Reconnect':'Spin'
@@ -167,7 +179,7 @@ function adjust(change){
   idx=Math.max(0,Math.min(idx+change,levels.length-1))
   controls()
   status('Base stake '+money(levels[idx])+' '+funds.currency)
-  hint(mode==='DOUBLE'?'2% portal chance · Bet ×1.5':'8 matching relics anywhere pay')
+  hint(mode==='DOUBLE'?'2% bonus chance · Bet ×1.5':'8 matching treats anywhere pay')
 }
 $('plus').onclick=()=>adjust(1)
 $('minus').onclick=()=>adjust(-1)
@@ -249,6 +261,7 @@ async function reveal(round,replay){
   playing=true
   skip=reduced.matches||document.hidden
   controls()
+  decree('Let there be tuna!')
   let paid=0,total=15,power=0
   counter(0)
   const credit=n=>Math.round(round.amount*n/100)
@@ -263,7 +276,7 @@ async function reveal(round,replay){
     const free=kind==='free'
     const extra=free&&board.split('S').length===4
     if(!free)power=kind==='gate'?event.power:0
-    const title=free?'Free spin '+index+' / '+total:kind==='gate'?'Bonus unlocked':'Storm of Aether'
+    const title=free?'Free spin '+index+' / '+total:kind==='gate'?'Bonus unlocked':'Gates of Meowlympus'
     $('factor').textContent='×'+(power||1)
     hint(title)
     status(replay?'Replay · No debit':title)
@@ -278,20 +291,22 @@ async function reveal(round,replay){
         if(instant!==event.win100)throw Error('CONFIG')
         if(instant){
           counter(credit(paid+instant))
-          banner('Gold portals · ×'+instant/100,'+'+money(credit(instant)))
+          banner('Gold cat flaps · ×'+instant/100,'+'+money(credit(instant)))
           if(!skip)sound('reward')
           await show(display({phase:'prize',board,orbs,tier:2}),1150)
         }
       }
       scene(true)
-      banner(extra?'Portal returns':power?'Super portal · ×'+power:'Portal open',extra?'+5 free spins':'15 free spins')
+      decree('Release the 3 AM zoomies!')
+      banner(extra?'Nine lives!':power?'Catnip storm · ×'+power:'The flap opens',extra?'+5 free spins':'15 free spins')
       if(!skip)sound('bolt')
       await show(display({phase:'prize',board,orbs}),1450)
       banner('','')
     }
     if(orbs.length){
       if(!skip)sound('bolt')
-      hint('Power +'+orbs.join(' + '))
+      decree('Fear my static fur!')
+      hint('Purr power +'+orbs.join(' + '))
       await show(display({phase:'orb',board,orbs}),800,t=>{
         $('factor').textContent='×'+Math.max(1,Math.round(power+(event.power-power)*t*t))
       })
@@ -304,7 +319,8 @@ async function reveal(round,replay){
         const n=board.split(id).length-1
         return sum+pays[id][n>=12?2:n>=10?1:0]
       },0)*Math.max(1,power)
-      hint(next.removed.length+' relics · +'+money(credit(award)))
+      decree(depth?'Gravity still works.':'I knocked those off.')
+      hint(next.removed.length+' treats · +'+money(credit(award)))
       if(!skip)sound('spark',Math.min(1.6,1+depth++*.09))
       const removed=next.removed.map(i=>i-i%6+order.indexOf(i%6))
       await show(display({phase:'clear',board,orbs,removed}),620,t=>counter(credit(paid+subtotal+award*t)))
@@ -329,8 +345,9 @@ async function reveal(round,replay){
   const amount=round.amount*prices[round.mode]
   const m=round.payout/amount
   if((m>=10||bonus)&&!skip){
+    decree(m>=10?'A feast fit for me.':'So ends the prophecy.')
     hint('Round total')
-    const label=m>=100?'Epic win':m>=50?'Mega win':m>=10?'Big win':'Feature total'
+    const label=m>=100?'Holy meow!':m>=50?'Meowga win':m>=10?'Big catch!':'Feature total'
     if(round.payout)sound('reward')
     const tier=m>=100?3:m>=50?2:m>=10?1:0
     if(tier)$('banner').dataset.tier=tier
@@ -344,7 +361,9 @@ async function reveal(round,replay){
   render(performance.now())
   counter(round.payout)
   const net=round.payout-amount
-  hint(events.length>1?'Free spins complete · '+total+' spins':stars.win100?'Constellation · ×'+stars.win100/100:paid?'Total win · ×'+round.payoutMultiplier:'8 matching relics anywhere pay')
+  const quips=['I meant to do that.','The dog did it.','Blame gravity.','My bowl is half empty.']
+  decree(net>0?(m>=10?'A feast fit for me.':'Keep the change, mortal.'):net===0?'Balance in the universe.':quips[round.betID%quips.length])
+  hint(events.length>1?'Free spins complete · '+total+' spins':stars.win100?'Constellation · ×'+stars.win100/100:paid?'Total win · ×'+round.payoutMultiplier:'8 matching treats anywhere pay')
   status((replay?'Replay · ':'')+'#'+round.betID+' · '+round.mode+' '+money(amount)+' · Net '+(net>0?'+':'')+money(net)+' '+funds.currency)
 }
 async function run(action){
@@ -403,7 +422,7 @@ async function run(action){
 try{
   const loaded=()=>{$('progress').value++}
   await Promise.all([ready,guardianReady,...['logo','day','night'].map(id=>$(id).decode())].map(job=>job.then(loaded)))
-  const names=['Heart','Emerald','Drop','Star','Moon','Feather','Lantern','Scarab','Owl']
+  const names=['Yarn','Mouse','Fish','Thread','Sushi','Paw','Milk','Tuna','Crown']
   for(const [id,tiers] of Object.entries(pays)){
     const icon=document.createElement('canvas')
     icon.width=icon.height=100

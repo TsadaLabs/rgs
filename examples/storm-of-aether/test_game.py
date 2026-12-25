@@ -116,7 +116,7 @@ with ZipFile(ROOT/'bin/games/storm-of-aether.zip') as package:
             maximum = max(maximum,multiplier)
         assert maximum==1000000 and len(rows)*len(sky)>=3_000_000
         combined = gross*len(sky)+sky_gross*total
-        assert 4*combined==193*total*len(sky)*int(2*mode["cost"])
+        assert combined==total*len(sky)*int(100*mode["cost"])
         assert 4950*sum(int(row[1])**2 for row in rows)<0.003*total**2*len(sky)
         assert gates*100==total*{'BASE':1,'DOUBLE':2,'BONUS':100,'SUPER':100}[name]
         if name=='BASE':
@@ -125,5 +125,5 @@ with ZipFile(ROOT/'bin/games/storm-of-aether.zip') as package:
             assert bonus==[(2*w,e) for w,e in features]
         elif name=='BONUS':
             assert features==bonus
-        print(name,len(rows)*len(sky),"weighted combinations verified by factorization, RTP 96.50%")
+        print(name,len(rows)*len(sky),"weighted combinations verified by factorization, RTP 100.00%")
     assert seen=={1,2,4,'multi','orbs','stack','retrigger','long'} | {('gold',n) for n in range(5)}, seen

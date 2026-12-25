@@ -19,7 +19,7 @@ Put public media in `assets/` or its subdirectories. Allowed extensions are png,
 
 The demo mounts the same `game-assets` volume at `RGS_ASSET_DIR` on both services. The console writes files by SHA-256 digest. The API reads them through a read-only mount and checks hashes at warmup. Keep this volume with database backups. Media may be shared across versions. Failed submissions may leave unreferenced files. Monitor disk usage, including temporary ZIP space. The local volume persists after a normal Compose shutdown, while the disposable databases do not.
 
-For framed hosting, forward GET requests for `/r/<digest>/assets/<path>` to the game service with the existing origin checks. Keep the root file allowlist and restrict the upload endpoint to authenticated console users. Allow up to 252 MiB for multipart overhead on that endpoint if supported by all proxies. Lower upstream limits still apply. The [Storm of Aether example](../examples/storm-of-aether/README.md) runs with a single shared volume.
+For framed hosting, forward GET requests for `/r/<digest>/assets/<path>` to the game service with the existing origin checks. Keep the root file allowlist and restrict the upload endpoint to authenticated console users. Allow up to 252 MiB for multipart overhead on that endpoint if supported by all proxies. Lower upstream limits still apply. The [Gates of Meowlympus example](../examples/storm-of-aether/README.md) runs with a single shared volume.
 
 ### Hosted client integration
 

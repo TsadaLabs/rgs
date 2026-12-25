@@ -1,4 +1,4 @@
-"""Generate weighted, server-settled Storm of Aether 3 tables."""
+"""Generate weighted, server-settled Gates of Meowlympus tables."""
 import json
 from itertools import product
 from math import hypot
@@ -113,7 +113,7 @@ def build():
     features = {}
     for mode,cost in [('BONUS',10),('SUPER',50)]:
         rows = pool(lambda cap:feature(mode=='SUPER',cap),1200)
-        features[mode] = calibrate(rows,TICKETS,TICKETS*(193*cost//2-RUNE_MEAN))
+        features[mode] = calibrate(rows,TICKETS,TICKETS*(100*cost-RUNE_MEAN))
     regular = pool(lambda cap:[spin('spin',0,0,'S'*rng.choices(range(4),[55,30,12,3])[0],cap)],12000)
     files = {f.name:f.read_bytes() for f in HERE.iterdir() if f.suffix in ('.js','.css','.html')}
     files['rules.js'] = ('export const pays = '+json.dumps(PAYS)+'\nexport const prices = '+json.dumps(PRICES)+'\n').encode()
@@ -135,8 +135,11 @@ def build():
             rows = features[name]
         else:
             gates = 2 if name=='DOUBLE' else 1
-            gross = TICKETS*((14475 if gates==2 else 9650)-100*RUNE_MEAN)
-            rows = calibrate(regular,(100-gates)*TICKETS,gross-gates*TICKETS*(965-RUNE_MEAN))
+            # Reserve exactly four hundredths per draw for the independent table.
+            # Natural features use the BONUS weights, at the BASE or DOUBLE price.
+            gross = 100*TICKETS*(int(100*cost)-RUNE_MEAN)
+            feature_gross = gates*sum(w*p for w,p,_ in features['BONUS'])
+            rows = calibrate(regular,(100-gates)*TICKETS,gross-feature_gross)
             rows += [(w*gates,m,e) for w,m,e in features['BONUS']]
         manifest, stats = compile_mode(name,cost,rows,files)
         manifest.update(endRound='always+extra',extra=dict(weights=extra['weights'],events='runes.jsonl.zst'))
@@ -149,7 +152,7 @@ def build():
         stats['hit'] = 1-(1-stats['hit'])*(1-sky['hit'])
         stats['rtp'] = stats['gross100']/(stats['tickets']*100*cost)
         stats['repeatPairs100'] = 4950*sum(w*w for w,_,_ in rows)/(sum(w for w,_,_ in rows)**2*len(stars))
-        if stats['gross100']*2 != 193*stats['tickets']*cost or stats['maxBase']!=10010:
+        if stats['gross100'] != stats['tickets']*int(100*cost) or stats['maxBase']!=10010:
             raise ValueError(stats)
         filename = manifest['events']
         manifest['events'] += '.zst'
@@ -160,7 +163,7 @@ def build():
     files['index.json'] = json.dumps(dict(modes=modes)).encode()
     client = OUT.parent/'storm'/'client'
     subprocess.run(['node','build.mjs',HERE/'assets',client],cwd=ENGINE,check=True)
-    for name in ['sky','eclipse','owl','crest','relics']:
+    for name in ['sky','eclipse','cat','crest','relics']:
         files['assets/'+name+'.webp'] = (client/(name+'.webp')).read_bytes()
     files['webgl.js'] = (client/'webgl.js').read_bytes()
     for module in ['motion.js','audio.js']:
@@ -172,7 +175,7 @@ def build():
         if f.suffix=='.mp3':
             files['assets/'+f.name]=f.read_bytes()
     OUT.mkdir(parents=True,exist_ok=True)
-    (OUT/'storm-of-aether.jpg').write_bytes((HERE/'cover-v2.jpg').read_bytes())
+    (OUT/'storm-of-aether.jpg').write_bytes((client/'cover.jpg').read_bytes())
     with zipfile.ZipFile(OUT/'storm-of-aether.zip','w') as archive:
         for name,data in sorted(files.items()):
             archive.writestr(zipfile.ZipInfo(name),data,compress_type=zipfile.ZIP_DEFLATED)

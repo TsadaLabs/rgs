@@ -26,8 +26,16 @@ for(const dir of [...deps].sort()){
 }
 const notice='/*!\n'+notices.join('\n').replaceAll('*/','* /')+'\n*/\n'
 await writeFile(path.join(out,'webgl.js'),notice+bundle.outputFiles[0].text)
-for(const name of ['sky','eclipse','owl','crest','relics']){
+for(const name of ['sky','eclipse','cat','crest','relics']){
   const image=sharp(path.join(input,name+'.png'))
-  if(['owl','crest'].includes(name))image.resize({width:720,withoutEnlargement:true})
+  if(['cat','crest'].includes(name))image.resize({width:720,withoutEnlargement:true})
   await image.webp({quality:name==='relics'?94:87,effort:5}).toFile(path.join(out,name+'.webp'))
 }
+
+// Compose the lobby tile from the same assets as the game.
+const layer=async (name,width,left,top)=>({
+  input:await sharp(path.join(input,name+'.png')).resize(width).png().toBuffer(),left,top
+})
+await sharp(path.join(input,'sky.png')).resize(1050,600).modulate({brightness:.77})
+  .composite([await layer('cat',522,467,48),await layer('crest',517,67,127)])
+  .jpeg({quality:92,mozjpeg:true}).toFile(path.join(out,'cover.jpg'))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Storm of Aether · Tsada RGS</title>
+<title>Gates of Meowlympus · Tsada RGS</title>
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./game.js"></script>
 </head>
@@ -24,9 +24,9 @@
 <main>
 <header>
  <div id="runes" aria-label="Constellation"><i></i><i></i><i></i><i></i><i></i></div>
- <span id="hint">8 matching relics anywhere pay</span></header>
+ <span id="hint">8 matching treats anywhere pay</span></header>
 <div id="frame">
- <canvas id="grid" width="1728" height="1080" aria-label="Six columns of five relics"></canvas>
+ <canvas id="grid" width="1728" height="1080" aria-label="Six columns of five treats"></canvas>
  <canvas id="sprites" aria-hidden="true" hidden></canvas>
  <svg class="corner tl"><use href="#wing"/></svg><svg class="corner tr"><use href="#wing"/></svg>
  <svg class="corner bl"><use href="#wing"/></svg><svg class="corner br"><use href="#wing"/></svg>
@@ -39,9 +39,10 @@
  <div id="ledger"><small>Last spins</small><div id="history">No rounds yet</div></div>
 </aside>
 <section id="totem">
- <img id="logo" src="./assets/crest.webp" alt="Storm of Aether">
- <canvas id="guardian" width="1040" height="936" aria-hidden="true"></canvas>
- <div id="power"><b id="factor">×1</b><small>Storm power</small></div>
+ <img id="logo" src="./assets/crest.webp" alt="Gates of Meowlympus">
+ <div id="decree">God of thunder. Still hungry.</div>
+ <button id="pet" aria-label="Pet the thunder cat" title="Pet the thunder cat"><canvas id="guardian" width="1040" height="936" aria-hidden="true"></canvas></button>
+ <div id="power"><b id="factor">×1</b><small>Purr power</small></div>
 </section>
 <footer>
  <div class="tools">
@@ -53,7 +54,7 @@
   <button id="replay" class="round" aria-label="Replay" title="Replay" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m1-1 5 3-5 3Z"/></svg></button>
  </div>
  <div class="credit"><small>Test balance</small><b id="balance">—</b></div>
- <div class="message"><b id="win">—</b><span role="status" id="status">Opening the sky vault…</span></div>
+ <div class="message"><b id="win">—</b><span role="status" id="status">Summoning the thunder cat…</span></div>
  <div class="stake"><button class="round" id="minus" disabled aria-label="Decrease stake">−</button><div><small>Bet</small><b id="stake">—</b></div><button class="round" id="plus" disabled aria-label="Increase stake">+</button></div>
  <div class="go">
   <button id="spin" disabled><svg viewBox="0 0 48 48"><path d="M6 22a18 18 0 0 1 32-9l3 4m0-12v12H29m13 9a18 18 0 0 1-32 9l-3-4m0 12V31h12"/></svg><span>Spin</span></button>
@@ -63,13 +64,13 @@
 </main>
 <dialog id="rules">
 <button class="round" id="closeRules" aria-label="Close">×</button>
-<h2>Storm of Aether</h2>
-<p>Match 8 or more identical relics anywhere. All winning types pay together, then disappear. Columns refill until no matches remain. Awards below are multiples of your base stake.</p>
-<div id="pays"><b>Relic</b><b>8–9</b><b>10–11</b><b>12+</b></div>
-<p>Lightning orbs add together up to ×500 and multiply the whole spin, including cascades. Power carries across free spins. Four portals start 15 free spins. Gold portals pay immediately. One pays ×2, two ×10, three ×50 and four ×250, without the storm multiplier. Any gold starts ordinary free spins at ×2. Three portals during free spins add 5 spins, up to 25 total.</p>
-<p>Double chance charges 1.5 stakes, doubles the portal probability from 1% to 2% and uses different weights for ordinary outcomes. Buy free spins for 10 stakes or super free spins for 50 stakes. Super starts at ×5 regardless of portal colour. Double chance does not affect purchases.</p>
-<p>Once per paid round, the five runes above the board are drawn independently of the reels. Four identical runes anywhere pay ×0.75. Five pay ×10. This award is added once, without the storm multiplier.</p>
-<p>Maximum gross payout is 10,010 base stakes. Each mode has a theoretical return of 96.5% over many rounds. High volatility. Bonus payouts may be zero. Test funds only.</p>
+<h2>Gates of Meowlympus</h2>
+<p>Match 8 or more identical treats anywhere. All winning types pay together, then disappear. Columns refill until no matches remain. Awards below are multiples of your base stake.</p>
+<div id="pays"><b>Treat</b><b>8–9</b><b>10–11</b><b>12+</b></div>
+<p>Lightning orbs add together up to ×500 and multiply the whole spin, including cascades. Power carries across free spins. Four CAT FLAP or GOLD symbols start 15 free spins. Gold cat flaps pay immediately. One pays ×2, two ×10, three ×50 and four ×250, without the purr multiplier. Any gold starts ordinary free spins at ×2. Three CAT FLAP symbols during free spins add 5 spins, up to 25 total.</p>
+<p>Double chance charges 1.5 stakes, doubles the bonus chance from 1% to 2% and uses different weights for ordinary outcomes. Buy free spins for 10 stakes or super free spins for 50 stakes. Super starts at ×5 regardless of flap colour. Double chance does not affect purchases.</p>
+<p>Once per paid round, the five runes above the board are drawn independently of the reels. Four identical runes anywhere pay ×0.75. Five pay ×10. This award is added once, without the purr multiplier.</p>
+<p>Maximum gross payout is 10,010 base stakes. Each mode has a theoretical return of 100% over many rounds. Individual sessions can lose the entire test balance. High volatility. Bonus payouts may be zero. Test funds only.</p>
 <p>Hold Space to accelerate the current spin. Skip goes to the settled result. Replay repeats the last animation for free. Autoplay stops after a bonus, an error or when the tab is hidden.</p>
 </dialog>
 <dialog id="confirm">
@@ -83,6 +84,6 @@
 <p>Stop at any time. A spin already submitted will settle. A bonus ends autoplay.</p>
 <button id="cancelAuto">Cancel</button>
 </dialog>
-<div id="loading" role="status"><img src="./assets/crest.webp" alt="Storm of Aether"><progress id="progress" max="7" value="0"></progress><p id="loadText">Loading the sky vault…</p></div>
+<div id="loading" role="status"><img src="./assets/crest.webp" alt="Gates of Meowlympus"><progress id="progress" max="7" value="0"></progress><p id="loadText">Charging the thunderbolt…</p></div>
 </body>
 </html>

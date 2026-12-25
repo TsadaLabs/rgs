@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
 export async function storm({page,browser,data,root='/games/',look}){
   page.setDefaultTimeout(20000)
-  const title='Storm of Aether',game='storm-of-aether'
+  const title='Gates of Meowlympus',game='storm-of-aether'
   await click(page.locator('nav'),'Games')
-  const existing=(await data()).packages.find(p=>p.game===game)
-  if(existing)await click(page.getByRole('row').filter({hasText:title}),'New version')
-  else {
+  const existing=(await data()).games.some(g=>g.id===game)
+  if(existing){
+    await click(page.getByRole('row').filter({hasText:game}),'New version')
+    await page.getByLabel('Game name').fill(title)
+  }else{
     await click(page,'+ New game')
     await page.getByLabel('Game name').fill(title)
     await page.getByLabel('Game ID').fill(game)
@@ -16,7 +18,9 @@ export async function storm({page,browser,data,root='/games/',look}){
   await click(page,'Continue to upload →')
   await page.getByLabel('Game files').setInputFiles(root+game+'.zip')
   await click(page,'Upload and validate')
-  await page.getByText('96.50%',{exact:true}).first().waitFor()
+  const modes=page.locator('table').filter({hasText:'Hit rate'}).locator('tbody tr')
+  await modes.nth(3).waitFor()
+  assert.deepEqual(await modes.locator('td:nth-child(4)').allTextContents(),Array(4).fill('100.00%'))
   const pkg=(await data()).packages.find(p=>p.game===game && p.status==='verified')
   if(pkg)await click(page,'Approve in sandbox')
   else await click(page,'Continue to preview')
@@ -36,10 +40,16 @@ export async function storm({page,browser,data,root='/games/',look}){
       const doc=document.documentElement
       return doc.scrollWidth<=innerWidth && doc.scrollHeight<=innerHeight
     })
-    if(look)await preview.screenshot({path:'bin/storm/v3-'+width+'.png'})
+    if(look)await preview.screenshot({path:'bin/storm/meow-'+width+'.png'})
     assert.ok(fits,'Viewport '+width+'×'+height)
   }
   assert.equal(await f.locator('#spin span').textContent(),'Spin')
+  const balanceBeforePet=await f.locator('#balance').textContent()
+  for(const reply of ['Do not pet a god.','Well… behind the ears.','Purrr… I mean, THUNDER!']){
+    await click(f,'Pet the thunder cat')
+    assert.equal(await f.locator('#decree').textContent(),reply)
+  }
+  assert.equal(await f.locator('#balance').textContent(),balanceBeforePet)
   await f.locator('#info').click()
   assert.equal(await f.locator('#pays canvas').count(),9)
   await click(f,'Close')
@@ -62,7 +72,7 @@ export async function storm({page,browser,data,root='/games/',look}){
   const result=await bonus.json()
   assert.ok([17,22,27].includes(result.round.state.length))
   await f.locator('#banner').waitFor()
-  if(look)await preview.screenshot({path:'bin/storm/v3-eclipse.png'})
+  if(look)await preview.screenshot({path:'bin/storm/meow-eclipse.png'})
   await f.locator('#spin[data-state=skip]').click()
   await spin.waitFor()
   assert.equal(errors,0)
@@ -138,5 +148,5 @@ export async function storm({page,browser,data,root='/games/',look}){
   assert.equal(await page.locator('.aether-result tbody tr').count(),round.state.length)
   await page.locator('.aether-result').getByText('Constellation '+round.state.at(-1).runes).waitFor()
   assert.deepEqual(JSON.parse(await page.locator('.record pre').textContent()),round.state)
-  console.log('PASS Storm of Aether preview, double, bonus, super, autoplay, stop, replay, media and history')
+  console.log('PASS Gates of Meowlympus preview, double, bonus, super, autoplay, stop, replay, media and history')
 }
