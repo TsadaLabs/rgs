@@ -41,6 +41,10 @@ func (s *Server) Sandbox(static http.Handler) (http.Handler, func()) {
 	mux.Handle("/", static)
 	mux.HandleFunc("GET /api/me", s.api)
 	mux.HandleFunc("GET /api/panel/prism.zip", func(w http.ResponseWriter, r *http.Request) {
+		if s.HostedOwner {
+			http.NotFound(w, r)
+			return
+		}
 		session, ok := s.sessions.get(key(r, "console"), false)
 		if !ok || session.user.Role != "owner" {
 			w.WriteHeader(403)

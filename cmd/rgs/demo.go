@@ -33,6 +33,15 @@ func sandboxProfile(direction string) signing.Profile {
 	return signing.Profile{Tag: "sandbox.local." + direction, Keys: map[string][]byte{"local": k}}
 }
 
+// Hosted catalogs are managed in the console. Only local demos seed an example game.
+func seedDemo(ctx context.Context, store sessions.Store, hosted bool, digest string) error {
+	if !hosted {
+		return store.Seed(ctx, "local", digest)
+	}
+	_, err := store.DB.Exec(ctx, "INSERT INTO operators(id) VALUES ('local') ON CONFLICT DO NOTHING")
+	return err
+}
+
 // demo runs in an isolated synthetic Compose project. The signed server-to-
 // server traffic stays on private TLS listeners inside the sandbox container.
 func demo(ctx context.Context, pool *pgxpool.Pool) error {
@@ -49,7 +58,7 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 	store := sessions.Store{DB: pool}
-	if err = store.Seed(ctx, "local", release.Digest); err != nil {
+	if err = seedDemo(ctx, store, hosted, release.Digest); err != nil {
 		return err
 	}
 	db, err := pgxpool.New(ctx, "postgres://simulator@wallet-db/sandbox?sslmode=disable")
@@ -89,7 +98,11 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 	for _, prefix := range []string{"/launch/", "/wallet/", "/bet/"} {
 		mux.Handle(prefix, routes)
 	}
-	for _, asset := range []string{"lobby.css", "style.css", "cherry.svg", "orchard.svg", "plum.svg"} {
+	assets := []string{"lobby.css"}
+	if !hosted {
+		assets = append(assets, "style.css", "cherry.svg", "orchard.svg", "plum.svg")
+	}
+	for _, asset := range assets {
 		mux.Handle("GET /"+asset, http.FileServerFS(orchard.Web()))
 	}
 	registerLobby(mux, pool, cache)
@@ -113,6 +126,10 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 				return
 			}
 			cache.Frame(w, r, apiOrigin, gameOrigin)
+			return
+		}
+		if hosted {
+			http.NotFound(w, r)
 			return
 		}
 		if r.URL.Path == "/" || r.URL.Path == "/index.html" {

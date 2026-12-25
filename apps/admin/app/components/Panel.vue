@@ -18,7 +18,7 @@ type Overview={games:{id:string,studio:string,versions:number,active:number}[],s
 const info=ref<Overview>()
 const message=ref(''),url=ref(''),busy=ref(false)
 const studio=ref(''),title=ref(''),member=ref('maker')
-const game=ref('prism'),operator=ref('partner'),release=ref('')
+const game=ref(props.hosted?'':'prism'),operator=ref('partner'),release=ref('')
 const countries=ref('CA'),currency=ref('USD'),min=ref(1),max=ref(10)
 const files=ref<HTMLInputElement>()
 const preview=ref<{digest:string,html:string}>()

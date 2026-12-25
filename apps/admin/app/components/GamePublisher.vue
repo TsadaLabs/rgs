@@ -150,8 +150,8 @@ onUnmounted(()=>clearInterval(timer))
     <form v-show="step===1" @submit.prevent="details" class="details">
       <h2>Game details</h2><p>Choose the studio and how the game appears in the lobby.</p>
       <div class="fields">
-        <label>Game name<input required maxlength="80" placeholder="Prism" v-model.trim="title"></label>
-        <label>Game ID<input required :disabled="updating" pattern="[a-z][a-z0-9\-]{1,39}" maxlength="40" placeholder="prism" v-model.trim="game"></label>
+        <label>Game name<input required maxlength="80" placeholder="Game title" v-model.trim="title"></label>
+        <label>Game ID<input required :disabled="updating" pattern="[a-z][a-z0-9\-]{1,39}" maxlength="40" placeholder="game-id" v-model.trim="game"></label>
         <label>Studio<select required v-model="studio" :disabled="updating"><option value="" disabled>Choose studio</option><option v-for="s in info.studios" :key="s.id" :value="s.id">{{s.title}}</option></select></label>
         <label>Category<select v-model="category"><option>Instant</option><option>Slots</option></select></label>
       </div>
@@ -164,7 +164,7 @@ onUnmounted(()=>clearInterval(timer))
       <p>Select a ZIP or individual frontend and math files. Include index.html and index.json. Use relative asset paths and import connect from ./sdk.js.</p>
       <label class="picker">Game files<input type="file" multiple @change="e=>{files=pick(e);sample=false}"></label>
       <p>ZIP up to 250 MiB compressed and expanded, 2,000 files total. Place images, audio, fonts and animation data in assets/ (32 MiB each). Keep code and math at the root (40 files, 3 MiB each, 8 MiB after encoding).</p>
-      <div class="row"><button type="button" :disabled="busy" @click="sample=true">Use Prism sample</button>
+      <div v-if="!hosted" class="row"><button type="button" :disabled="busy" @click="sample=true">Use Prism sample</button>
         <a :href="'/api/panel/prism.zip'" download>Download Prism ZIP</a></div>
       <p v-if="sample" role="status">Prism sample selected. This replaces any file selection.</p>
       <div class="line"><button type="button" :disabled="busy" @click="go(1)">Back</button><button class="primary" :disabled="busy||(!sample&&!files.length)">{{busy?'Uploading…':'Upload and validate'}}</button></div>

@@ -30,6 +30,7 @@ func TestWorkspaceBoundaries(t *testing.T) {
 			}
 		}
 		if hosted {
+			request("GET", "/api/panel/prism.zip", origin, "", "owner", 404)
 			request("POST", "/auth/login", origin, "user=owner", "", 404)
 		} else {
 			request("POST", "/api/session", origin, "", "", 401)
