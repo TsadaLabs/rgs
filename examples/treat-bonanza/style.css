@@ -56,6 +56,18 @@ h2{color:var(--cream);margin:0}
 table{width:100%;text-align:center;color:var(--aqua);font-weight:bold;border-collapse:collapse}
 tr:nth-child(even){background:#ffffff0c}
 td canvas{width:36px;vertical-align:middle}
+/* Let the board take the width of a landscape player without stretching the art. */
+@media(min-aspect-ratio: 13/10){
+ :root{--u:min(.096vw,.163dvh)}
+ main{grid-template-columns:73% 25%;grid-template-rows:calc(510 * var(--u)) calc(73 * var(--u));gap:calc(11 * var(--u)) 2%;padding:0}
+ .machine{border-radius:1.05em}
+ header{height:6%;font-size:.86em;z-index:1}
+ #glass{width:96%;height:89%;aspect-ratio:auto}
+ #chute{height:1.6%;z-index:1}
+ #logo{width:108%}
+ .panel{width:100%;font-size:.9em}
+ footer{font-size:.92em}
+}
 @media(max-aspect-ratio: 9/10){
  body{background-size:cover;background-position:28% center}
  :root{--u:min(.143vw,.0795dvh)}

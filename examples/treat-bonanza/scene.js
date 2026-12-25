@@ -38,7 +38,17 @@ export function fillBowl(ids){
   })
 }
 
+// Keep square sprites on the wider landscape grid, including after rotation.
+let lastFrame
+new ResizeObserver(()=>{
+  if(lastFrame)paint(...lastFrame)
+}).observe(grid.canvas)
+
 export function paint(board,t=1,tiles=null,remove=[],amount=''){
+  lastFrame=[board,t,tiles,remove,amount]
+  const {width,height}=grid.canvas.getBoundingClientRect()
+  if(!width||!height)return
+  const ratio=(height/4)/(width/5)
   grid.clearRect(0,0,1200,960)
   for(let i=0;i<20;i++){
     if(board[i]===' ')continue
@@ -58,18 +68,26 @@ export function paint(board,t=1,tiles=null,remove=[],amount=''){
       grid.shadowColor='#ffeb57'
       grid.shadowBlur=40*pulse
     }
-    sprite(grid,+board[i],x,y+dy,213*scale)
+    grid.save()
+    grid.translate(x,y+dy)
+    grid.scale(Math.min(1,ratio),Math.min(1,1/ratio))
+    sprite(grid,+board[i],0,0,213*scale)
+    grid.restore()
     grid.shadowBlur=0
   }
   if(amount){
+    grid.save()
+    grid.translate(600,0)
+    grid.scale(ratio,1)
     grid.textAlign='center'
     grid.font='italic 1000 104px Arial, sans-serif'
     grid.lineJoin='round'
     grid.lineWidth=19
     grid.strokeStyle='#260f3d'
     grid.fillStyle='#fff39f'
-    grid.strokeText(amount,600,540-48*t)
-    grid.fillText(amount,600,540-48*t)
+    grid.strokeText(amount,0,540-48*t)
+    grid.fillText(amount,0,540-48*t)
+    grid.restore()
   }
 }
 
@@ -90,7 +108,7 @@ export function collect(board,indices,t){
     const startX=rect.left+x*rect.width/1200,startY=rect.top+y*rect.height/960
     const cx=startX+(bowl.left+bowl.width/2-startX)*p
     const cy=startY+(bowl.top-startY)*p-Math.sin(p*Math.PI)*rect.height*.24
-    sprite(fx,+board[i],cx,cy,(1-p*.92)*rect.width*.177,p*4)
+    sprite(fx,+board[i],cx,cy,(1-p*.92)*Math.min(rect.width/5,rect.height/4)*213/240,p*4)
   })
 }
 
