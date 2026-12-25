@@ -80,3 +80,9 @@ release-check:
 .PHONY: license-check
 license-check:
 	python3 scripts/release.py --license-check
+
+.PHONY: treat test-treat
+treat: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/treat-bonanza/build.py
+test-treat: treat
+	python3 -B examples/treat-bonanza/test_game.py

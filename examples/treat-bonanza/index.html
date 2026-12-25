@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treat Bonanza · Tsada RGS</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+<main>
+  <section class="machine">
+    <header><span class="clock">✦ ✦ ✦</span><strong id="hint">Match 6+ anywhere</strong><i>✦ ✦ ✦</i></header>
+    <div id="glass">
+      <canvas id="grid" width="1200" height="960" aria-label="Five columns of four treats"></canvas>
+      <div id="extra" hidden>Extra serving <b>×2</b></div>
+    </div>
+    <div id="chute"><i></i></div>
+  </section>
+  <section class="attendant">
+    <img id="logo" src="./assets/logo.webp" alt="Treat Bonanza">
+    <div class="keeper">
+      <canvas id="cat" width="660" height="600" aria-label="The pastry chef"></canvas>
+      <canvas id="pile" width="600" height="160" aria-hidden="true"></canvas>
+      <div id="bowl">
+        <div class="rim"></div>
+        <div id="meter" role="meter" aria-label="Treats in bowl" aria-valuemin="0" aria-valuemax="12"></div>
+        <b id="count"></b>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="sign">Full bowl <strong>Extra ×2</strong></div>
+      <button id="test" disabled aria-label="Test feeder for free" title="Test feeder for free">TEST</button>
+    </div>
+  </section>
+  <footer>
+    <div class="tools">
+      <button id="info" aria-label="Rules" title="Rules">i</button>
+      <button id="sound" aria-label="Sound" aria-pressed="false" title="Sound">
+        <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+      </button>
+      <button id="replay" aria-label="Replay last spin" title="Replay last spin" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m0-1 4 3-4 3Z"/></svg>
+      </button>
+    </div>
+    <div class="balance"><small>Test balance</small><b id="funds">—</b></div>
+    <div class="win"><small id="status" role="status">Loading…</small><b id="win">—</b></div>
+    <div class="stake">
+      <button id="less" aria-label="Lower bet" disabled>−</button>
+      <div><small>Bet</small><b id="bet">—</b></div>
+      <button id="more" aria-label="Raise bet" disabled>+</button>
+    </div>
+    <button id="spin" disabled>Spin</button>
+  </footer>
+</main>
+<canvas id="effects" hidden aria-hidden="true"></canvas>
+<dialog id="rules">
+  <button id="close" aria-label="Close">×</button>
+  <h2>Sugar lab</h2>
+  <p>Match at least six identical treats anywhere on the board. All matching types pay together, fall into the bowl and leave room for new treats. Cascades continue until no matches remain.</p>
+  <table><thead><tr><th>Treat</th><th>6</th><th>7</th><th>8</th><th>9+</th></tr></thead><tbody id="pays"></tbody></table>
+  <p>Awards are multiples of your bet. Collect 12 or more treats in one spin to unlock one extra board after the last cascade. All awards on that board pay double. No retriggers. The bowl resets at the next spin.</p>
+  <p>Press TEST between spins to check the feeder for free. Replay repeats your last result. Neither action places a bet or changes the outcome. Press Space to spin or skip.</p>
+  <p id="terms">Synthetic funds only. Theoretical RTP 100% over many rounds. You can lose your full test balance.</p>
+</dialog>
+</body></html>
