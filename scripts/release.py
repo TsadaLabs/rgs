@@ -17,6 +17,8 @@ ALLOWED = {".go", ".ts", ".vue", ".js", ".mjs", ".json", ".jsonl", ".md", ".css"
            ".csv", ".sql", ".html", ".svg", ".yaml", ".yml", ".sh", ".py"}
 EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitignore", "go.mod", "go.sum",
          "examples/storm-of-aether/cover.jpg", "examples/storm-of-aether/cover-v2.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
+EXACT.update(f"examples/{game}/mascot.webp" for game in
+             ("dice", "flip", "limbo", "plinko", "rock-paper-scissors", "wheel"))
 EXACT.update("examples/storm-of-aether/assets/" + name for name in
              ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3", "crest.png", "owl.png",
               "eclipse.png", "eclipse.mp3", "rush.mp3", "reward.mp3"))
