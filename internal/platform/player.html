@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tsada RGS · Play</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:#101421;color:#f5f6ff;font:600 14px system-ui;display:flex;flex-direction:column}
+nav{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 2px) max(env(safe-area-inset-right),8px) 2px max(env(safe-area-inset-left),8px);border-bottom:1px solid #ffffff19}
+button{color:inherit;background:transparent;border:0;border-radius:9px;min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;cursor:pointer}
+[hidden]{display:none}
+button:hover,button[aria-pressed=true]{background:#ffffff16}
+button:focus-visible{outline:2px solid #b6a2ff}
+button:disabled{opacity:.5;cursor:default}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#lobby{margin-right:auto;padding:0 12px 0 8px;background:#a993ff20;color:#e3ddff}
+#options{position:fixed;inset:calc(env(safe-area-inset-top) + 48px) max(env(safe-area-inset-right),8px) auto auto;margin:0;padding:6px;border-radius:12px;border:1px solid #ffffff25;background:#1a2030;color:inherit;box-shadow:0 8px 26px #0005}
+#options button{width:170px;justify-content:space-between;padding:0 12px}
+#options button::after{content:"Off";color:#afb6ca}
+#options button[aria-pressed=true]::after{content:"On";color:#9df4d0}
+iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+p{margin:auto;padding:1rem}
+@media(max-height:450px){nav button{height:32px}#options{top:calc(env(safe-area-inset-top) + 40px)}}
+</style>
+<body data-api="{{.API}}" data-lobby="{{.LobbyURL}}" data-parent="{{.Parent}}" data-ref="{{.Ref}}">
+<nav aria-label="Game controls">
+  <button id="lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>Lobby</button>
+  <button id="info" hidden aria-label="Game rules" title="Game rules"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.4"/></svg></button>
+  <button id="settings" hidden aria-label="Settings" title="Settings" popovertarget="options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+  <div id="options" popover>
+    <button id="sound" aria-label="Sound" hidden aria-pressed="false">Sound</button>
+    <button id="fast" aria-label="Turbo" hidden aria-pressed="false">Turbo</button>
+  </div>
+  <button id="fullscreen" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</nav>
+<iframe sandbox="allow-scripts" title="Game"></iframe>
+<p role="status" hidden></p>
+<script type="module" src="/r/host.js"></script>
+</body></html>

@@ -47,7 +47,7 @@ storm: examples/slot-engine/node_modules/.package-lock.json
 test-storm: storm
 	node --test examples/slot-engine/motion.test.mjs
 	python3 -B examples/storm-of-aether/test_game.py
-test-onboarding: deps test-games test-storm
+test-onboarding: deps test-games test-storm treat wanted tuna jammin meowntal show
 	sh scripts/test.sh onboarding
 	sh scripts/admin-check.sh onboarding
 admin-check:

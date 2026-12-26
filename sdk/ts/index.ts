@@ -6,19 +6,21 @@ interface Command {path:string;body:object;key:string;id:number}
  * SPDX-License-Identifier: AGPL-3.0-only
  * Distributed without warranty. See the accompanying LICENSE.
  */
-export function connect(origin:string, token:string, game:string, storage = localStorage, transport = fetch):Client {
+export function connect(origin:string, token:string, game:string, storage = localStorage, transport = fetch, onExit?:()=>void):Client {
   const base = new URL(origin)
   if (base.origin !== origin || (base.protocol !== 'https:' && base.hostname !== '127.0.0.1')) throw Error('Invalid API origin')
   let owner = ''
   let active:Round|null = null
   let busy = false
   let authenticated = false
+  let closed = false
 
   async function send(path:string, body = {}, key = '', id = 0) {
     const headers = new Headers({'Content-Type':'application/json'})
     if (key) headers.set('Idempotency-Key', key)
     if (id) headers.set('X-Bet-ID', String(id))
     for (let attempt=0; ; attempt++) {
+      if (closed) throw Error('CLOSED')
       const res = await transport(origin + path, { method:'POST', headers, redirect:'error',
         signal:AbortSignal.timeout(8000), body:JSON.stringify({...body, sessionID:token}) })
       const data = await res.json()
@@ -51,6 +53,7 @@ export function connect(origin:string, token:string, game:string, storage = loca
   async function execute(command:Command):Promise<Receipt>
   async function execute():Promise<Receipt|null>
   async function execute(command:Command|null=null):Promise<Receipt|null> {
+    if (closed) throw Error('CLOSED')
     if (!authenticated||busy) throw Error('AUTH_OR_BUSY')
     busy=true
     try {
@@ -67,6 +70,12 @@ export function connect(origin:string, token:string, game:string, storage = loca
     } finally {busy=false}
   }
   return {
+    exit() {
+      if (closed) return
+      closed = true
+      if (onExit) onExit()
+      else if (typeof window !== 'undefined') window.location.replace(origin + '/')
+    },
     authenticate,
     resume:()=>execute(),
     balance:()=>send('/wallet/balance'),
@@ -85,6 +94,7 @@ export function connect(origin:string, token:string, game:string, storage = loca
       return execute({key:crypto.randomUUID(),path:'/wallet/end-round',body:{},id:active.betID})
     },
     async replay(link) {
+      if (closed) throw Error('CLOSED')
       const url=new URL(link)
       if (url.origin!==origin||!url.pathname.startsWith('/bet/replay/')) throw Error('INVALID_LINK')
       const result=await transport(url.href,{redirect:'error',referrerPolicy:'no-referrer'})

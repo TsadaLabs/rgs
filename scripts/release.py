@@ -57,7 +57,7 @@ def license_check(root):
             raise SystemExit("Check package licensing: " + name)
     for name in ("README.md", "COPYRIGHT.md", "THIRD_PARTY_NOTICES.md", "docs/licensing.md",
                  "CONTRIBUTING.md", "COMMERCIAL.md", "sdk/ts/README.md", "sdk/ts/browser/index.js",
-                 "api/game.yaml", "api/operator.yaml", "api/wallet.yaml", "deploy/Dockerfile"):
+                 "api/game.yaml", "api/operator.yaml", "api/wallet.yaml", "api/igsp.yaml", "deploy/Dockerfile"):
         if SPDX not in (root / name).read_text():
             raise SystemExit("Missing license identifier: " + name)
     if "Discussion draft only" not in (root / "CLA.md").read_text():

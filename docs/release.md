@@ -1,7 +1,7 @@
 # Local build verification
 
 Run `make license-check` to verify the unchanged GNU text, SDK copy, licensing
-metadata, policy links and draft CLA status. CI also checks the three OpenAPI
+metadata, policy links and draft CLA status. CI also checks the four OpenAPI
 license declarations. Review [source delivery](licensing.md) before distribution.
 
 Run `make release-check` in a reviewed checkout with Git, Python 3.10+,

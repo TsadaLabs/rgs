@@ -8,12 +8,18 @@ The machine-readable drafts are [operator](../api/operator.yaml), [game](../api/
 
 | Caller → receiver | Route | Result |
 | --- | --- | --- |
-| Operator → RGS | `GET /v1/games?cursor=…` | Allowed games, stable IDs, modes, currencies, devices, demo availability, thumbnails and next cursor |
+| Operator → RGS | `GET /v1/games` | Lobby cards, supported currencies, device and country policy, demo availability and artwork |
 | Operator → RGS | `POST /v1/games/init` | A short-lived launch URL and a non-secret RGS session reference |
 | Operator → RGS | `POST /v1/games/init-demo` | An isolated play-money launch. No real player or wallet required |
 | Operator → RGS | `GET /v1/rounds/{round_id}` | Scoped round status and operation references, with no private outcome before debit confirmation |
 | Operator → RGS | `GET /v1/transactions?from=…&to=…&cursor=…` | Journal for reconciliation, stable snapshot and half-open UTC window |
 | Operator → RGS | `POST /v1/self-validate` | Sandbox only. Run known synthetic scenarios against the registered test wallet |
+
+The signed `GET /igsp/v1/games` endpoint serves [paginated lobby cards](../api/igsp.yaml) with operator-specific incremental sync. `GET /v1/games` returns the same active cards in `items`. Use the card's `id` as `game_id` for launch. Use `has_demo` for demo availability. Stake limits and mode data stay inside the RGS. Only a common theoretical return across playable modes is exposed.
+
+The optional fields in the [manifest example](igsp.ru.md#карточка-игры) come from the studio. Missing feature flags mean unknown. Each image must reference an existing public image in the package. The server converts the relative path into a release-specific URL. The current assignment supports one currency per operator and game. The API accepts a list of supported currencies.
+
+Migration 006 stores each operator's latest lobby cards and immutable cursor pages. Use the previous successful `meta.as_of` as `updated_after`. A withdrawn game appears as `inactive` on incremental reads. If a cursor expires after 15 minutes, restart the pass from the saved watermark. The migration is additive. Keep its tables when rolling back and perform a full catalog sync after restoring a database.
 
 Example request to `POST /v1/games/init` with an `Idempotency-Key` header. The request signing identity selects the environment and operator.
 
@@ -91,7 +97,6 @@ The RGS calls the registered operator endpoint `POST /v1/wallet`. All examples u
 | `bet` | Check funds and limits and debit atomically | `round_id`, `transaction_id`, `amount` |
 | `win` | Credit a confirmed bet once | Same fields plus `bet_transaction_id` |
 | `refund` | Reverse an eligible confirmed debit in full | Same fields plus `bet_transaction_id` |
-| `status` | Resolve an ambiguous response without mutation | Original `transaction_id` |
 
 ```json
 {
@@ -129,7 +134,7 @@ The [signing implementation](../internal/signing/signing.go) uses the label `rgs
 Wallet writes use a persistent transaction ID, distinct from the browser command and HTTP signature nonce. Require the operator to commit the deduplication entry, ledger mutation and response together. Identical retries return the original result. Mismatched action, owner, currency, amount or references are conflicts. Also constrain refund by original bet, even if the request has a different ID. Keep the two parties' transaction IDs for reconciliation. See [retry-safe API design](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 
 - `200 applied` confirms a mutation. `200 rejected` with a reason such as `INSUFFICIENT_FUNDS` confirms no effect. The same ID keeps its terminal outcome. Only a confirmed bet rejection releases a pending debit without a posting.
-- `status` returns `applied`, `rejected`, `pending` or `unknown`. An absent record can still race an in-flight request. Treat `unknown`, timeouts, invalid responses and transport failures as unresolved. A balance snapshot cannot establish whether a transaction posted.
+- Treat timeouts, invalid responses and transport failures as unresolved. Retry the original write unchanged with a fresh signature. A concurrent duplicate must wait for the first commit or return a retryable error. A balance snapshot cannot establish whether a transaction posted.
 - `409` indicates a conflicting operation. Suspend automatic resubmission and open a reconciliation case. Malformed or unauthorized requests need intervention before retry. Keep outstanding obligations visible.
 - Use TLS in both directions. Proposed signing profile follows [RFC 9421](https://datatracker.ietf.org/doc/html/rfc9421) with HMAC-SHA256, separate keys per direction and environment, key ID, creation and expiration times, nonce, method, authority, path, query and applicable content type, verified content digest and idempotency header. Reject stale or reused nonces across replicas. Renew signatures on retry. Pin allowed wallet destinations and disable redirects. Ship interoperability vectors before freezing v1.
 
@@ -138,7 +143,7 @@ Wallet writes use a persistent transaction ID, distinct from the browser command
 1. **Reserve.** In one local commit claim the command and active-player slot, pin the private outcome and write a leased `BET_PENDING` operation. Never send outcome-dependent information to the wallet before acceptance. Never reveal the outcome to the browser on an unresolved or rejected debit.
 2. **Confirm.** Call the wallet outside SQL. On confirmed rejection store `REJECTED` and release the slot. On success persist the receipt, transition to `OPEN`, `CLOSED` or `WIN_PENDING` per mode, and persist the appropriate command result. Release the slot on `CLOSED`. A successful play result counts as disclosed as soon as it is committed, even if the response is lost. For automatic wins, wait for the credit before committing a successful play result. An unresolved debit keeps its slot. A retry or restart must not draw again.
 3. **Settle.** End-round and an expiry worker race through one conditional transition from `OPEN`. The winner creates a unique `WIN_PENDING` operation or closes a zero payout. Use a fixed settlement deadline agreed per operator, independent of animation events and browser activity. A disconnect cannot forfeit a win.
-4. **Recover.** Workers lease due operations, query status and, if necessary, resend the original request with the same transaction ID. Use bounded exponential backoff with jitter and an escalation deadline. A stale worker cannot overwrite a newer confirmation. Release the slot on confirmed settlement. Unresolved or rejected credits retain the obligation and escalate for review.
+4. **Recover.** Workers lease due operations and resend the original request with the same transaction ID. Use bounded exponential backoff with jitter and an escalation deadline. A stale worker cannot overwrite a newer confirmation. Release the slot on confirmed settlement. Unresolved or rejected credits retain the obligation and escalate for review.
 5. **Compensate.** If the pinned package fails integrity checks after a debit is confirmed but before committing the play result or scheduling settlement, record the receipt and enter `HELD` instead of normal confirmation. Block disclosure and settlement. Apply the same rule to every affected round regardless of outcome. Recover the exact package and resume, or move an invalidated round to `REFUND_PENDING` under independent, audited approval. A confirmed refund ends in `REFUNDED` and releases the slot. The original play command then returns `409 REFUNDED` without any event. Never refund solely because of a timeout, abandoned tab or lost win response. General multi-operation rollback is outside v1.
 
 **Acceptance test.** Drop the wallet response after crediting `round-27`. Restart both API and worker, then race a repeated end-round with recovery. The wallet must show one debit and one credit, the RGS must reference both receipts and one unchanged outcome, and a fresh balance must equal `"102.50"`. Repeat with a lost response after a zero-payout round, a stale end-round sent during the next bet, and identical player IDs at two operators.

@@ -49,7 +49,7 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 	if hosted {
 		apiOrigin, gameOrigin = "https://tsadargs.com", "https://play.tsadargs.com"
 	}
-	framed := hosted || os.Getenv("RGS_FRAMED_DEMO") == "1"
+	framed := hosted || os.Getenv("RGS_FRAMED_DEMO") != "0"
 	if err := migrations.Apply(ctx, pool); err != nil {
 		return err
 	}
@@ -125,7 +125,23 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 			if platform.FrameScript(w, r.URL.Path) {
 				return
 			}
-			cache.Frame(w, r, apiOrigin, gameOrigin)
+			digest, name, ok := strings.Cut(strings.TrimPrefix(r.URL.Path, "/r/"), "/")
+			var nav sessions.Navigation
+			if ok && cache.Find(digest) != nil && (name == "" || name == "index.html") {
+				var token, ref string
+				if name == "" {
+					token = r.URL.Query().Get("sessionID")
+				} else {
+					ref = r.URL.Query().Get("embed")
+				}
+				n, err := store.PlayerNavigation(r.Context(), digest, token, ref)
+				if err != nil {
+					w.WriteHeader(http.StatusServiceUnavailable)
+					return
+				}
+				nav = n
+			}
+			cache.Frame(w, r, apiOrigin, gameOrigin, nav)
 			return
 		}
 		if hosted {

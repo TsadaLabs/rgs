@@ -290,8 +290,14 @@ func (h *harness) check(r result, amount int64) rounds.Round {
 
 func TestLaunch(t *testing.T) {
 	h := setup(t, "", 0)
-	if h.operator("local", "", nil).code != 200 {
+	list := h.operator("local", "", nil)
+	var page struct{ Items []map[string]any }
+	if list.code != 200 || json.Unmarshal(list.body, &page) != nil || len(page.Items) != 1 {
 		t.Fatal("catalog")
+	}
+	game := page.Items[0]
+	if _, exposed := game["modes"]; exposed || game["min_bet"] != nil || game["max_bet"] != nil || game["id"] != sessions.Game || game["has_demo"] != true || game["rtp"] != "0.95000000" {
+		t.Fatal("unexpected operator game metadata", game)
 	}
 	p := h.player()
 	key := rand.Text()

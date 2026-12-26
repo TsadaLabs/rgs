@@ -11,7 +11,7 @@ import (
 	"github.com/TsadaLabs/rgs/internal/wallet"
 )
 
-// A retry must query the ledger before sending any mutation.
+// Every attempt sends the original operation with its persistent transaction ID.
 func (e Engine) deliver(ctx context.Context, w *work) Result {
 	for {
 		result, again := e.attempt(ctx, w)
@@ -30,14 +30,7 @@ func (e Engine) attempt(ctx context.Context, w *work) (Result, bool) {
 		if e.Wallet == nil {
 			return pending, false
 		}
-		if w.version > 1 {
-			check := s.Request("status")
-			check.ID = q.ID
-			receipt, balance, err = e.Wallet.Call(ctx, check)
-		}
-		if w.version == 1 || err == nil && receipt.Status == "unknown" {
-			receipt, balance, err = e.Wallet.Call(ctx, q)
-		}
+		receipt, balance, err = e.Wallet.Call(ctx, q)
 		if err != nil {
 			e.retry(ctx, w, errors.Is(err, wallet.ErrBlocked))
 			return pending, false

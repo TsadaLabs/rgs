@@ -10,14 +10,14 @@ import (
 	"strconv"
 )
 
-func (s Server) history(w http.ResponseWriter, r *http.Request, op string) {
+func (s Server) history(w http.ResponseWriter, r *http.Request, op string, reject func(http.ResponseWriter, int)) {
 	ctx := r.Context()
 	if r.URL.Path == "/v1/transactions" {
 		page, err := journal.Export(ctx, s.Store.DB, op, r.URL.Query())
 		if errors.Is(err, journal.Invalid) {
-			fail(w, 400)
+			reject(w, 400)
 		} else if err != nil {
-			fail(w, 503)
+			reject(w, 503)
 		} else {
 			respond(w, 200, page)
 		}
@@ -25,22 +25,22 @@ func (s Server) history(w http.ResponseWriter, r *http.Request, op string) {
 	}
 	id, err := strconv.ParseInt(r.PathValue("round_id"), 10, 64)
 	if err != nil || id < 1 {
-		fail(w, 404)
+		reject(w, 404)
 		return
 	}
 	raw, err := journal.History(ctx, s.Store.DB, op, id)
 	if errors.Is(err, pgx.ErrNoRows) {
-		fail(w, 404)
+		reject(w, 404)
 		return
 	}
 	var out map[string]json.RawMessage
 	if err != nil || json.Unmarshal(raw, &out) != nil {
-		fail(w, 503)
+		reject(w, 503)
 		return
 	}
 	link, err := (rounds.Engine{DB: s.Store.DB}).Link(ctx, op, id)
 	if err != nil {
-		fail(w, 503)
+		reject(w, 503)
 		return
 	}
 	if link != "" {

@@ -43,8 +43,8 @@ func decode(body io.Reader) (Request, error) {
 		return q, errInvalid
 	}
 	switch q.Action {
-	case "balance", "status":
-		if (q.Action == "status") != (q.ID != "") || q.Round != "" || q.Amount != "" || q.Bet != "" {
+	case "balance":
+		if q.ID != "" || q.Round != "" || q.Amount != "" || q.Bet != "" {
 			return q, errInvalid
 		}
 	case "bet", "win", "refund":

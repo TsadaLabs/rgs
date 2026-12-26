@@ -5,6 +5,7 @@ export interface Session extends Receipt {
   config:{user:{id:string};betLevels:number[];gameModes:{mode:string;costMultiplier:number}[]}
 }
 export interface Client {
+  exit():void
   authenticate(replacement?:string):Promise<Session>
   resume():Promise<Receipt|null>
   balance():Promise<{balance:Balance}>

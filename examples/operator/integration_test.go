@@ -173,9 +173,6 @@ func TestWalletRecovery(t *testing.T) {
 	bet.Round = "round-27"
 	bet.ID = "debit-81"
 	bet.Amount = "5.00"
-	status := balance
-	status.Action = "status"
-	status.ID = bet.ID
 	lost := func(c *client) {
 		t.Helper()
 		r, err := c.request(bet)
@@ -193,13 +190,13 @@ func TestWalletRecovery(t *testing.T) {
 	}
 	lost(before)
 	after := replica(t, key, "after")
-	if after.must(t, status, 200).Status != "unknown" || after.must(t, balance, 200).Balance != "100.00" {
+	if after.must(t, balance, 200).Balance != "100.00" {
 		t.Fatal("pre-commit change")
 	}
 	lost(after)
 	a := replica(t, key, "")
 	b := replica(t, key, "")
-	expected := a.must(t, status, 200)
+	expected := a.must(t, bet, 200)
 	if expected.Status != "applied" || expected.ID != bet.ID || expected.Reference == "" || expected.Balance != "95.00" {
 		t.Fatal(expected)
 	}

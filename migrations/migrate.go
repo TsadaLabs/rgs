@@ -22,6 +22,12 @@ var history string
 //go:embed 005_publish.sql
 var publish string
 
+//go:embed 006_catalog.sql
+var catalog string
+
+//go:embed 007_navigation.sql
+var navigation string
+
 func Apply(ctx context.Context, db *pgxpool.Pool) error {
 	tx, err := db.Begin(ctx)
 	if err != nil {
@@ -32,7 +38,7 @@ func Apply(ctx context.Context, db *pgxpool.Pool) error {
  CREATE TABLE IF NOT EXISTS rgs_migrations (version int PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`); err != nil {
 		return err
 	}
-	for i, script := range []string{core, recovery, onboarding, history, publish} {
+	for i, script := range []string{core, recovery, onboarding, history, publish, catalog, navigation} {
 		tag, err := tx.Exec(ctx, "INSERT INTO rgs_migrations(version) VALUES($1) ON CONFLICT DO NOTHING", i+1)
 		if err != nil {
 			return err

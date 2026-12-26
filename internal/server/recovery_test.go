@@ -99,18 +99,28 @@ func TestRecoveryResume(t *testing.T) {
 	h.check(h.end(second, "end", r.ID), 102500000)
 	h.settled(e, r.ID)
 	n := h.metrics.calls.Load()
-	path := fmt.Sprintf("/v1/rounds/%d", r.ID)
-	if h.signed("other", path).code != 404 {
-		t.Fatal("foreign history")
+	if h.signed("local", "/igsp/v1/transactions").code != http.StatusNotFound {
+		t.Fatal("bulk export exposed through iGSP")
 	}
 	var history struct {
 		URL          string `json:"replay_url"`
 		Transactions []any
 	}
-	reply := h.signed("local", path)
-	must(t, json.Unmarshal(reply.body, &history))
-	if len(history.Transactions) != 2 || history.URL == "" {
-		t.Fatal("missing history", reply.code)
+	for _, prefix := range []string{"/v1", "/igsp/v1"} {
+		path := fmt.Sprintf("%s/rounds/%d", prefix, r.ID)
+		foreign := h.signed("other", path)
+		if foreign.code != 404 || bytes.Contains(foreign.body, []byte("replay_url")) {
+			t.Fatal("foreign history", prefix)
+		}
+		if prefix == "/igsp/v1" && !bytes.Contains(foreign.body, []byte(`"error":"NOT_FOUND"`)) {
+			t.Fatal("expected iGSP error")
+		}
+		reply := h.signed("local", path)
+		history.URL, history.Transactions = "", nil
+		must(t, json.Unmarshal(reply.body, &history))
+		if reply.code != 200 || len(history.Transactions) != 2 || history.URL == "" {
+			t.Fatal("missing history", prefix, reply.code)
+		}
 	}
 	link := strings.TrimPrefix(history.URL, "https://api.example.invalid")
 	private, _, _ := strings.Cut(link, "?")
@@ -328,7 +338,10 @@ func TestRecoveryUpgrade(t *testing.T) {
 	must(t, err)
 	store := sessions.Store{DB: db}
 	must(t, store.Seed(ctx, "local", e.Release.Digest))
-	ref, _, err := store.Init(ctx, "local", e.Release.Digest, "old", true, sessions.Launch{Game: sessions.Game, Currency: "USD"})
+	// Seed the v1 schema as it existed before the current session writer.
+	ref := rand.Text()
+	_, err = db.Exec(ctx, `INSERT INTO game_sessions(ref,operator,launch_key,fingerprint,code,player,external_id,game,digest,currency,country,device,language,demo,demo_balance)
+ VALUES ($1,'local','old','old','code','demo-player','old',$2,$3,'USD','','desktop','en',true,100000000)`, ref, sessions.Game, e.Release.Digest)
 	must(t, err)
 	var id int64
 	must(t, db.QueryRow(ctx, `INSERT INTO rounds(operator,demo,player,session_ref,mode,amount,debit,payout,outcome,status)

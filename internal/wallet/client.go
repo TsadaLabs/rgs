@@ -18,24 +18,47 @@ var ErrBlocked = errors.New("wallet intervention required")
 var ErrUnknown = errors.New("wallet result unconfirmed")
 
 type Client struct {
-	endpoint string
-	http     *http.Client
-	key      string
-	profile  signing.Profile
+	endpoint     string
+	http         *http.Client
+	key          string
+	profile      signing.Profile
+	igspOperator string
 }
 
 // New pins the full registered URL. No part of it comes from an init request.
 func New(endpoint string, transport http.RoundTripper, key string, p signing.Profile) (*Client, error) {
+	return newClient(endpoint, transport, key, p, "")
+}
+
+func newClient(endpoint string, transport http.RoundTripper, key string, p signing.Profile, operator string) (*Client, error) {
+	path := "/v1/wallet"
+	if operator != "" {
+		path = IGSPHookPath
+	}
 	u, err := url.Parse(endpoint)
-	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Path != "/v1/wallet" || u.RawQuery != "" || u.Fragment != "" {
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.EscapedPath() != path || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
 		return nil, errors.New("invalid wallet endpoint")
 	}
-	return &Client{endpoint, &http.Client{Timeout: 2 * time.Second, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, key, p}, nil
+	return &Client{endpoint: endpoint, key: key, profile: p, igspOperator: operator,
+		http: &http.Client{Timeout: 2 * time.Second, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 func (c *Client) Call(ctx context.Context, q Request) (Receipt, int64, error) {
 	var r Receipt
-	raw, err := json.Marshal(q)
+	switch q.Action {
+	case "balance", "bet", "win", "refund":
+	default:
+		return r, 0, ErrBlocked
+	}
+	var body any = q
+	if c.igspOperator != "" {
+		hook, err := igspHook(q)
+		if err != nil {
+			return r, 0, err
+		}
+		body = hook
+	}
+	raw, err := json.Marshal(body)
 	if err != nil {
 		return r, 0, ErrUnknown
 	}
@@ -44,6 +67,9 @@ func (c *Client) Call(ctx context.Context, q Request) (Receipt, int64, error) {
 		return r, 0, ErrUnknown
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if c.igspOperator != "" {
+		req.Header.Set("X-Operator-ID", c.igspOperator)
+	}
 	if c.profile.Sign(req, c.key) != nil {
 		return r, 0, ErrUnknown
 	}
@@ -63,15 +89,12 @@ func (c *Client) Call(ctx context.Context, q Request) (Receipt, int64, error) {
 	if err != nil || len(b) > 16384 || !decodeReceipt(b, &r) || r.ID != q.ID {
 		return Receipt{}, 0, ErrUnknown
 	}
-	if q.Action == "status" && r == (Receipt{ID: q.ID, Status: "unknown"}) {
-		return r, 0, nil
-	}
 	if q.Action == "balance" {
 		if r.Status != "" || r.Reference != "" || r.Reason != "" {
 			return Receipt{}, 0, ErrUnknown
 		}
 	} else {
-		if r.Status == "rejected" && r.Reason != "" && r.Reference == "" && r.Balance == "" && (r.Currency == "" || r.Currency == q.Currency) {
+		if r.Status == "rejected" && r.Reason != "" && r.Reference == "" && r.Balance == "" && (r.Currency == "" || c.igspOperator == "" && r.Currency == q.Currency) {
 			return r, 0, nil
 		}
 		if r.Status != "applied" || r.Reference == "" || r.Reason != "" {

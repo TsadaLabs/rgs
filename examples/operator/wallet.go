@@ -99,7 +99,7 @@ func (w *Wallet) execute(ctx context.Context, q Request) (Receipt, error) {
 
 	prev, receipt, err := lookup(ctx, tx, q.ID)
 	if err == nil {
-		if !sameOwner(q, prev) || (q.Action != "status" && q != prev) {
+		if q != prev {
 			return Receipt{}, errConflict
 		}
 		return receipt, nil
@@ -107,10 +107,6 @@ func (w *Wallet) execute(ctx context.Context, q Request) (Receipt, error) {
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return Receipt{}, err
 	}
-	if q.Action == "status" {
-		return Receipt{Status: "unknown", ID: q.ID}, nil
-	}
-
 	amount, err := money.Parse(q.Amount, 2)
 	if err != nil || amount <= 0 {
 		return Receipt{}, errInvalid

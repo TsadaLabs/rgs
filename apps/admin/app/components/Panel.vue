@@ -74,7 +74,7 @@ async function upload(){
 async function launch(a:Assignment,kind:string){
   const grant=await post('ticket',{operator:a.operator,game:a.game,player:player.value,kind})
   const result=await $fetch<any>(props.hosted?'/sandbox/ticket':'http://127.0.0.1:18089/sandbox/ticket',{method:'POST',body:new URLSearchParams({ticket:grant.ticket})})
-  if(kind==='validate')message.value=result.passed?'Passed · balance, decline, duplicates, win, refund and status':result.failures.join(' · ')
+  if(kind==='validate')message.value=result.passed?'Passed · balance, decline, duplicates, win and refund':result.failures.join(' · ')
   else url.value=result.url
 }
 function edit(a:Assignment){

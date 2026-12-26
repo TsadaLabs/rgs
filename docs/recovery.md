@@ -4,7 +4,7 @@
 
 ## Delivery
 
-The API reserves the operation and its first eight-second lease before calling the wallet. Workers use a row lock with `SKIP LOCKED` and increment the attempt version. An expired sender cannot commit a receipt under an old version. Every subsequent attempt queries status first. Only an explicit unknown transaction permits a resend with the same ID and original external session.
+The API reserves the operation and its first eight-second lease before calling the wallet. Workers use a row lock with `SKIP LOCKED` and increment the attempt version. An expired sender cannot commit a receipt under an old version. Every retry sends the original operation with the same ID and external session, signed with a fresh nonce. The wallet commits at most one posting and returns the original receipt on duplicates, including business refusals.
 
 Uncertain results retry after a randomized exponential delay, capped below 512 seconds. The eighth uncertain attempt or ten minutes of uncertainty opens a case. A malformed, unauthorized or conflicting request suspends delivery. Rejected credits stay visible for review. A timeout alone never permits a refund.
 

@@ -21,7 +21,7 @@ func load(t *testing.T, name string) *openapi3.T {
 }
 
 func TestOpenAPI(t *testing.T) {
-	for file, n := range map[string]int{"game": 6, "operator": 6, "wallet": 1} {
+	for file, n := range map[string]int{"game": 6, "operator": 6, "wallet": 1, "igsp": 5} {
 		t.Run(file, func(t *testing.T) {
 			doc := load(t, file)
 			if doc.Info.License == nil || doc.Info.License.Name != "AGPL-3.0-only" {
@@ -103,7 +103,7 @@ func TestWalletActions(t *testing.T) {
 		original bool
 		valid    bool
 	}{
-		{"balance", nil, false, true}, {"status", nil, false, true}, {"bet", "5.00", false, true},
+		{"balance", nil, false, true}, {"status", nil, false, false}, {"bet", "5.00", false, true},
 		{"refund", "5.00", false, false}, {"refund", "5.00", true, true}, {"win", "7.50", true, true},
 		{"win", "7.50", false, false}, {"bet", 5, false, false}, {"bet", "-5.00", false, false}, {"rollback", nil, false, false},
 	} {

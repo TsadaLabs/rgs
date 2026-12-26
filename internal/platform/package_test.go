@@ -2,6 +2,7 @@ package platform
 
 import (
 	"encoding/json"
+	"github.com/TsadaLabs/rgs/internal/sessions"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -104,7 +105,7 @@ func TestMediaRelease(t *testing.T) {
 		r.Header.Set("Range", "bytes=1-2")
 		w := httptest.NewRecorder()
 		if framed {
-			c.Frame(w, r, "https://api.invalid", "https://play.invalid")
+			c.Frame(w, r, "https://api.invalid", "https://play.invalid", sessions.Navigation{})
 		} else {
 			c.ServeHTTP(w, r)
 		}
@@ -121,5 +122,82 @@ func TestMediaRelease(t *testing.T) {
 	t.Setenv("RGS_ASSET_DIR", "")
 	if new(Cache).warm(digest, data) {
 		t.Fatal("accepted missing media")
+	}
+}
+
+func TestLobbyMetadata(t *testing.T) {
+	p := sample(t)
+	var index map[string]any
+	if err := json.Unmarshal(p.Files["index.json"], &index); err != nil {
+		t.Fatal(err)
+	}
+	index["languages"] = []string{"en", "pt-BR"}
+	index["release_date"] = "2026-12-25"
+	index["has_bonus_buy"] = true
+	index["has_freespins"] = true
+	index["has_jackpot"] = false
+	index["volatility"] = "high"
+	index["max_win_multiplier"] = 25000
+	index["tags"] = []string{"cats", "candy"}
+	index["images"] = map[string]string{"portrait": "art.webp"}
+	p.Files["art.webp"] = []byte("fixture")
+	p.Files["index.json"], _ = json.Marshal(index)
+	raw, _ := json.Marshal(p)
+	r, err := p.Load(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Images["portrait"] != "art.webp" || r.HasJackpot == nil || *r.HasJackpot || r.MaxWinMultiplier.String() != "25000" || len(r.Languages) != 2 || len(r.Tags) != 2 {
+		t.Fatal("missing game metadata")
+	}
+	for k, v := range map[string]any{
+		"release_date": "2025-02-29", "languages": []string{"en", "EN"}, "images": map[string]string{"square": "index.json"},
+		"volatility": "invalid", "max_win_multiplier": 0, "tags": []string{" "},
+	} {
+		old := index[k]
+		index[k] = v
+		p.Files["index.json"], _ = json.Marshal(index)
+		raw, _ = json.Marshal(p)
+		if _, err := p.Load(raw); err == nil {
+			t.Fatal("accepted invalid", k)
+		}
+		index[k] = old
+	}
+}
+
+func TestPlayerAncestors(t *testing.T) {
+	const game = "https://play.invalid"
+	const parent = "https://casino.invalid"
+	const lobby = parent + "/games?category=slots&lang=en"
+	c := new(Cache)
+	c.versions.Store("game", loaded{Files: map[string][]byte{"index.html": []byte("<main>demo</main>")}})
+	for _, tc := range []struct {
+		name   string
+		nav    sessions.Navigation
+		policy string
+	}{
+		{"", sessions.Navigation{}, "'none'"},
+		{"index.html", sessions.Navigation{}, game},
+		{"", sessions.Navigation{Parent: parent, LobbyURL: lobby, Ref: "ref"}, parent},
+		{"index.html", sessions.Navigation{Parent: parent}, game + " " + parent},
+	} {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", game+"/r/game/"+tc.name+"?lobby_url=https://untrusted.invalid&sessionID=test-secret", nil)
+		c.Frame(w, r, "https://api.invalid", game, tc.nav)
+		body := w.Body.String()
+		if w.Code != 200 || !strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors "+tc.policy+";") || strings.Contains(body, "untrusted") || strings.Contains(body, "test-secret") {
+			t.Fatal("incorrect frame isolation")
+		}
+		if tc.name == "" {
+			dest := "https://api.invalid/"
+			if tc.nav.Parent != "" {
+				dest = parent + "/games?category=slots&amp;lang=en"
+			}
+			if !strings.Contains(body, `data-lobby="`+dest+`"`) || !strings.Contains(body, `sandbox="allow-scripts"`) {
+				t.Fatal("wrong player template")
+			}
+		} else if strings.Contains(body, parent) {
+			t.Fatal("parent leaked to game")
+		}
 	}
 }

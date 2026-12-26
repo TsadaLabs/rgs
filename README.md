@@ -72,7 +72,7 @@ sequenceDiagram
     end
 ```
 
-A pending wallet operation blocks the next bet. If a response is lost, the worker checks the original transaction before retrying. In the sandbox an open round settles automatically after five minutes, even if the player closes the tab. A replay uses the stored event and release.
+A pending wallet operation blocks the next bet. If a response is lost, the worker resends the original command with the same transaction ID and a fresh signature. In the sandbox an open round settles automatically after five minutes, even if the player closes the tab. A replay uses the stored event and release.
 
 The game interface follows the [Stake Engine RGS model](https://stake-engine.com/docs/rgs). The [compatibility matrix](docs/compatibility.md) covers the `stake-engine` 0.1.32 demo flow on Prism and the Open RGS SDK wallet flow. Operators use an independent [JSON protocol](docs/contracts.md) with separate credentials and idempotent writes.
 
@@ -88,6 +88,7 @@ The OIDC issuer, MFA claims and role selector are local fixtures. Anyone with ac
 | --- | --- |
 | [План реализации](docs/implementation.ru.md) | Ordered implementation tasks, dependencies, acceptance tests and progress log. See M4 for validation status |
 | [План проекта](docs/plan.ru.md) | Architecture, game publishing, back office, release stages and load tests in Russian |
+| [iGSP Tsada profile](api/igsp.yaml) | Draft Tsada Casino integration for the whole catalog. [Protocol](docs/igsp.ru.md) and [implementation plan](docs/tsada-casino-integration.ru.md) in Russian. The internal operator server supports signed game catalog, session launch and round detail requests. Other iGSP routes are pending. |
 | [Game and operator contracts](docs/contracts.md) | Launch, game calls, JSON callbacks, worked example and recovery rules |
 
 ## Run the checks

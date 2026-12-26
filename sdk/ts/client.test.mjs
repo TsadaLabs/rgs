@@ -27,7 +27,7 @@ function fixture() {
     if(next instanceof Error)throw next
     return next
   }
-  return {values,calls,client:()=>connect('https://api.invalid','synthetic-session','prism',storage,transport),
+  return {values,calls,client:onExit=>connect('https://api.invalid','synthetic-session','prism',storage,transport,onExit),
     login:id=>{owner=id},enqueue:(...items)=>outcomes.push(...items)}
 }
 test('after response loss only the same owner can resume the saved intent',async()=>{
@@ -61,4 +61,25 @@ test('conflicts never create a new command and replay sends no credentials',asyn
  await assert.rejects(c.replay('https://foreign.invalid/bet/replay/test'),/INVALID_LINK/)
  assert.deepEqual(await c.replay('https://api.invalid/bet/replay/g/v/m/0'),{state:[1]})
  assert.deepEqual(f.calls.at(-1).data,{})
+})
+test('exit stops new commands, preserves an uncertain play and notifies once', async()=>{
+ const f=fixture()
+ let exits=0
+ const c=f.client(()=>exits++)
+ await c.authenticate()
+ f.enqueue(Error('disconnect'))
+ await assert.rejects(c.play('PULSE',1),/disconnect/)
+ c.exit()
+ c.exit()
+ assert.equal(exits,1)
+ await assert.rejects(c.play('PULSE',1),/CLOSED/)
+ await assert.rejects(c.resume(),/CLOSED/)
+ await assert.rejects(c.balance(),/CLOSED/)
+ assert.equal(f.calls.length,1)
+ assert.equal(f.values.size,1)
+ const next=f.client()
+ await next.authenticate()
+ f.enqueue(Response.json({round:{betID:7,active:false}}))
+ await next.resume()
+ assert.equal(f.calls[1].key,f.calls[0].key)
 })

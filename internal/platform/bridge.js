@@ -15,5 +15,35 @@ export function connect() {
     }
     parent.postMessage({method,args},new URL(import.meta.url).origin,[port2])
   })
-  return Object.fromEntries(['authenticate','resume','play','balance','event','end'].map(name=>[name,invoke(name)]))
+  return Object.fromEntries(['authenticate','resume','play','balance','event','end','exit'].map(name=>[name,invoke(name)]))
+}
+
+// Expose only controls implemented by this game. The message port carries
+// fixed actions and booleans, never markup, links or session credentials.
+const buttons = {
+  info: document.querySelector('#info, details > summary'),
+  sound: document.querySelector('#sound, #audio'),
+  fast: document.querySelector('#fast')
+}
+if (Object.values(buttons).some(Boolean)) {
+  const {port1,port2} = new MessageChannel()
+  parent.postMessage({method:'controls'},new URL(import.meta.url).origin,[port2])
+  const sync = () => {
+    const state = {}
+    for (const [id,button] of Object.entries(buttons)) {
+      if (button) state[id] = {disabled:!!button.disabled,pressed:button.getAttribute('aria-pressed')==='true'}
+    }
+    port1.postMessage(state)
+  }
+  const observer = new MutationObserver(sync)
+  for (const button of Object.values(buttons)) {
+    if (button) observer.observe(button,{attributeFilter:['disabled','aria-pressed']})
+  }
+  port1.onmessage = ({data}) => {
+    if (!Object.hasOwn(buttons,data)) return
+    const button = buttons[data]
+    button?.click()
+    if (button?.matches('summary')) button.scrollIntoView({block:'center'})
+  }
+  sync()
 }

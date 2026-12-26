@@ -33,14 +33,37 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [game_id, modes, currencies, devices, demo, thumbnail]
+                      additionalProperties: false
+                      required: [id, provider_id, name, thumbnail, categories, status, updated_at, currencies, restricted_countries, devices, has_demo]
                       properties:
-                        game_id: {type: string}
-                        modes: {type: array, items: {type: string}}
-                        currencies: {type: array, items: {type: string}}
-                        devices: {type: array, items: {type: string}}
-                        demo: {type: boolean}
+                        id: {type: string, pattern: '^[a-z][a-z0-9-]{1,39}$'}
+                        provider_id: {type: string, minLength: 1}
+                        name: {type: string, minLength: 1}
                         thumbnail: {type: string, format: uri}
+                        images:
+                          type: object
+                          additionalProperties: false
+                          minProperties: 1
+                          properties:
+                            square: {type: string, format: uri}
+                            portrait: {type: string, format: uri}
+                            landscape: {type: string, format: uri}
+                        categories: {type: array, minItems: 1, uniqueItems: true, items: {type: string, minLength: 1}}
+                        status: {type: string, enum: [active, inactive, pending, deprecated]}
+                        release_date: {type: string, format: date}
+                        updated_at: {type: string, format: date-time}
+                        currencies: {type: array, minItems: 1, uniqueItems: true, items: {type: string, pattern: '^[A-Z]{3}$'}}
+                        restricted_countries: {type: array, uniqueItems: true, items: {type: string, pattern: '^[A-Z]{2}$'}}
+                        languages: {type: array, minItems: 1, maxItems: 64, uniqueItems: true, items: {type: string, minLength: 1, maxLength: 16}}
+                        devices: {type: array, minItems: 1, uniqueItems: true, items: {type: string, enum: [desktop, mobile, tablet]}}
+                        has_demo: {type: boolean}
+                        rtp: {type: string, pattern: '^(0|[1-9][0-9]*)[.][0-9]{8}$', description: 'Common theoretical return ratio, rounded to eight decimals. Omit if variable.'}
+                        has_bonus_buy: {type: boolean}
+                        has_freespins: {type: boolean}
+                        has_jackpot: {type: boolean}
+                        volatility: {type: string, enum: [low, medium, high, very_high]}
+                        max_win_multiplier: {type: number, minimum: 0, exclusiveMinimum: true}
+                        tags: {type: array, minItems: 1, maxItems: 32, uniqueItems: true, items: {type: string, minLength: 1, maxLength: 48}}
         default: {$ref: '#/components/responses/Error'}
   /v1/games/init:
     post:

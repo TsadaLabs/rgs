@@ -22,14 +22,16 @@ var ErrConflict = errors.New("launch key reused")
 type Store struct{ DB *pgxpool.Pool }
 
 type Launch struct {
-	Game     string `json:"game_id"`
-	Digest   string `json:"-"`
-	Player   string `json:"player_id"`
-	External string `json:"session_id"`
-	Currency string `json:"currency"`
-	Country  string `json:"country"`
-	Language string `json:"language"`
-	Device   string `json:"device"`
+	LobbyURL    string `json:"lobby_url,omitempty"`
+	EmbedOrigin string `json:"embed_origin,omitempty"`
+	Game        string `json:"game_id"`
+	Digest      string `json:"-"`
+	Player      string `json:"player_id"`
+	External    string `json:"session_id"`
+	Currency    string `json:"currency"`
+	Country     string `json:"country"`
+	Language    string `json:"language"`
+	Device      string `json:"device"`
 }
 
 type Session struct {
@@ -90,14 +92,14 @@ func (s Store) Init(ctx context.Context, op, digest, key string, demo bool, in L
 		n := int64(100000000)
 		balance = &n
 	}
-	err = s.DB.QueryRow(ctx, `INSERT INTO game_sessions(ref,operator,launch_key,fingerprint,code,player,external_id,game,digest,currency,country,device,language,demo,demo_balance)
+	err = s.DB.QueryRow(ctx, `INSERT INTO game_sessions(ref,operator,launch_key,fingerprint,code,player,external_id,game,digest,currency,country,device,language,demo,demo_balance,lobby_url,embed_origin)
  SELECT $1,$2,$3,$4,$5,$6,$7,$8,COALESCE((SELECT orig.digest FROM rounds r JOIN game_sessions orig ON r.session_ref=orig.ref
- WHERE r.operator=$2 AND NOT r.demo AND NOT $14 AND r.player=$6 AND orig.game=$8 AND orig.currency=$10 AND r.status IN ('OPEN','BET_PENDING','WIN_PENDING','HELD','REFUND_PENDING')),$9),$10,$11,$12,$13,$14,$15
+ WHERE r.operator=$2 AND NOT r.demo AND NOT $14 AND r.player=$6 AND orig.game=$8 AND orig.currency=$10 AND r.status IN ('OPEN','BET_PENDING','WIN_PENDING','HELD','REFUND_PENDING')),$9),$10,$11,$12,$13,$14,$15,$16,$17
  FROM assignments a JOIN operators o ON a.operator=o.id
  WHERE a.operator=$2 AND a.game=$8 AND a.digest=$9 AND a.currency=$10 AND o.enabled AND a.enabled
  AND ($11=ANY(a.countries) OR ($14 AND $11=''))
  ON CONFLICT(operator,launch_key) DO UPDATE SET launch_key=excluded.launch_key
- RETURNING ref,code,fingerprint= $4`, rand.Text(), op, key, fingerprint[:], rand.Text(), in.Player, in.External, in.Game, digest, in.Currency, in.Country, in.Device, in.Language, demo, balance).Scan(&ref, &code, &matches)
+ RETURNING ref,code,fingerprint= $4`, rand.Text(), op, key, fingerprint[:], rand.Text(), in.Player, in.External, in.Game, digest, in.Currency, in.Country, in.Device, in.Language, demo, balance, in.LobbyURL, in.EmbedOrigin).Scan(&ref, &code, &matches)
 	if err == nil && !matches {
 		return "", "", ErrConflict
 	}

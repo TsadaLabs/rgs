@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -56,6 +57,9 @@ func (s Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/self-validate", s.operator)
 	mux.HandleFunc("GET /v1/games", s.operator)
+	mux.HandleFunc("GET /igsp/v1/games", s.operator)
+	mux.HandleFunc("POST /igsp/v1/sessions", s.operator)
+	mux.HandleFunc("GET /igsp/v1/rounds/{round_id}", s.operator)
 	mux.HandleFunc("GET /v1/rounds/{round_id}", s.operator)
 	mux.HandleFunc("GET /v1/transactions", s.operator)
 	mux.HandleFunc("GET /bet/replay/{game}/{version}/{mode}/{event}", s.replay)
@@ -77,6 +81,11 @@ func respond(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(v)
+}
+
+func igspError(w http.ResponseWriter, code int) {
+	name := map[int]string{400: "INVALID_REQUEST", 403: "FORBIDDEN", 409: "IDEMPOTENCY_CONFLICT", 401: "UNAUTHORIZED", 404: "NOT_FOUND", 410: "CURSOR_EXPIRED", 503: "UNAVAILABLE"}[code]
+	respond(w, code, map[string]any{"error": name, "message": http.StatusText(code), "status": code})
 }
 
 func fail(w http.ResponseWriter, status int) {
@@ -128,18 +137,22 @@ func decode(r *http.Request, dst any, allowed ...string) bool {
 }
 
 func (s Server) operator(w http.ResponseWriter, r *http.Request) {
+	reject := fail
+	if strings.HasPrefix(r.URL.Path, "/igsp/v1/") {
+		reject = igspError
+	}
 	operatorID := r.Header.Get("X-Operator-ID")
 	var err error
 	op, ok := s.lookup(operatorID)
 	if len(r.Header.Values("X-Operator-ID")) != 1 || !ok || r.TLS == nil {
-		fail(w, 401)
+		reject(w, 401)
 		return
 	}
 	if err = op.Signing.Verify(r, s.Store); err != nil {
 		if errors.Is(err, signing.ErrInvalid) {
-			fail(w, 401)
+			reject(w, 401)
 		} else {
-			fail(w, 503)
+			reject(w, 503)
 		}
 		return
 	}
@@ -148,48 +161,60 @@ func (s Server) operator(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "GET" {
-		if r.URL.Path != "/v1/games" {
-			s.history(w, r, operatorID)
-			return
+		if r.URL.Path == "/v1/games" || r.URL.Path == "/igsp/v1/games" {
+			s.catalog(w, r, operatorID)
+		} else {
+			s.history(w, r, operatorID, reject)
 		}
-		items, err := s.games(r.Context(), operatorID)
-		if err != nil {
-			fail(w, 503)
-			return
-		}
-		respond(w, 200, map[string]any{"items": items})
 		return
 	}
-	demo := r.URL.Path == "/v1/games/init-demo"
 	key := r.Header.Get("Idempotency-Key")
 	var in sessions.Launch
-	fields := []string{"game_id", "device", "language", "currency"}
-	if !demo {
-		fields = append(fields, "country", "player_id", "session_id")
-	}
-	if !decode(r, &in, fields...) || key == "" || len(key) > 256 || in.Language == "" || len(in.Language) > 16 || !platform.ID.MatchString(in.Game) ||
+	demo, valid := decodeSession(r, &in)
+	igsp := r.URL.Path == "/igsp/v1/sessions"
+	if !valid || key == "" || len(key) > 256 || in.Language == "" || len(in.Language) > 16 || !platform.ID.MatchString(in.Game) ||
 		(in.Device != "desktop" && in.Device != "mobile" && in.Device != "tablet") ||
 		!demo && (in.Player == "" || len(in.Player) > 256 || in.External == "" || len(in.External) > 256 || len(in.Country) != 2) {
-		fail(w, 400)
+		reject(w, 400)
 		return
+	}
+	if igsp {
+		err = s.Store.SetNavigation(r.Context(), operatorID, s.Framed && in.Game != sessions.Game, &in)
+		if err != nil {
+			if errors.Is(err, sessions.ErrNavigation) || errors.Is(err, pgx.ErrNoRows) {
+				reject(w, 403)
+			} else {
+				reject(w, 503)
+			}
+			return
+		}
 	}
 	digest := s.Release.Digest
 	if s.Cache != nil {
 		if s.Store.DB.QueryRow(r.Context(), "SELECT digest FROM assignments WHERE operator=$1 AND game=$2", operatorID, in.Game).Scan(&digest) != nil || s.version(digest) == nil {
-			fail(w, 403)
+			reject(w, 403)
 			return
 		}
 	}
 	ref, code, err := s.Store.Init(r.Context(), operatorID, digest, key, demo, in)
 	switch {
 	case errors.Is(err, sessions.ErrConflict):
-		fail(w, 409)
+		reject(w, 409)
 	case errors.Is(err, pgx.ErrNoRows):
-		fail(w, 403)
+		reject(w, 403)
 	case err != nil:
-		fail(w, 503)
+		reject(w, 503)
 	default:
-		respond(w, 200, map[string]any{"session_ref": ref, "url": s.API + "/launch/" + code, "expires_in": 60})
+		out := map[string]any{"session_ref": ref, "url": s.API + "/launch/" + code, "expires_in": 60}
+		if igsp {
+			out["presentation"] = "redirect"
+			if in.EmbedOrigin != "" {
+				out["presentation"] = "iframe"
+			}
+			respond(w, http.StatusCreated, out)
+			return
+		}
+		respond(w, 200, out)
 	}
 }
 

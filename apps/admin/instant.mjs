@@ -153,6 +153,10 @@ export async function instantGames({page,browser,data,action}) {
     const preview=await opened
     await preview.setViewportSize({width:360,height:800})
     await round(preview,report)
+    await click(preview,'Game rules')
+    await preview.frameLocator('iframe').locator('details[open]').waitFor()
+    await click(preview,'Lobby')
+    await preview.waitForURL(lobby)
     await preview.close()
     await click(page,'Choose operators →')
     await page.getByRole('checkbox',{name:/local/}).check()

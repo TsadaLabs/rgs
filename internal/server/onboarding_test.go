@@ -15,13 +15,20 @@ import (
 	"github.com/TsadaLabs/rgs/internal/wallet"
 )
 
-type broken struct{ caller }
+type broken struct {
+	caller
+	lastBet string
+}
 
-func (b broken) Call(ctx context.Context, q wallet.Request) (wallet.Receipt, int64, error) {
-	if q.Action == "status" {
-		return wallet.Receipt{ID: q.ID, Status: "unknown"}, 0, nil
+func (b *broken) Call(ctx context.Context, q wallet.Request) (wallet.Receipt, int64, error) {
+	r, n, err := b.caller.Call(ctx, q)
+	if q.Action == "bet" && r.Status == "applied" {
+		if q.ID == b.lastBet {
+			r.Reference = "changed-on-retry"
+		}
+		b.lastBet = q.ID
 	}
-	return b.caller.Call(ctx, q)
+	return r, n, err
 }
 
 func TestOnboardChecks(t *testing.T) {
@@ -57,8 +64,8 @@ func TestOnboardChecks(t *testing.T) {
 	}
 	p = h.player()
 	s := sessions.Session{Game: sessions.Game, Ref: h.init(p).Ref, External: p["session_id"], Player: p["player_id"], Currency: "USD"}
-	bad := probe(ctx, s, broken{e.Wallet})
-	if bad.Passed || len(bad.Failures) != 2 || !strings.HasPrefix(bad.Failures[0], "status:") {
+	bad := probe(ctx, s, &broken{caller: e.Wallet})
+	if bad.Passed || len(bad.Failures) != 2 || !strings.HasPrefix(bad.Failures[0], "duplicate:") {
 		t.Fatal("diagnosis")
 	}
 	data, _ := json.Marshal(bad)

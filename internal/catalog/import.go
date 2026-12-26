@@ -46,6 +46,7 @@ type Mode struct {
 }
 
 type Release struct {
+	Lobby
 	Digest string
 	Modes  map[string]*Mode
 	Names  []string
@@ -85,11 +86,14 @@ func Load(root fs.FS, levels []int64) (*Release, error) {
 	if err != nil || len(raw) > 65536 {
 		return nil, errors.New("invalid manifest size")
 	}
-	var manifest struct{ Modes []Definition }
-	if err = json.Unmarshal(raw, &manifest); err != nil || len(manifest.Modes) == 0 || len(manifest.Modes) > 20 {
+	var manifest struct {
+		Modes []Definition
+		Lobby
+	}
+	if err = json.Unmarshal(raw, &manifest); err != nil || !manifest.Lobby.valid() || len(manifest.Modes) == 0 || len(manifest.Modes) > 20 {
 		return nil, errors.New("invalid manifest")
 	}
-	release := &Release{Levels: append([]int64(nil), levels...), Modes: map[string]*Mode{}}
+	release := &Release{Lobby: manifest.Lobby, Levels: append([]int64(nil), levels...), Modes: map[string]*Mode{}}
 	hash := sha256.New()
 	fmt.Fprintf(hash, "%x:%v", sha256.Sum256(raw), levels)
 	seen := map[string]bool{}

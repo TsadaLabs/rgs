@@ -44,6 +44,8 @@ func probe(ctx context.Context, s sessions.Session, c caller) validation {
 	refused := request("bet", "decline", "101.00", "")
 	if r, _, err := c.Call(ctx, refused); err != nil || r.Status != "rejected" || r.Reason != "INSUFFICIENT_FUNDS" {
 		fail("decline: expected insufficient funds")
+	} else if dup, _, err := c.Call(ctx, refused); err != nil || dup != r {
+		fail("decline: inconsistent duplicate")
 	}
 	for _, action := range []string{"win", "refund"} {
 		bet := request("bet", action, "1.00", "")
@@ -54,11 +56,6 @@ func probe(ctx context.Context, s sessions.Session, c caller) validation {
 		}
 		if r, _, err := c.Call(ctx, bet); err != nil || r != receipt {
 			fail("duplicate: expected the original receipt")
-		}
-		status := s.Request("status")
-		status.ID = bet.ID
-		if r, _, err := c.Call(ctx, status); err != nil || r != receipt {
-			fail("status: expected the original applied debit")
 		}
 		credit := request(action, action, "1.00", bet.ID)
 		r, n, err := c.Call(ctx, credit)

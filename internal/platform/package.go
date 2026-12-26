@@ -91,6 +91,13 @@ func (p Package) Load(raw []byte) (*catalog.Release, error) {
 	if err != nil {
 		return nil, err
 	}
+	for _, name := range r.Images {
+		_, asset := p.Assets[name]
+		if !strings.HasPrefix(mediaTypes[path.Ext(name)], "image/") ||
+			!(asset && ValidAsset(name) || len(p.Files[name]) > 0) {
+			return nil, errors.New("lobby image must be a packaged public image")
+		}
+	}
 	r.Digest = Digest(raw)
 	return r, nil
 }

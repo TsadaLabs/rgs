@@ -1,6 +1,9 @@
 services:
   api:
     ports: !reset []
+    # Exercise direct SDK clients before switching to the framed player.
+    environment:
+      RGS_FRAMED_DEMO: "0"
   admin:
     ports: !reset []
   browser:

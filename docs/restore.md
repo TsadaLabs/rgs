@@ -15,7 +15,7 @@ cluster disappear at the end. It never writes to the local demo.
    Start the restored instance on a different internal port. Use the **original**
    simulator for ledger checks. The simulator copy in the backup is never used.
 4. Check that the package digest and math load, the archive is visible and
-   new wagers are denied. Compare both journals, recover by transaction status
+   new wagers are denied. Compare both journals, retry unresolved operations with their original IDs
    and rerun both play and close commands. Require two closed rounds, two debits,
    two credits, original outcome replays and zero unresolved differences.
 
