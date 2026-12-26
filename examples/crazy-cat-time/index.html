@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crazy Cat Time · Tsada RGS</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+<main>
+  <h1><img src="./assets/logo.webp" alt="Crazy Cat Time"></h1>
+  <img id="host" src="./assets/host.webp" alt="">
+  <button id="test" disabled title="Free backstage scene" aria-label="Applause · Free preview">APPLAUSE</button>
+  <section id="reels" aria-label="Studio wheel">
+    <canvas role="img" id="grid" width="1440" height="1440"></canvas>
+    <div id="pointer"></div>
+  </section>
+  <aside>
+    <h2>Pick a box</h2>
+    <div id="picks" role="group" aria-label="Box for the next spin">
+      <button disabled id="a" aria-label="Box A">A</button>
+      <button disabled id="b" aria-label="Box B">B</button>
+      <button disabled id="c" aria-label="Box C">C</button>
+    </div>
+    <p>Opens if you land on BOX</p>
+    <button id="buy" disabled><small>Buy box</small><b id="price">—</b></button>
+  </aside>
+  <canvas id="stage" width="1600" height="900" hidden></canvas>
+  <div id="ticker" role="status">Connecting…</div>
+  <footer>
+    <div class="tools">
+      <button id="info" aria-label="Rules" title="Rules">i</button>
+      <button id="sound" aria-label="Sound" aria-pressed="false" title="Sound">
+        <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+      </button>
+      <button id="replay" aria-label="Replay last spin" title="Replay last spin" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m0-1 4 3-4 3Z"/></svg>
+      </button>
+      <button id="fast" aria-label="Turbo" title="Turbo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg></button>
+    </div>
+    <div class="balance"><small>Test balance</small><b id="funds">—</b></div>
+    <div class="win"><small id="status" role="status">Loading…</small><b id="win">—</b></div>
+    <div class="stake">
+      <button id="less" aria-label="Lower bet" disabled>−</button>
+      <div><small>Bet</small><b id="bet">—</b></div>
+      <button id="more" aria-label="Raise bet" disabled>+</button>
+    </div>
+    <button id="spin" data-mode="spin" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22A17 17 0 0 1 38 14L41 18M41 7V18H30M41 26A17 17 0 0 1 10 34L7 30M7 41V30H18"/></svg>
+      <span>Spin</span>
+    </button>
+    <button id="auto" disabled>Auto</button>
+  </footer>
+</main>
+<dialog id="rules">
+  <button id="close" aria-label="Close">×</button>
+  <h2>House rules</h2>
+  <p>Pick A, B or C before spinning. Changing boxes is free. The wheel has 20 equal sectors. Each sector has a 5% chance. A spin costs one bet. All amounts below include any stake returned.</p>
+  <table><thead><tr><th>Result</th><th>Sectors</th><th>Chance</th></tr></thead>
+  <tbody><tr><td>×0</td><td>10</td><td>50%</td></tr><tr><td>×1</td><td>5</td><td>25%</td></tr>
+  <tr><td>×2</td><td>3</td><td>15%</td></tr><tr><td>×4</td><td>1</td><td>5%</td></tr>
+  <tr><td>BOX</td><td>1</td><td>5%</td></tr></tbody></table>
+  <h3>Box show</h3>
+  <p>BOX awards only the contents of your chosen box. Three different values are drawn from ×0, ×1, ×2, ×4, ×8 and ×15. Each box has the same one-in-six chance of each value. The guest does not affect the result.</p>
+  <p>Buy Box skips the wheel for 5 bets. Maximum payout is 15 base bets. Either route can pay zero.</p>
+  <p>Applause and Replay are free. Hold Space for turbo. Auto uses the current box and stops on BOX, loss of focus, an error or insufficient funds. Stop cancels future spins.</p>
+  <p id="terms">Test funds only. Theoretical RTP 100% in each mode. You can lose your test balance.</p>
+</dialog>
+<dialog id="choice">
+  <h2 id="title"></h2><p id="cost"></p>
+  <div id="options"></div><button id="cancel">Cancel</button>
+</dialog>
+</body></html>

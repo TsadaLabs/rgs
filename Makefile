@@ -104,3 +104,15 @@ jammin: examples/slot-engine/node_modules/.package-lock.json
 	python3 -B examples/jammin-cats/build.py
 test-jammin: jammin
 	python3 -B examples/jammin-cats/test_game.py
+
+.PHONY: meowntal test-meowntal
+meowntal: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/meowntal/build.py
+test-meowntal: meowntal
+	python3 -B examples/meowntal/test_game.py
+
+.PHONY: show test-show
+show: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/crazy-cat-time/build.py
+test-show: show
+	python3 -B examples/crazy-cat-time/test_game.py
