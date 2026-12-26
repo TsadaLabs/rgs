@@ -98,3 +98,9 @@ tuna: examples/slot-engine/node_modules/.package-lock.json
 	python3 -B examples/book-of-raw-tuna/build.py
 test-tuna: tuna
 	python3 -B examples/book-of-raw-tuna/test_game.py
+
+.PHONY: jammin test-jammin
+jammin: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/jammin-cats/build.py
+test-jammin: jammin
+	python3 -B examples/jammin-cats/test_game.py
