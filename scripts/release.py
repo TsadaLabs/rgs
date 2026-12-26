@@ -19,6 +19,8 @@ EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitigno
          "examples/storm-of-aether/cover.jpg", "examples/storm-of-aether/cover-v2.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
 EXACT.update(f"examples/{game}/mascot.webp" for game in
              ("dice", "flip", "limbo", "plinko", "rock-paper-scissors", "wheel"))
+EXACT.update("examples/wanted-dead-or-a-mice/assets/" + name for name in
+             ("saloon.webp", "cast.webp", "logo.webp", "icons.webp"))
 EXACT.update("examples/treat-bonanza/assets/" + name for name in
              ("bonus.webp", "candy.webp", "logo.webp", "sweets.webp"))
 EXACT.update("examples/storm-of-aether/assets/" + name for name in

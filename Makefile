@@ -86,3 +86,9 @@ treat: examples/slot-engine/node_modules/.package-lock.json
 	python3 -B examples/treat-bonanza/build.py
 test-treat: treat
 	python3 -B examples/treat-bonanza/test_game.py
+
+.PHONY: wanted test-wanted
+wanted: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/wanted-dead-or-a-mice/build.py
+test-wanted: wanted
+	python3 -B examples/wanted-dead-or-a-mice/test_game.py
