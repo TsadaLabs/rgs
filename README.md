@@ -34,6 +34,8 @@ Build [Gates of Meowlympus](examples/storm-of-aether/README.md), an animated 6 Ã
 
 Build [Wanted Dead or A-Mice](examples/wanted-dead-or-a-mice/README.md), a five-line western with a bounty duel, using the same prerequisites and `make test-wanted`. The build includes an offline HTML demo.
 
+Build [Book of Raw Tuna](examples/book-of-raw-tuna/README.md) with `make test-tuna`. Follow three winning paths through a temple expedition. The offline demo shows the feature on the second regular spin.
+
 Build six more [instant games](examples/instant/README.md) with `make test-games` and Python 3.10+. Upload any of the generated ZIPs in `bin/games/` through **Games â†’ New game**.
 
 Stop the sandbox with `make demo-down`. This discards both temporary PostgreSQL databases, including uploaded releases, accounts and round history. The demo generates ephemeral signing keys and test TLS credentials.

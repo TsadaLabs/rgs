@@ -10,43 +10,12 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / 'bin' / 'games'
 SHARED = HERE.parent / 'cascades'
 sys.path.insert(0, str(SHARED))
-from engine import Cascade, compile_mode
+from engine import Cascade, calibrate, compile_mode
 
 # Gross hundredths for 8–9, 10–11 and 12+ symbols.
 PAYS = [[v, v*2, v*4] for v in (20, 30, 40, 60, 80, 100, 125, 175, 250)]
 COSTS = {'BASE': 1, 'CATNIP': 1.25, 'NINE': 25}
 TOTAL = 100_000_000
-
-
-def calibrate(states, tickets, gross):
-    """Round a two-pool mixture to exact integer ticket counts."""
-    rows = sorted(((sum(e['win100'] for e in state), state) for state in states),
-                  key=lambda row: row[0])
-    split = sum(m*tickets < gross for m, _ in rows)
-    low, high = rows[:split], rows[split:]
-    a, b = sum(m for m, _ in low), sum(m for m, _ in high)
-    n, k = len(low), len(high)
-    upper = (gross*n-tickets*a)*k//(b*n-a*k)
-
-    def spread(t, count):
-        return [(i+1)*t//count-i*t//count for i in range(count)]
-
-    weights = spread(tickets-upper, n) + spread(upper, k)
-    # Transfer single tickets between existing neighbours to settle rounding.
-    delta = gross-sum(w*m for w, (m, _) in zip(weights, rows))
-    positions = {m: i for i, (m, _) in enumerate(rows)}
-    for gap in (10000, 1000, 100, 25, 5):
-        for m, i in positions.items():
-            if abs(delta) < gap:
-                break
-            j = positions.get(m + (gap if delta > 0 else -gap))
-            if j is not None:
-                shift = min(weights[i]-1, abs(delta)//gap)
-                weights[i] -= shift
-                weights[j] += shift
-                delta -= shift*(rows[j][0]-m)
-    assert delta == 0 and min(weights) > 0 and sum(weights) == tickets
-    return [(w, m, state) for w, (m, state) in zip(weights, rows)]
 
 
 def pools():

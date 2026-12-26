@@ -92,3 +92,9 @@ wanted: examples/slot-engine/node_modules/.package-lock.json
 	python3 -B examples/wanted-dead-or-a-mice/build.py
 test-wanted: wanted
 	python3 -B examples/wanted-dead-or-a-mice/test_game.py
+
+.PHONY: tuna test-tuna
+tuna: examples/slot-engine/node_modules/.package-lock.json
+	python3 -B examples/book-of-raw-tuna/build.py
+test-tuna: tuna
+	python3 -B examples/book-of-raw-tuna/test_game.py

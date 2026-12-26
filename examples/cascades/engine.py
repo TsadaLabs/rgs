@@ -48,6 +48,37 @@ class Cascade:
         return start, steps
 
 
+def calibrate(states, tickets, gross):
+    """Round a two-pool mixture to exact integer ticket counts."""
+    rows = sorted(((sum(e['win100'] for e in state), state) for state in states),
+                  key=lambda row: row[0])
+    split = sum(m*tickets < gross for m, _ in rows)
+    low, high = rows[:split], rows[split:]
+    a, b = sum(m for m, _ in low), sum(m for m, _ in high)
+    n, k = len(low), len(high)
+    upper = (gross*n-tickets*a)*k//(b*n-a*k)
+
+    def spread(t, count):
+        return [(i+1)*t//count-i*t//count for i in range(count)]
+
+    weights = spread(tickets-upper, n) + spread(upper, k)
+    # Transfer single tickets between existing neighbours to settle rounding.
+    delta = gross-sum(w*m for w, (m, _) in zip(weights, rows))
+    positions = {m: i for i, (m, _) in enumerate(rows)}
+    for gap in (10000, 1000, 100, 25, 5):
+        for m, i in positions.items():
+            if abs(delta) < gap:
+                break
+            j = positions.get(m + (gap if delta > 0 else -gap))
+            if j is not None:
+                shift = min(weights[i]-1, abs(delta)//gap)
+                weights[i] -= shift
+                weights[j] += shift
+                delta -= shift*(rows[j][0]-m)
+    assert delta == 0 and min(weights) > 0 and sum(weights) == tickets
+    return [(w, m, state) for w, (m, state) in zip(weights, rows)]
+
+
 def compile_mode(name, cost, rows, files):
     csv, jsonl = name.lower()+'.csv', name.lower()+'.jsonl'
     weights, events = [], []
