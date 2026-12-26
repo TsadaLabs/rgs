@@ -67,7 +67,7 @@ def outcomes():
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     files = {name: (HERE / name).read_bytes() for name in
-             ('index.html', 'game.js', 'style.css', 'scene.js', 'assets/sweets.webp', 'assets/chef.webp',
+             ('index.html', 'game.js', 'style.css', 'scene.js', 'assets/sweets.webp',
               'assets/candy.webp', 'assets/logo.webp')}
     files['cascade.js'] = (SHARED / 'cascade.js').read_bytes()
     files['pays.js'] = ('export const pays = '+json.dumps(PAYS)+'\n').encode()

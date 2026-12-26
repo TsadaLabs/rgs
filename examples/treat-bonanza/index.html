@@ -9,28 +9,26 @@
 </head>
 <body>
 <main>
-  <section class="machine">
-    <header><span class="clock">✦ ✦ ✦</span><strong id="hint">Match 6+ anywhere</strong><i>✦ ✦ ✦</i></header>
-    <div id="glass">
-      <canvas id="grid" width="1200" height="960" aria-label="Five columns of four treats"></canvas>
-      <div id="extra" hidden>Extra serving <b>×2</b></div>
+  <header>
+    <div class="rule">
+      <strong id="hint">6+ of a kind pays</strong>
+      <span id="detail">Anywhere on the board</span>
     </div>
-    <div id="chute"><i></i></div>
-  </section>
-  <section class="attendant">
-    <img id="logo" src="./assets/logo.webp" alt="Treat Bonanza">
-    <div class="keeper">
-      <canvas id="cat" width="660" height="600" aria-label="The pastry chef"></canvas>
-      <canvas id="pile" width="600" height="160" aria-hidden="true"></canvas>
-      <div id="bowl">
-        <div class="rim"></div>
-        <div id="meter" role="meter" aria-label="Treats in bowl" aria-valuemin="0" aria-valuemax="12"></div>
-        <b id="count"></b>
+    <button id="test" disabled aria-label="Treat Bonanza · Free paw print test" title="Free paw print test">
+      <img id="logo" src="./assets/logo.webp" alt="Treat Bonanza">
+    </button>
+    <div class="progress">
+      <strong id="goal">Clear 12 in one spin</strong>
+      <div class="track"><b id="count">0 / 12</b>
+        <div id="meter" role="meter" aria-label="Symbols cleared this spin" aria-valuemin="0" aria-valuemax="12"></div>
+        <b>×2 free spin</b>
       </div>
     </div>
-    <div class="panel">
-      <div class="sign">Full bowl <strong>Extra ×2</strong></div>
-      <button id="test" disabled aria-label="Test feeder for free" title="Test feeder for free">TEST</button>
+  </header>
+  <section class="machine">
+    <div id="glass">
+      <canvas id="grid" width="1200" height="960" aria-label="Five columns of four sweets"></canvas>
+      <div id="extra" hidden>Free spin <b>×2</b></div>
     </div>
   </section>
   <footer>
@@ -50,17 +48,20 @@
       <div><small>Bet</small><b id="bet">—</b></div>
       <button id="more" aria-label="Raise bet" disabled>+</button>
     </div>
-    <button id="spin" disabled>Spin</button>
+    <button id="spin" data-mode="spin" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22A17 17 0 0 1 38 14L41 18M41 7V18H30M41 26A17 17 0 0 1 10 34L7 30M7 41V30H18"/></svg>
+      <span>Spin</span>
+    </button>
   </footer>
 </main>
 <canvas id="effects" hidden aria-hidden="true"></canvas>
 <dialog id="rules">
   <button id="close" aria-label="Close">×</button>
-  <h2>Sugar lab</h2>
-  <p>Match at least six identical treats anywhere on the board. All matching types pay together, fall into the bowl and leave room for new treats. Cascades continue until no matches remain.</p>
+  <h2>How to play</h2>
+  <p>Six or more identical symbols anywhere on the board pay. Every winning group disappears together. New symbols drop into the gaps until no more groups pay.</p>
   <table><thead><tr><th>Treat</th><th>6</th><th>7</th><th>8</th><th>9+</th></tr></thead><tbody id="pays"></tbody></table>
-  <p>Awards are multiples of your bet. Collect 12 or more treats in one spin to unlock one extra board after the last cascade. All awards on that board pay double. No retriggers. The bowl resets at the next spin.</p>
-  <p>Press TEST between spins to check the feeder for free. Replay repeats your last result. Neither action places a bet or changes the outcome. Press Space to spin or skip.</p>
+  <p>Awards are multiples of your bet. <strong>Clear 12 symbols in one spin to get a free spin.</strong> For example, six stars disappear, then six fish. That makes 12. Finish the current cascades, then play one more board at no extra cost. Only wins on the free spin pay double. It can pay zero and cannot trigger another bonus. The counter resets with each new spin.</p>
+  <p>Tap the logo between spins for a free paw print test. Replay repeats your last result. Neither action places a bet or changes the outcome. Press Space to spin or skip.</p>
   <p id="terms">Synthetic funds only. Theoretical RTP 100% over many rounds. You can lose your full test balance.</p>
 </dialog>
 </body></html>

@@ -16,7 +16,7 @@ const feature=rows.find(row=>row.events.length===2&&row.events[0].steps.length==
 const loss=rows.find(row=>!row.payoutMultiplier)
 const files=new Map()
 for(const name of ['index.html','game.js','scene.js','cascade.js','style.css','pays.js',
-  'assets/candy.webp','assets/chef.webp','assets/sweets.webp','assets/logo.webp'])files.set(name,extract(name))
+  'assets/candy.webp','assets/sweets.webp','assets/logo.webp'])files.set(name,extract(name))
 files.set('sdk.js',await readFile(root+'internal/platform/bridge.js'))
 const origin='https://player.test/'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined})
@@ -63,6 +63,7 @@ try{
     return [...fields,await el('grid').screenshot()]
   }
   await idle()
+  assert.equal(await f.locator('#cat,#pile,#bowl').count(),0)
   const init=await snapshot()
   await tap('sound')
   assert.equal(await el('sound').getAttribute('aria-pressed'),'true')
@@ -75,6 +76,8 @@ try{
   await tap('more')
   await tap('spin')
   await el('extra').waitFor({state:'visible'})
+  assert.equal(await el('goal').textContent(),'Double payouts')
+  assert.equal(await el('meter').getAttribute('aria-valuenow'),'12')
   await idle()
   const result=await snapshot()
   assert.deepEqual(result.slice(0,4),[(98+feature.payoutMultiplier*.02).toFixed(2)+' USD',
@@ -90,12 +93,13 @@ try{
   await p.emulateMedia({reducedMotion:'reduce'})
   await tap('test')
   await idle()
-  assert.equal(await el('status').textContent(),'Load test passed')
+  assert.equal(await el('status').textContent(),'Paw test passed')
   assert.deepEqual(await snapshot(),result)
   assert.deepEqual(await calls(),[['authenticate'],['resume'],['play','BASE',2000000]])
   await tap('spin')
   await idle()
   assert.equal(await el('count').textContent(),'0 / 12')
+  assert.equal(await el('goal').textContent(),'Clear 12 in one spin')
   assert.equal(await el('win').textContent(),'0.00')
   await tap('info')
   assert.equal(await f.locator('#pays tr').count(),6)

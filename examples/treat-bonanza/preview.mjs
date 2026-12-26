@@ -40,13 +40,12 @@ let html=(await readFile('index.html','utf8'))
   .replace('<script type="module" src="./game.js"></script>',()=>'<script type="module">'+outputFiles[0].text+'</script>')
   .replace('Test balance','Scripted demo')
   .replace('Theoretical RTP 100% over many rounds.', 'This offline tour cycles through 51 example rounds. It does not simulate actual odds.')
-for(const asset of ['sweets','chef','candy','logo']){
+for(const asset of ['sweets','candy','logo']){
   const path='./assets/'+asset+'.webp'
   html=html.replaceAll(path,'data:image/webp;base64,'+(await readFile(path)).toString('base64'))
 }
 await writeFile(out+'.html',html)
-const cat=await sharp('assets/chef.webp').extract({left:1448,top:0,width:724,height:724}).resize(465).png().toBuffer()
-const logo=await sharp('assets/logo.webp').resize(550).png().toBuffer()
-await sharp('assets/candy.webp').resize(1050,600).modulate({brightness:1})
-  .composite([{input:cat,left:550,top:91},{input:logo,left:25,top:150}])
+const logo=await sharp('assets/logo.webp').resize(754).png().toBuffer()
+await sharp('assets/candy.webp').resize(1050,600)
+  .composite([{input:logo,gravity:'center'}])
   .jpeg({quality:92}).toFile(out+'.jpg')

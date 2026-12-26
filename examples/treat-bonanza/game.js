@@ -1,14 +1,17 @@
 import {connect} from './sdk.js'
 import {cascade} from './cascade.js'
 import {pays} from './pays.js'
-import {ready,paint,pose,fillBowl,overlay,collect,loadTest,sprite} from './scene.js'
+import {ready,paint,overlay,burst,pawTest,sprite} from './scene.js'
 
 const client=connect()
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const money=amount=>(amount/1e6).toFixed(2)
 const status=text=>$('status').textContent=text
-const hint=text=>$('hint').textContent=text
+function hint(title='6+ of a kind pays',detail='Anywhere on the board'){
+  $('hint').textContent=title
+  $('detail').textContent=detail
+}
 let funds,levels=[],idx=0,last,job='loading',skip=false,retry=true
 let audio,sound=false
 $('sound').onclick=async()=>{
@@ -20,7 +23,7 @@ $('sound').onclick=async()=>{
   }catch{sound=false}
   $('sound').setAttribute('aria-pressed',String(sound))
 }
-// Short one-shot cabinet clicks, pellet impacts and dispenser sounds.
+// Short one-shot candy pops and paw taps.
 function effect(hz,duration=.104,end=hz*.5){
   if(!sound||skip||document.hidden)return
   const at=audio.currentTime,osc=audio.createOscillator(),volume=audio.createGain()
@@ -40,12 +43,15 @@ function meter(n){
   $('meter').setAttribute('aria-valuenow',filled)
   Array.from($('meter').children).forEach((el,i)=>el.classList.toggle('lit',i<filled))
   $('count').textContent=filled+' / 12'
+  $('goal').textContent=filled===12?'Free spin ready':'Clear 12 in one spin'
   document.body.classList.toggle('full',filled===12)
 }
 function controls(){
   const idle=!job&&!retry
   const playing=job==='spin'||job==='test'||job==='replay'
-  $('spin').textContent=playing?'Skip':retry?'Retry':'Spin'
+  const label=playing?'Skip':retry?'Retry':'Spin'
+  $('spin').dataset.mode=label.toLowerCase()
+  $('spin').querySelector('span').textContent=label
   $('spin').disabled=job?(!playing||skip):!retry&&funds.amount<levels[idx]
   $('less').disabled=!idle||idx===0
   $('more').disabled=!idle||idx===levels.length-1
@@ -105,44 +111,40 @@ function decode(round){
 }
 
 async function reveal(round,servings){
-  const collected=[]
-  let paid=0
-  fillBowl(collected)
+  let cleared=0,paid=0
   const credit=n=>money(round.amount*n/100)
   meter(0)
-  pose(6)
   $('win').textContent=credit(0)
   status(job==='replay'?'Free replay':'Spin win')
   for(const [index,{start,chain}] of servings.entries()){
     let board=start
     if(index){
-      hint('Double payouts')
+      hint('Free spin','All wins pay double')
+      $('goal').textContent='Double payouts'
       $('extra').hidden=false
-      pose(8)
       effect(230,.33,920)
       await animate(870,()=>{})
       $('extra').hidden=true
-    }else hint('Match 6+ anywhere')
+    }else hint()
     const deal=Array.from(board,(id,i)=>({id,from:i-20}))
     await animate(445,t=>paint(board,t,deal))
     paint(board)
     effect(120)
     for(const next of chain){
       const {removed,tiles,award}=next
-      hint((index?'×2  ·  ':'')+removed.length+' treats')
+      hint(removed.length+' symbols cleared',index?'Double payout':cleared>=12?'Free spin next':'This spin · '+(cleared+removed.length)+' total')
       effect(550,.16,930)
       await animate(405,t=>paint(board,t,null,removed,'+'+credit(award)))
       paid+=award
       $('win').textContent=credit(paid)
       paint(Array.from(board,(s,i)=>removed.includes(i)?' ':s).join(''))
       overlay(true)
-      await animate(395,t=>collect(board,removed,t))
+      await animate(320,t=>burst(board,removed,t))
       overlay(false)
       if(!index){
-        collected.push(...removed.map(i=>board[i]))
-        fillBowl(collected)
-        meter(collected.length)
-        if(collected.length>=12)pose(8)
+        cleared+=removed.length
+        meter(cleared)
+        if(cleared>=12)hint('Free spin ready','After all cascades')
       }
       effect(265,.123,110)
       board=next.board
@@ -150,7 +152,9 @@ async function reveal(round,servings){
       paint(board)
     }
   }
-  hint(servings.length===2?'Extra serving complete':'Match 6+ anywhere')
+  hint()
+  if(servings.length===2)$('goal').textContent='Free spin complete'
+  else if(cleared)$('goal').textContent='Resets next spin'
   status(job==='replay'?'Replay · no debit':'Last win')
   $('win').textContent=money(round.payout)
 }
@@ -160,20 +164,15 @@ async function service(){
   status('Free test')
   overlay(true)
   let tick=-1
-  await animate(4900,t=>{
-    const ms=t*4900
-    loadTest(ms)
-    const beat=ms<480?0:ms<1000?1:ms<1600?2:ms<1940?3:ms<3300?4+Math.floor((ms-1940)/85):20
-    if(beat!==tick){
-      tick=beat
-      if(beat===1)effect(1310,.2,1280)
-      else if(beat===3)effect(130,.25,1200)
-      else if(beat===20)effect(890,.15,1140)
-      else effect(140+beat*16,.06)
-    }
+  await animate(3600,t=>{
+    const beat=pawTest(t)
+    if(beat===tick)return
+    tick=beat
+    if(beat===6)effect(210,.22,50)
+    else effect(380+beat*37,.09,110)
   })
   overlay(false)
-  status(reduced.matches?'Load test passed':previous)
+  status(reduced.matches?'Paw test passed':previous)
 }
 async function run(action){
   if(job)return
@@ -244,7 +243,6 @@ try{
     tr.insertCell().append(icon)
     for(const v of row)tr.insertCell().textContent='×'+(v/100).toFixed(2)
   })
-  pose(6)
   meter(0)
   paint('14530203145204231052')
   job=''

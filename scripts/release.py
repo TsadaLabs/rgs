@@ -20,7 +20,7 @@ EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitigno
 EXACT.update(f"examples/{game}/mascot.webp" for game in
              ("dice", "flip", "limbo", "plinko", "rock-paper-scissors", "wheel"))
 EXACT.update("examples/treat-bonanza/assets/" + name for name in
-             ("candy.webp", "chef.webp", "logo.webp", "sweets.webp"))
+             ("candy.webp", "logo.webp", "sweets.webp"))
 EXACT.update("examples/storm-of-aether/assets/" + name for name in
              ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3", "crest.png", "cat.png",
               "vase.png", "paw.png", "smash.mp3",
