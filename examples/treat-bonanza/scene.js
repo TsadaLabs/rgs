@@ -1,6 +1,7 @@
-const sweets=new Image()
+const sweets=new Image(), special=new Image()
+special.src='./assets/bonus.webp'
 sweets.src='./assets/sweets.webp'
-export const ready=sweets.decode()
+export const ready=Promise.all([sweets.decode(),special.decode()])
 
 export function sprite(c,id,x,y,size,angle=0){
   const cell=512
@@ -9,7 +10,7 @@ export function sprite(c,id,x,y,size,angle=0){
   c.rotate(angle)
   // Keep the blue wrapper tip out of the neighbouring macaron tile.
   const pad=id===3?5:0
-  c.drawImage(sweets,id%3*cell+pad,(id>=3?cell:0)+pad,cell-2*pad,cell-2*pad,
+  c.drawImage(id<6?sweets:special,id%3*cell+pad,(id%6>=3?cell:0)+pad,cell-2*pad,cell-2*pad,
     -size/2,-size/2,size,size)
   c.restore()
 }
@@ -18,27 +19,45 @@ const layer=document.querySelector('#effects')
 const fx=layer.getContext('2d')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=t=>1-(1-t)**3
-const center=i=>[i%5*240+120,Math.floor(i/5)*240+116]
+const center=i=>[i%6*240+120,Math.floor(i/6)*240+120]
 
 // Keep square sprites on the wider landscape grid, including after rotation.
 let lastFrame
+const outgoing=document.createElement('canvas')
+outgoing.width=1440
+outgoing.height=1200
+
+export function capture(){
+  const ctx=outgoing.getContext('2d')
+  ctx.clearRect(0,0,1440,1200)
+  ctx.drawImage(grid.canvas,0,0)
+}
 new ResizeObserver(()=>{
   if(lastFrame)paint(...lastFrame)
 }).observe(grid.canvas)
 
-export function paint(board,t=1,tiles=null,remove=[],amount=''){
-  lastFrame=[board,t,tiles,remove,amount]
+export function paint(board,t=1,tiles=null,remove=[],amount='',yarn=[]){
+  lastFrame=[board,t,tiles,remove,amount,yarn]
   const {width,height}=grid.canvas.getBoundingClientRect()
   if(!width||!height)return
-  const ratio=(height/4)/(width/5)
-  grid.clearRect(0,0,1200,960)
-  for(let i=0;i<20;i++){
+  const ratio=(height/5)/(width/6)
+  grid.clearRect(0,0,1440,1200)
+  // The previous columns roll out under the incoming ones.
+  if(tiles?.[0].from===-30){
+    for(let x=0;x<6;x++){
+      const p=clamp((t-.035*x)/.825/.78)
+      grid.drawImage(outgoing,x*240,0,240,1200,x*240,1200*p*p,240,1200)
+    }
+  }
+  for(let i=0;i<30;i++){
     if(board[i]===' ')continue
     const [x,y]=center(i)
     let dy=0,scale=1
     if(tiles){
-      const p=clamp((t-.035*(i%5))/.86)
-      dy=(tiles[i].from-i)/5*240*(1-p*p)
+      const p=clamp((t-.035*(i%6))/.825)
+      const travel=(tiles[i].from-i)/6*240
+      dy=travel*(1-Math.min(1,p/.78)**2)
+      if(travel&&p>.78)dy=-17*Math.sin((p-.78)/.22*Math.PI)
     }
     if(remove.includes(i)){
       const pulse=Math.sin(Math.PI*t)
@@ -53,13 +72,25 @@ export function paint(board,t=1,tiles=null,remove=[],amount=''){
     grid.save()
     grid.translate(x,y+dy)
     grid.scale(Math.min(1,ratio),Math.min(1,1/ratio))
-    sprite(grid,+board[i],0,0,213*scale)
+    const id=board[i],ball='ABC'.indexOf(id)
+    sprite(grid,id==='P'?9:ball>=0?10:+id,0,0,(id==='P'?239:218)*scale)
+    if(ball>=0){
+      grid.rotate(.05*Math.sin(t*Math.PI*2))
+      grid.textAlign='center'
+      grid.font='1000 66px Arial,sans-serif'
+      grid.lineWidth=13
+      grid.lineJoin='round'
+      grid.strokeStyle='#66174e'
+      grid.fillStyle='#fffcd0'
+      grid.strokeText('×'+yarn[ball],0,20)
+      grid.fillText('×'+yarn[ball],0,20)
+    }
     grid.restore()
     grid.shadowBlur=0
   }
   if(amount){
     grid.save()
-    grid.translate(600,0)
+    grid.translate(720,80)
     grid.scale(ratio,1)
     grid.textAlign='center'
     grid.font='italic 1000 104px Arial, sans-serif'
@@ -85,7 +116,7 @@ export function overlay(on){
 // Matches pop where they paid. Fragments stay on the board.
 export function burst(board,indices,t){
   const rect=grid.canvas.getBoundingClientRect()
-  const cell=Math.min(rect.width/5,rect.height/4)
+  const cell=Math.min(rect.width/6,rect.height/5)
   fx.clearRect(0,0,innerWidth,innerHeight)
   fx.save()
   fx.beginPath()
@@ -93,7 +124,7 @@ export function burst(board,indices,t){
   fx.clip()
   for(const i of indices){
     const [gx,gy]=center(i)
-    const x=rect.left+gx*rect.width/1200,y=rect.top+gy*rect.height/960
+    const x=rect.left+gx*rect.width/1440,y=rect.top+gy*rect.height/1200
     sprite(fx,+board[i],x,y,cell*.89*(1-ease(t)),t*.4)
     for(let j=0;j<9;j++){
       const angle=i+j*2*Math.PI/9
@@ -174,4 +205,32 @@ export function pawTest(t){
   }
   fx.restore()
   return beat
+}
+
+// Paired sprinkle fountains follow a ballistic arc behind the award.
+export function celebrate(t){
+  const r=grid.canvas.getBoundingClientRect()
+  fx.clearRect(0,0,innerWidth,innerHeight)
+  fx.save()
+  fx.translate(r.left,r.top)
+  const size=Math.min(r.width,r.height)*.024
+  for(let i=0;i<82;i++){
+    const age=t-(i%17)*.013
+    if(age<=0)continue
+    const x=.03+age*(.1+(i*73%53)/100)
+    const y=.9-age*(2.14+(i*47%99)/100)+age*age*2.91
+    fx.save()
+    fx.translate((i%2?x:1-x)*r.width,y*r.height)
+    fx.rotate(i*1.3+age*(i%2?7:-9))
+    fx.globalAlpha=clamp((1-t)*5)
+    if(i%9===0)sprite(fx,9,0,0,size*3.7)
+    else{
+      fx.fillStyle=['#ff2f76','#ffeb62','#5ef2ff','#fff','#bc5aff'][i%5]
+      fx.beginPath()
+      fx.roundRect(-size/2,-size/5,size,size*.4,size*.2)
+      fx.fill()
+    }
+    fx.restore()
+  }
+  fx.restore()
 }

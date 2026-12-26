@@ -11,24 +11,25 @@
 <main>
   <header>
     <div class="rule">
-      <strong id="hint">6+ of a kind pays</strong>
+      <strong id="hint">8+ of a kind pays</strong>
       <span id="detail">Anywhere on the board</span>
     </div>
     <button id="test" disabled aria-label="Treat Bonanza · Free paw print test" title="Free paw print test">
       <img id="logo" src="./assets/logo.webp" alt="Treat Bonanza">
     </button>
     <div class="progress">
-      <strong id="goal">Clear 12 in one spin</strong>
-      <div class="track"><b id="count">0 / 12</b>
-        <div id="meter" role="meter" aria-label="Symbols cleared this spin" aria-valuemin="0" aria-valuemax="12"></div>
-        <b>×2 free spin</b>
-      </div>
+      <strong id="goal">Nine Lives</strong>
+      <div class="track"><span id="paws" aria-hidden="true"></span><b id="count">9 free spins</b></div>
     </div>
   </header>
+  <aside>
+    <button id="buy" disabled><canvas width="140" height="140" aria-hidden="true"></canvas><span>Buy Nine Lives<b id="price">—</b></span></button>
+    <button id="catnip" aria-pressed="false" disabled><canvas width="140" height="140" aria-hidden="true"></canvas><span>Catnip <b id="toggle">Off</b><small id="chance">2× bonus chance</small></span></button>
+  </aside>
   <section class="machine">
     <div id="glass">
-      <canvas id="grid" width="1200" height="960" aria-label="Five columns of four sweets"></canvas>
-      <div id="extra" hidden>Free spin <b>×2</b></div>
+      <canvas id="grid" width="1440" height="1200" aria-label="Six columns of five sweets"></canvas>
+      <div id="extra" role="status" hidden><span></span><b></b></div>
     </div>
   </section>
   <footer>
@@ -40,6 +41,7 @@
       <button id="replay" aria-label="Replay last spin" title="Replay last spin" disabled>
         <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m0-1 4 3-4 3Z"/></svg>
       </button>
+      <button id="fast" aria-label="Turbo" title="Turbo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></svg></button>
     </div>
     <div class="balance"><small>Test balance</small><b id="funds">—</b></div>
     <div class="win"><small id="status" role="status">Loading…</small><b id="win">—</b></div>
@@ -52,16 +54,33 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 22A17 17 0 0 1 38 14L41 18M41 7V18H30M41 26A17 17 0 0 1 10 34L7 30M7 41V30H18"/></svg>
       <span>Spin</span>
     </button>
+    <button id="auto" disabled>Auto</button>
   </footer>
 </main>
 <canvas id="effects" hidden aria-hidden="true"></canvas>
+<dialog id="intro">
+  <img src="./assets/logo.webp" alt="Treat Bonanza">
+  <div id="tour"></div>
+  <p id="introNote">Test funds only · Theoretical RTP 100%</p>
+  <button id="start" disabled>Play</button>
+</dialog>
 <dialog id="rules">
   <button id="close" aria-label="Close">×</button>
   <h2>How to play</h2>
-  <p>Six or more identical symbols anywhere on the board pay. Every winning group disappears together. New symbols drop into the gaps until no more groups pay.</p>
-  <table><thead><tr><th>Treat</th><th>6</th><th>7</th><th>8</th><th>9+</th></tr></thead><tbody id="pays"></tbody></table>
-  <p>Awards are multiples of your bet. <strong>Clear 12 symbols in one spin to get a free spin.</strong> For example, six stars disappear, then six fish. That makes 12. Finish the current cascades, then play one more board at no extra cost. Only wins on the free spin pay double. It can pay zero and cannot trigger another bonus. The counter resets with each new spin.</p>
-  <p>Tap the logo between spins for a free paw print test. Replay repeats your last result. Neither action places a bet or changes the outcome. Press Space to spin or skip.</p>
-  <p id="terms">Synthetic funds only. Theoretical RTP 100% over many rounds. You can lose your full test balance.</p>
+  <p>Eight or more identical sweets anywhere pay. Every winning type clears together. New symbols drop in until no groups pay. Awards are multiples of the base stake.</p>
+  <table><thead><tr><th>Sweet</th><th>8–9</th><th>10–11</th><th>12+</th></tr></thead><tbody id="pays"></tbody></table>
+  <p>Three paws trigger Nine Lives. The entry board pays nothing. Each of the nine free spins adds its yarn values together and multiplies that spin’s cascade total. Without yarn the factor is ×1. The final life always has ×9. Yarn alone pays nothing. No retriggers.</p>
+  <p>Base has a 1% bonus chance. Catnip doubles it to 2% for 1.25 stakes and changes the other outcome weights. Buy Nine Lives for 25 base stakes regardless of Catnip. A bonus can pay zero. The most a round can return is 383.80 base stakes.</p>
+  <p>Tap the logo between rounds for a free paw print test. Replay costs nothing. Hold Space for turbo. Auto stops on a bonus, an error or loss of focus. Stop cancels future spins only.</p>
+  <p id="terms">Test funds only. Theoretical RTP 100% in each mode. You can lose your full test balance.</p>
+</dialog>
+<dialog id="choice">
+  <h2 id="title"></h2><p id="cost"></p>
+  <div id="options"></div><button id="cancel">Cancel</button>
+</dialog>
+<dialog id="risk">
+  <h2>Risk Department</h2>
+  <p>Unexpected player profitability detected.</p>
+  <button id="blame">Blame the cat</button>
 </dialog>
 </body></html>

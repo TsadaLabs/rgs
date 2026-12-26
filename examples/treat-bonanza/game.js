@@ -1,14 +1,14 @@
 import {connect} from './sdk.js'
 import {cascade} from './cascade.js'
-import {pays} from './pays.js'
-import {ready,paint,overlay,burst,pawTest,sprite} from './scene.js'
+import {pays,costs} from './pays.js'
+import {ready,paint,capture,overlay,celebrate,burst,pawTest,sprite} from './scene.js'
 
 const client=connect()
 const $=id=>document.getElementById(id)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const money=amount=>(amount/1e6).toFixed(2)
 const status=text=>$('status').textContent=text
-function hint(title='6+ of a kind pays',detail='Anywhere on the board'){
+function hint(title='8+ of a kind pays',detail='Anywhere on the board'){
   $('hint').textContent=title
   $('detail').textContent=detail
 }
@@ -25,7 +25,7 @@ $('sound').onclick=async()=>{
 }
 // Short one-shot candy pops and paw taps.
 function effect(hz,duration=.104,end=hz*.5){
-  if(!sound||skip||document.hidden)return
+  if(!sound||skip||document.hidden||audio.state!=='running')return
   const at=audio.currentTime,osc=audio.createOscillator(),volume=audio.createGain()
   osc.frequency.setValueAtTime(hz,at)
   osc.frequency.exponentialRampToValueAtTime(end,at+duration)
@@ -37,39 +37,59 @@ function effect(hz,duration=.104,end=hz*.5){
   osc.stop(at+duration)
 }
 
-for(let i=0;i<12;i++)$('meter').append(document.createElement('i'))
-function meter(n){
-  const filled=Math.min(12,n)
-  $('meter').setAttribute('aria-valuenow',filled)
-  Array.from($('meter').children).forEach((el,i)=>el.classList.toggle('lit',i<filled))
-  $('count').textContent=filled+' / 12'
-  $('goal').textContent=filled===12?'Free spin ready':'Clear 12 in one spin'
-  document.body.classList.toggle('full',filled===12)
+let mode='BASE',remaining=0,timer,fast=false,held=false
+function icon(id){
+  const c=document.createElement('canvas')
+  c.width=c.height=120
+  sprite(c.getContext('2d'),id,60,60,115)
+  return c
+}
+function lives(n=0){
+  document.body.classList.toggle('nine',!!n)
+  $('goal').textContent=n?'Life '+n+' / 9':'Nine Lives'
+  $('count').textContent=n?(n===9?'Last life ×9':'Free spin'):'9 free spins'
+  $('paws').replaceChildren()
+  for(let i=0;i<(n?9:3);i++){
+    const paw=icon(9)
+    if(i<n-1)paw.style.opacity='.32'
+    $('paws').append(paw)
+  }
 }
 function controls(){
-  const idle=!job&&!retry
-  const playing=job==='spin'||job==='test'||job==='replay'
+  const idle=!job&&!retry&&!remaining
+  const playing=['spin','test','replay'].includes(job)
   const label=playing?'Skip':retry?'Retry':'Spin'
   $('spin').dataset.mode=label.toLowerCase()
   $('spin').querySelector('span').textContent=label
-  $('spin').disabled=job?(!playing||skip):!retry&&funds.amount<levels[idx]
+  const bet=levels[idx]*costs[mode]
+  $('spin').disabled=job?(!playing||skip):!retry&&(!idle||funds.amount<bet)
   $('less').disabled=!idle||idx===0
   $('more').disabled=!idle||idx===levels.length-1
   $('replay').disabled=!idle||!last
-  $('info').disabled=!!job
+  $('info').disabled=!!job||!!remaining
   $('test').disabled=!idle
+  $('buy').disabled=!idle||funds.amount<levels[idx]*costs.NINE
+  $('catnip').disabled=!idle
+  $('catnip').setAttribute('aria-pressed',mode==='CATNIP')
+  $('toggle').textContent=mode==='CATNIP'?'On':'Off'
+  $('chance').textContent=mode==='CATNIP'?'2% · 1.25× cost':'2× chance · 1.25× cost'
+  $('auto').disabled=!remaining&&(!idle||funds.amount<bet)
+  $('auto').textContent=remaining?'Stop':'Auto'
   if(funds){
     $('funds').textContent=money(funds.amount)+' '+funds.currency
-    $('bet').textContent=money(levels[idx])
+    $('bet').textContent=money(bet)
+    $('price').textContent=money(levels[idx]*costs.NINE)
   }
 }
 function animate(duration,draw){
   if(skip||reduced.matches||document.hidden)return Promise.resolve()
   return new Promise(resolve=>{
-    const start=performance.now()
+    let t=0,prev=performance.now()
     function frame(now){
       if(skip||reduced.matches||document.hidden)return resolve()
-      const t=Math.min(1,Math.max(0,(now-start)/duration))
+      const rate=job!=='test'&&(fast||held)?3:1
+      t=Math.min(1,t+Math.max(0,now-prev)*rate/duration)
+      prev=now
       draw(t)
       if(t<1)requestAnimationFrame(frame)
       else resolve()
@@ -81,82 +101,137 @@ function animate(duration,draw){
 // Validate the recorded sequence and total before animating any award.
 function decode(round){
   const state=round.state
-  if(round.active||round.mode!=='BASE'||!levels.includes(round.amount)||
-      !Array.isArray(state)||![1,2].includes(state.length))throw Error('CONFIG')
-  let paid=0,count=0
-  const servings=state.map(({type,board,steps,win100},index)=>{
-    if(type!=='treat.v1'||!/^[0-5]{20}$/.test(board)||!Array.isArray(steps))throw Error('CONFIG')
+  if(round.active||!Object.hasOwn(costs,round.mode)||!levels.includes(round.amount)||
+     !Array.isArray(state)||![1,10].includes(state.length)||
+     (round.mode==='NINE'&&state.length!==10))throw Error('CONFIG')
+  let paid=0
+  const spins=state.map(({type,board,steps,yarn,win100},life)=>{
+    if(type!=='treat.v3'||!/^[0-8PABC]{30}$/.test(board)||!Array.isArray(steps)||
+       !Array.isArray(yarn)||yarn.length>3||yarn.some(v=>![2,3,5,9,15,25,50,100].includes(v))||
+       (!life&&yarn.length)||(life===9&&(yarn.length!==1||yarn[0]!==9)))throw Error('CONFIG')
+    const paws=board.split('P').length-1
+    if((life&&paws)||(!life&&(state.length===10?paws!==3||steps.length:paws>=3))||
+        [...board].filter(s=>'ABC'.includes(s)).sort().join('')!=='ABC'.slice(0,yarn.length))throw Error('CONFIG')
     const start=board
+    const factor=yarn.reduce((a,b)=>a+b,0)||1
     let total=0
     function matches(){
-      return pays.map((_,s)=>board.split(s).length-1)
-        .map((n,s)=>n>=6?String(s):'').join('')
+      return pays.map((_,s)=>board.split(s).length>8?String(s):'').join('')
     }
     const chain=steps.map(step=>{
-      if(!step.symbols||step.symbols!==matches()||!/^[0-5]+$/.test(step.add))throw Error('CONFIG')
-      const next=cascade(board,step,5)
-      const award=Array.from(step.symbols).reduce((sum,s)=>
-        sum+pays[s][Math.min(3,board.split(s).length-7)]*(index+1),0)
-      if(!index)count+=next.removed.length
+      if(!step.symbols||step.symbols!==matches()||!/^[0-8]+$/.test(step.add))throw Error('CONFIG')
+      const next=cascade(board,step,6)
+      const award=Array.from(step.symbols).reduce((sum,s)=>{
+        const n=board.split(s).length-1
+        return sum+pays[s][Number(n>=10)+Number(n>=12)]
+      },0)
       total+=award
       board=next.board
       return {...next,award}
     })
-    if(matches()||total!==win100)throw Error('CONFIG')
-    paid+=total
-    return {start,chain}
+    if(matches()||total*factor!==win100)throw Error('CONFIG')
+    paid+=win100
+    return {start,chain,yarn,factor,win100}
   })
-  if((count>=12)!==(state.length===2)||round.amount*paid!==100*round.payout)throw Error('CONFIG')
-  return servings
+  if(round.amount*paid!==100*round.payout)throw Error('CONFIG')
+  return spins
 }
 
-async function reveal(round,servings){
-  let cleared=0,paid=0
+async function banner(label,value,ms,festive=true){
+  $('extra').classList.toggle('long',label.length>15)
+  $('extra').firstElementChild.textContent=label
+  $('extra').lastElementChild.textContent=value
+  $('extra').hidden=false
+  if(festive){
+    overlay(true)
+    effect(230,.33,920)
+  }
+  await animate(ms,t=>{
+    if(festive)celebrate(t)
+    $('extra').style.scale=String(.84+.16*Math.min(1,t*5)+.08*Math.sin(Math.min(1,t*5)*Math.PI))
+  })
+  overlay(false)
+  $('extra').hidden=true
+  $('extra').style.scale=''
+}
+
+async function reveal(round,spins){
+  let paid=0
   const credit=n=>money(round.amount*n/100)
-  meter(0)
   $('win').textContent=credit(0)
   status(job==='replay'?'Free replay':'Spin win')
-  for(const [index,{start,chain}] of servings.entries()){
-    let board=start
-    if(index){
-      hint('Free spin','All wins pay double')
-      $('goal').textContent='Double payouts'
-      $('extra').hidden=false
-      effect(230,.33,920)
-      await animate(870,()=>{})
-      $('extra').hidden=true
-    }else hint()
-    const deal=Array.from(board,(id,i)=>({id,from:i-20}))
-    await animate(445,t=>paint(board,t,deal))
-    paint(board)
+  for(const [life,{start,chain,yarn,factor,win100}] of spins.entries()){
+    lives(life)
+    let board=start,subtotal=0
+    function render(t=1,tiles=null,remove=[],amount=''){
+      paint(board,t,tiles,remove,amount,yarn)
+    }
+    if(life)hint('Nine Lives',life===9?'Guaranteed ×9 yarn':'Yarn boosts this spin')
+    else hint()
+    capture()
+    let landed=0
+    const deal=Array.from(board,(id,i)=>({id,from:i-30}))
+    await animate(life?400:560,t=>{
+      render(t,deal)
+      if(t>.64+landed*.035&&landed<6){
+        effect(150+(landed%3)*19,.048,72)
+        landed++
+      }
+    })
+    render()
     effect(120)
+    if(!life&&spins.length===10){
+      const paws=[...board].flatMap((s,i)=>s==='P'?[i]:[])
+      await animate(640,t=>render(t,null,paws))
+      await banner('Nine Lives','9 free spins',1300)
+    }
     for(const next of chain){
       const {removed,tiles,award}=next
-      hint(removed.length+' symbols cleared',index?'Double payout':cleared>=12?'Free spin next':'This spin · '+(cleared+removed.length)+' total')
-      effect(550,.16,930)
-      await animate(405,t=>paint(board,t,null,removed,'+'+credit(award)))
-      paid+=award
-      $('win').textContent=credit(paid)
-      paint(Array.from(board,(s,i)=>removed.includes(i)?' ':s).join(''))
+      hint(removed.length+' matched',life?'Life '+life+' of 9':'Cascade win')
+      effect(490,.15,990)
+      await animate(410,t=>{
+        render(t,null,removed,'+'+credit(award))
+        $('win').textContent=credit(paid+subtotal+award*t)
+      })
+      subtotal+=award
+      $('win').textContent=credit(paid+subtotal)
+      paint([...board].map((s,i)=>removed.includes(i)?' ':s).join(''),1,null,[],'',yarn)
       overlay(true)
-      await animate(320,t=>burst(board,removed,t))
+      await animate(295,t=>burst(board,removed,t))
       overlay(false)
-      if(!index){
-        cleared+=removed.length
-        meter(cleared)
-        if(cleared>=12)hint('Free spin ready','After all cascades')
-      }
-      effect(265,.123,110)
+      effect(265,.12,110)
       board=next.board
-      await animate(290,t=>paint(board,t,tiles))
-      paint(board)
+      await animate(370,t=>render(t,tiles))
+      render()
     }
+    if(win100&&factor>1){
+      const balls=[...board].flatMap((s,i)=>'ABC'.includes(s)?[i]:[])
+      hint('Yarn ×'+factor,yarn.join(' + ')+' on this spin')
+      effect(330,.36,1320)
+      await animate(810,t=>{
+        render(t,null,balls,credit(subtotal)+' × '+factor)
+        $('win').textContent=credit(paid+subtotal+(win100-subtotal)*t)
+      })
+      render()
+    }else if(life)await animate(yarn.length?500:340,()=>{})
+    paid+=win100
+    $('win').textContent=credit(paid)
   }
+  const multiple=round.payout/(round.amount*costs[round.mode])
+  if(multiple>=5||spins.length===10){
+    const title=multiple>=100?'Financial catastrophe':multiple>=25?'Holy meow!':
+      multiple>=5?'Purrfect win':'Nine Lives total'
+    await banner(title,money(round.payout)+' '+funds.currency,1600,multiple>=5)
+  }
+  lives()
   hint()
-  if(servings.length===2)$('goal').textContent='Free spin complete'
-  else if(cleared)$('goal').textContent='Resets next spin'
+  if(spins.length===10)$('goal').textContent='9 lives complete'
   status(job==='replay'?'Replay · no debit':'Last win')
   $('win').textContent=money(round.payout)
+  if(multiple>=100&&!skip&&!document.hidden&&job!=='replay'){
+    remaining=0
+    $('risk').showModal()
+  }
 }
 
 async function service(){
@@ -186,27 +261,29 @@ async function run(action){
     if(action==='login'){
       status('Connecting…')
       const session=await client.authenticate()
-      if(!session.config.gameModes.some(m=>m.mode==='BASE'&&m.costMultiplier===1))throw Error('CONFIG')
+      if(!Object.entries(costs).every(([key,price])=>session.config.gameModes.some(m=>m.mode===key&&m.costMultiplier===price)))throw Error('CONFIG')
       levels=session.config.betLevels
       idx=Math.min(idx,levels.length-1)
       result=await client.resume()||session
       status('Last win')
     }else{
       status('Confirming…')
-      result=await client.play('BASE',levels[idx])
+      result=await client.play(action,levels[idx])
       if(!result.round)throw Error('CONFIG')
     }
     funds=result.balance
     retry=false
     if(result.round){
-      const servings=decode(result.round)
+      const spins=decode(result.round)
+      if(spins.length>1)remaining=0
       last=result.round
       idx=levels.indexOf(last.amount)
       job='spin'
       controls()
-      await reveal(last,servings)
+      await reveal(last,spins)
     }
   }catch(err){
+    remaining=0
     retry=action==='login'||!['ERR_IPB','ERR_VAL'].includes(err.message)
     status(({ERR_IPB:'Low balance',ERR_VAL:'Bet unavailable',CONFIG:'Release mismatch'})[err.message]||'Reconnect to check')
   }finally{
@@ -214,12 +291,17 @@ async function run(action){
     $('extra').hidden=true
     job=''
     skip=false
+    if(remaining){
+      remaining--
+      if(document.hidden||funds.amount<levels[idx]*costs[mode])remaining=0
+      if(remaining)timer=setTimeout(()=>run(mode),fast?370:870)
+    }
     controls()
   }
 }
 $('spin').onclick=()=>{
   if(job){skip=true;controls()}
-  else run(retry?'login':'spin')
+  else run(retry?'login':mode)
 }
 $('less').onclick=()=>{idx--;controls()}
 $('more').onclick=()=>{idx++;controls()}
@@ -227,24 +309,83 @@ $('test').onclick=()=>run('test')
 $('replay').onclick=()=>run('replay')
 $('info').onclick=()=>$('rules').showModal()
 $('close').onclick=()=>$('rules').close()
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&job)skip=true})
+$('start').onclick=()=>$('intro').close()
+$('blame').onclick=()=>$('risk').close()
+$('catnip').onclick=()=>{
+  mode=mode==='BASE'?'CATNIP':'BASE'
+  controls()
+}
+$('fast').onclick=()=>{
+  fast=!fast
+  $('fast').setAttribute('aria-pressed',fast)
+}
+function stop(){
+  remaining=0
+  clearTimeout(timer)
+  held=false
+  controls()
+}
+function choice(buy){
+  const stake=levels[idx],debit=stake*costs[mode]
+  $('title').textContent=buy?'Buy Nine Lives?':'Autoplay'
+  $('cost').textContent=buy?
+    'Spend '+money(stake*costs.NINE)+' '+funds.currency+' in test funds for nine free spins at base stake '+money(stake)+'? Catnip does not affect the price. The bonus may pay zero.':
+    'Each spin costs '+money(debit)+' '+funds.currency+'. Stops on a bonus or loss of focus. Stop cancels future spins.'
+  $('options').replaceChildren()
+  for(const n of buy?[1]:[5,10,25]){
+    const button=document.createElement('button')
+    button.textContent=buy?'Buy bonus':n+' spins'
+    button.onclick=()=>{
+      $('choice').close()
+      if(!buy)remaining=n
+      run(buy?'NINE':mode)
+    }
+    $('options').append(button)
+  }
+  $('choice').showModal()
+  $('cancel').focus()
+}
+$('cancel').onclick=()=>$('choice').close()
+$('buy').onclick=()=>choice(true)
+$('auto').onclick=()=>remaining?stop():choice(false)
+window.addEventListener('blur',stop)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stop();if(job)skip=true}
+})
+document.addEventListener('keyup',e=>{if(e.code==='Space')held=false})
 document.addEventListener('keydown',e=>{
-  if(e.code!=='Space'||$('rules').open||(!job&&e.target.closest('button')))return
+  if(e.code!=='Space'||document.querySelector('dialog[open]')||
+      (e.target.closest('button')&&e.target.id!=='spin'))return
   e.preventDefault()
-  if(!e.repeat)$('spin').click()
+  if(e.repeat){held=true;return}
+  if(!job)$('spin').click()
+  else if(job==='test')$('spin').click()
+  else held=true
 })
 try{
   await Promise.all([ready,$('logo').decode()])
+  for(const [id,text] of [[3,'Match 8 or more identical sweets anywhere.'],
+    [9,'Three paws start Nine Lives · 9 free spins.'],
+    [10,'Yarn values add up and multiply each spin. Life 9 always has ×9.']]){
+    const row=document.createElement('div')
+    row.append(icon(id),text)
+    $('tour').append(row)
+  }
+  for(const [button,id] of [['buy',9],['catnip',11]]){
+    sprite($(button).querySelector('canvas').getContext('2d'),id,70,70,135)
+  }
   pays.forEach((row,id)=>{
-    const tr=$('pays').insertRow(),icon=document.createElement('canvas')
-    icon.width=icon.height=90
-    icon.setAttribute('aria-label',['Star','Gummy fish','Paw heart','Macaron','Candy','Doughnut'][id])
-    sprite(icon.getContext('2d'),id,45,45,85)
-    tr.insertCell().append(icon)
+    const tr=$('pays').insertRow(),image=icon(id)
+    image.setAttribute('aria-label',['Star','Gummy fish','Paw heart','Macaron','Candy','Doughnut','Orange','Shell','Wafer'][id])
+    tr.insertCell().append(image)
     for(const v of row)tr.insertCell().textContent='×'+(v/100).toFixed(2)
   })
-  meter(0)
-  paint('14530203145204231052')
+  lives()
+  paint('1P5360'+'207148'+'540621'+'381P40'+'762350')
   job=''
   await run('login')
+  if(!retry&&!last){
+    $('start').disabled=false
+    $('intro').showModal()
+  }
 }catch{status('Reload game')}

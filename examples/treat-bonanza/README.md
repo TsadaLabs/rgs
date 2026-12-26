@@ -1,28 +1,38 @@
-# Treat Bonanza
+# Treat Bonanza · Nine Lives
 
-A BrokeCatBet cascade game for Tsada RGS, the open-source remote game server for slots and instant games. Clear cat-shaped sweets to earn a free spin with double payouts. Use synthetic funds only.
+A BrokeCatBet cascade game for Tsada RGS, the open-source remote game server for slots and instant games. Synthetic funds only. Game ID `treat-bonanza` and category Slots stay the same as in the preceding release.
 
 ## Local build
 
-Run `make test-treat` from the repository root with Python 3.10+, zstd, Node.js 20.19+ and npm. The build uses the locked tools in `examples/slot-engine`. It creates four files in `bin/games/`.
+Run `make test-treat` from the repository root with Python 3.10+, zstd, Node.js 20.19+ and npm. The build uses the locked tools in `examples/slot-engine` and produces four files in `bin/games/`.
 
-- `treat-bonanza.zip` is the game package for the sandbox. The host supplies the SDK and settles BASE before playback. The weighted CSV and compressed event table are private.
+- `treat-bonanza.zip` is the sandbox package. The host supplies the SDK and settles the complete round before playback. Keep the CSV and compressed event tables private.
 - `treat-bonanza.jpg` is the lobby cover.
-- `treat-bonanza-report.json` gives the distribution statistics.
-- `treat-bonanza.html` is a standalone walkthrough. Open it locally. It loops through 51 scripted examples with a simulated MEOW balance, starting with an free spin. The walkthrough does not measure the odds of the packaged game.
+- `treat-bonanza-report.json` gives per-mode statistics.
+- `treat-bonanza.html` runs offline. It deliberately shows the bonus on the second regular spin. The example sequence uses simulated MEOW and does not represent the actual distribution.
 
-For the browser regression, install the locked dependencies under `apps/admin` and run `node examples/treat-bonanza/browser.mjs` with Playwright Chromium or set `CHROMIUM_PATH` to the browser executable. This runs the packaged client with the player bridge and an in-memory test host. It checks touch, replay, skip, the sound switch, reduced motion, rules, a free spin and a zero award. The free paw print scene preserves the displayed board and balance and sends no play command.
+For the browser regression install the locked dependencies under `apps/admin` and run `node examples/treat-bonanza/browser.mjs` with Playwright Chromium or set `CHROMIUM_PATH` to the browser executable. It tests the real bridge in an opaque iframe with an in-memory test host. It covers all three modes, touch, sound toggle, the logo, turbo, replay, skip, reduced motion, purchase cancellation, confirmation, stopping autoplay, bonus interruption and the large award dialog.
 
 ## Play
 
-Choose a stake with − and +. Six or more identical symbols anywhere on the five-by-four board pay. All winning groups disappear together. Symbols above fall into the gaps and new sweets enter at the top. This repeats until there are no more wins.
+Eight or more identical sweets anywhere on the 6×5 grid pay. Each type pays once per cascade using its 8–9, 10–11 or 12+ tier. All winning symbols disappear together, survivors fall in their columns and new sweets enter at the top. The info button opens the paytable.
 
-Clear at least 12 symbols across the cascades of one spin to unlock one free spin after the last cascade. Six stars followed by six fish count as 12. Only the free spin has double payouts. It can pay zero and cannot retrigger. The counter resets at the start of each paid spin. The rules dialog shows the paytable.
+Three candy paws start Nine Lives. An entry board has no award. In each of the next nine free spins, the yarn values add together and multiply only that spin’s cascade total. A spin with no yarn uses ×1. The ninth life always has a single ×9 ball. Yarn by itself pays nothing. There are no retriggers.
 
-Tap the logo between rounds to run the paw print test. Six paw prints cross the board and leave a “QA PASSED · 9 LIVES TESTED” stamp. Skip ends the animation and replay shows the last settled spin for free. Sound effects are opt-in. Reduced motion bypasses animations and shows the test result in text.
+| Mode | Cost in base stakes | Nine Lives chance | Theoretical RTP |
+| --- | ---: | ---: | ---: |
+| BASE | 1 | 1% | 100% |
+| CATNIP | 1.25 | 2% | 100% |
+| NINE | 25 | 100% | 100% |
 
-## Math and verification
+Use − and + to change the base stake. Bet displays the upcoming regular debit. Catnip also changes ordinary outcome weights. Buy Nine Lives requires confirmation and costs 25 base stakes even with Catnip on. A purchased bonus can pay zero. The maximum gross payout in these tables is 383.80 base stakes. The theoretical return does not guarantee a break-even session.
 
-There is one mode, BASE, at one stake. The generator samples boards and refills with a fixed seed, discards sequences longer than ten cascades per board, then weights zero and positive rows separately. The resulting 24,000 complete outcomes have exact theoretical RTP 100%, including about 41.12 percentage points from the free spin. The chance of triggering a free spin is about 34.65%. The maximum gross payout in this table is 20.25 stakes. A session can lose its full balance.
+Auto runs 5, 10 or 25 regular spins until stopped, a bonus, insufficient funds, loss of focus or an error. Stop cancels future spins only. Hold Space or select Turbo to speed up playback. Skip finishes the presentation. Replay never calls play. Audio effects are opt-in. The logo triggers the free paw print test between rounds. Gross awards of at least 100 times the debit trigger the Risk Department joke after normal playback. Neither joke affects the balance or result.
 
-Each treat.v1 event records the starting board in row order and the ordered removals and refills. Refills run from left to right, top to bottom within each column. The second event, when present, includes its double factor in win100. The package test reconstructs every event independently and verifies the weighted sum. The client checks the recorded outcome against the server payout before presentation.
+## Release and math
+
+The previous sandbox assignment caps debits at 10. Supporting all four base stakes (1, 2, 5 and 10) for direct purchase requires a test debit ceiling of 250. For Catnip alone the top stake costs 12.50. Review the synthetic limits when publishing a new version. Keep the old release for replay and rollback.
+
+The compiler constructs 20,000 regular sequences and 4,000 complete bonus sequences with a fixed seed, then allocates integer weights across 100 million tickets per mode. The same normalized bonus distribution is used for every mode. Its gross mean is 25 base stakes. The base mode allocates 25 percentage points of RTP to Nine Lives and 75 to ordinary boards. Catnip returns 0.50 and 0.75 base stakes in expectation respectively against a 1.25 stake cost.
+
+One treat.v3 event records each board in row order and each refill in column order, top to bottom. P denotes a paw. A, B and C index the yarn array. A regular round has one event. A bonus round has ten including entry. The independent test replays all 52,000 table rows, compares bonus weights and checks every payout and theoretical return. The client also checks the recorded awards against the settled payout.
