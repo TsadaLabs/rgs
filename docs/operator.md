@@ -33,6 +33,8 @@ The player keeps Lobby available outside the game, including during autoplay. It
 
 Leave `operators.embed_origin` empty for redirect launches. To enable embedding, set it to the casino's exact HTTPS origin without a trailing slash. The casino must permit the launch and play origins in its frame policy. On exit, the player removes the game and sends `{"type":"igsp:close"}` only to the registered parent. Check both the play origin and the sending frame before closing it. The player never submits a new settlement or refund on exit.
 
+Keep a way to leave the game in the casino UI. The embedded player hides its toolbar when the frame is at most 767 CSS pixels wide or fits within 1024 × 480 CSS pixels. Standalone launches and the player's own full-screen mode keep the toolbar.
+
 ## Publish the sample once
 
 1. Run `make demo`. Open the [console](http://127.0.0.1:18091/). Use the exact host shown. Switch accounts by signing out.

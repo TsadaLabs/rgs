@@ -29,6 +29,18 @@ function leave() {
   }
 }
 byID('lobby').onclick = leave
+// On phones the embedding casino provides navigation and the game has its own controls.
+if (parent !== window && parentOrigin) {
+  const compact = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 480px)')
+  const toolbar = document.querySelector('nav')
+  function updateToolbar() {
+    toolbar.hidden = compact.matches && !document.fullscreenElement
+    if (toolbar.hidden) byID('options').hidePopover?.()
+  }
+  compact.addEventListener('change', updateToolbar)
+  document.addEventListener('fullscreenchange', updateToolbar)
+  updateToolbar()
+}
 if (document.fullscreenEnabled) {
   screenButton.hidden = false
   document.addEventListener('fullscreenchange', () => {
