@@ -35,9 +35,10 @@ func TestOperatorCatalog(t *testing.T) {
 		}
 		Cursor struct{ Next string }
 	}
+	resource := "games"
 	get := func(operator, query string, want int) page {
 		t.Helper()
-		req, err := http.NewRequest("GET", h.app.URL+"/igsp/v1/games"+query, nil)
+		req, err := http.NewRequest("GET", h.app.URL+"/igsp/v1/"+resource+query, nil)
 		must(t, err)
 		req.Header.Set("X-Operator-ID", operator)
 		if operator != "" {
@@ -68,6 +69,14 @@ func TestOperatorCatalog(t *testing.T) {
 		t.Fatal("first page")
 	}
 	query := "?limit=1&cursor=" + url.QueryEscape(first.Cursor.Next)
+	resource = "providers"
+	get("", "", 401)
+	get("local", query, 410)
+	providers := get("local", "", 200)
+	if len(providers.Data) != 1 || providers.Data[0].ID != "orchard" || providers.Data[0].Name != "Orchard Lab" || !slices.Equal(providers.Data[0].Currencies, []string{"USD"}) {
+		t.Fatal("studio projection")
+	}
+	resource = "games"
 	get("other", query, 410)
 	get("local", query+"&updated_after=2026-01-01T00:00:00Z", 410)
 	get("local", "?limit=2&cursor="+first.Cursor.Next, 410)
@@ -98,5 +107,12 @@ func TestOperatorCatalog(t *testing.T) {
 	}
 	if len(get("other", "", 200).Data) != 1 {
 		t.Fatal("operator isolation")
+	}
+	resource = "providers"
+	exec("UPDATE assignments SET enabled=false WHERE operator='local'")
+	defer exec("UPDATE assignments SET enabled=true WHERE operator='local' AND game=$1", sessions.Game)
+	withdrawn := since(providers.Meta.AsOf)
+	if len(withdrawn.Data) != 1 || withdrawn.Data[0].Status != "inactive" || len(get("local", "", 200).Data) != 0 {
+		t.Fatal("studio withdrawal")
 	}
 }

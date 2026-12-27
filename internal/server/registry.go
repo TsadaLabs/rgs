@@ -42,7 +42,7 @@ func (s Server) allowedOrigin(origin string) bool {
 func (s Server) games(ctx context.Context, tx pgx.Tx, op string) ([]igsp.Game, error) {
 	rows, err := tx.Query(ctx, `SELECT a.game,a.digest,a.currency,a.countries,a.min_units,a.max_units,
  coalesce(sg.studio,'orchard'),coalesce(nullif(p.title,''),a.game),lower(coalesce(p.category,'Slots')),
- coalesce(octet_length(p.cover)>0,false)
+ coalesce(octet_length(p.cover)>0,false) AND EXISTS (SELECT FROM assignments l JOIN operators lo ON lo.id=l.operator WHERE l.operator='local' AND l.digest=a.digest AND l.enabled AND lo.enabled)
  FROM assignments a JOIN operators o ON a.operator=o.id
  LEFT JOIN studio_games sg ON sg.game=a.game
  LEFT JOIN packages p ON p.digest=a.digest AND p.game=a.game
@@ -86,7 +86,7 @@ func (s Server) games(ctx context.Context, tx pgx.Tx, op string) ([]igsp.Game, e
 		if item.ID == sessions.Game {
 			item.Name = "Orchard"
 			item.Thumbnail = s.Game + "/orchard.svg"
-		} else if covered && op == "local" {
+		} else if covered {
 			// The sandbox cover handler only serves the local operator's catalog.
 			item.Thumbnail = strings.TrimSuffix(s.API, "/") + "/covers/" + digest
 		} else {

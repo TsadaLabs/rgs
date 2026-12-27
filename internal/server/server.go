@@ -58,6 +58,7 @@ func (s Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/self-validate", s.operator)
 	mux.HandleFunc("GET /v1/games", s.operator)
 	mux.HandleFunc("GET /igsp/v1/games", s.operator)
+	mux.HandleFunc("GET /igsp/v1/providers", s.operator)
 	mux.HandleFunc("POST /igsp/v1/sessions", s.operator)
 	mux.HandleFunc("GET /igsp/v1/rounds/{round_id}", s.operator)
 	mux.HandleFunc("GET /v1/rounds/{round_id}", s.operator)
@@ -161,7 +162,7 @@ func (s Server) operator(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == "GET" {
-		if r.URL.Path == "/v1/games" || r.URL.Path == "/igsp/v1/games" {
+		if r.URL.Path == "/v1/games" || r.URL.Path == "/igsp/v1/games" || r.URL.Path == "/igsp/v1/providers" {
 			s.catalog(w, r, operatorID)
 		} else {
 			s.history(w, r, operatorID, reject)

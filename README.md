@@ -88,7 +88,7 @@ The OIDC issuer, MFA claims and role selector are local fixtures. Anyone with ac
 | --- | --- |
 | [План реализации](docs/implementation.ru.md) | Ordered implementation tasks, dependencies, acceptance tests and progress log. See M4 for validation status |
 | [План проекта](docs/plan.ru.md) | Architecture, game publishing, back office, release stages and load tests in Russian |
-| [iGSP Tsada profile](api/igsp.yaml) | Draft Tsada Casino integration for the whole catalog. [Protocol](docs/igsp.ru.md) and [implementation plan](docs/tsada-casino-integration.ru.md) in Russian. The internal operator server supports signed game catalog, session launch and round detail requests. Other iGSP routes are pending. |
+| [iGSP Tsada profile](api/igsp.yaml) | Optional private TLS connection to one Tsada Casino test operator. Supports studios, games, launch, round history and signed wallet callbacks. [Protocol](docs/igsp.ru.md) and [sandbox setup](docs/tsada-casino-integration.ru.md) in Russian. |
 | [Game and operator contracts](docs/contracts.md) | Launch, game calls, JSON callbacks, worked example and recovery rules |
 
 ## Run the checks

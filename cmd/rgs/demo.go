@@ -86,6 +86,10 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 	defer func() { cancelRegistry(); <-stopped }()
 	go cache.Warm(life, pool)
 	core := server.Server{API: apiOrigin, Game: gameOrigin, Store: store, Release: release, Lookup: directory.lookup, Cache: cache, Framed: framed}
+	peer, err := privateIGSP(life, os.Getenv("RGS_IGSP_FILE"), &core)
+	if err != nil {
+		return err
+	}
 	routes := core.Handler()
 	private := httptest.NewTLSServer(routes)
 	defer private.Close()
@@ -159,12 +163,21 @@ func demo(ctx context.Context, pool *pgxpool.Pool) error {
 		game.ServeHTTP(w, r)
 	})
 	services := []*http.Server{{Addr: ":8080", Handler: mux}, {Addr: ":8081", Handler: static}}
+	if peer != nil {
+		services = append(services, peer)
+	}
 	done := make(chan error, len(services))
 	for _, srv := range services {
 		srv.ReadHeaderTimeout = 5 * time.Second
 		srv.WriteTimeout = 10 * time.Second
 		srv.IdleTimeout = 60 * time.Second
-		go func() { done <- srv.ListenAndServe() }()
+		go func() {
+			if srv.TLSConfig != nil {
+				done <- srv.ListenAndServeTLS("", "")
+				return
+			}
+			done <- srv.ListenAndServe()
+		}()
 	}
 	select {
 	case <-ctx.Done():

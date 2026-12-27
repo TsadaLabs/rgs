@@ -1,0 +1,14 @@
+# Optional overlay for the hosted synthetic demo. Keep the signed listener private.
+services:
+  api:
+    environment:
+      RGS_IGSP_FILE: /run/igsp/operator.json
+    ports:
+      - "127.0.0.1:18092:8082"
+    volumes:
+      - type: bind
+        source: ${RGS_IGSP_DIR:?Set the absolute path of the private operator directory}
+        target: /run/igsp
+        read_only: true
+        bind:
+          create_host_path: false

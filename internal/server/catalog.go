@@ -17,9 +17,10 @@ import (
 )
 
 type catalogQuery struct {
-	limit  int
-	after  *time.Time
-	cursor string
+	resource string
+	limit    int
+	after    *time.Time
+	cursor   string
 }
 
 func parseCatalogQuery(raw string) (catalogQuery, bool) {
@@ -112,31 +113,49 @@ func (s Server) catalogPage(ctx context.Context, tx pgx.Tx, op string, q catalog
 	if q.cursor != "" {
 		var body json.RawMessage
 		err := tx.QueryRow(ctx, `SELECT body FROM catalog_pages WHERE cursor_id=$1 AND operator=$2 AND page_size=$3
- AND updated_after IS NOT DISTINCT FROM $4::timestamptz AND expires>now()`, q.cursor, op, q.limit, q.after).Scan(&body)
+ AND updated_after IS NOT DISTINCT FROM $4::timestamptz AND resource=$5 AND expires>now()`, q.cursor, op, q.limit, q.after, q.resource).Scan(&body)
 		return body, err
 	}
-	games, asOf, err := s.refreshCatalog(ctx, tx, op, q.after)
+	var items []any
+	var asOf time.Time
+	var err error
+	if q.resource == "providers" {
+		var studios []studio
+		studios, asOf, err = s.refreshStudios(ctx, tx, op, q.after)
+		for _, v := range studios {
+			items = append(items, v)
+		}
+	} else {
+		var games []igsp.Game
+		games, asOf, err = s.refreshCatalog(ctx, tx, op, q.after)
+		for _, v := range games {
+			items = append(items, v)
+		}
+	}
+	if items == nil {
+		items = []any{}
+	}
 	if err != nil {
 		return nil, err
 	}
 	if legacy {
-		return json.Marshal(map[string]any{"items": games})
+		return json.Marshal(map[string]any{"items": items})
 	}
 	if _, err = tx.Exec(ctx, "DELETE FROM catalog_pages WHERE expires<=now()"); err != nil {
 		return nil, err
 	}
 	// Build from the last page so each immutable page has its successor's ID.
 	var next *string
-	for start := max(len(games)-1, 0) / q.limit * q.limit; ; start -= q.limit {
-		page := games[start:min(start+q.limit, len(games))]
+	for start := max(len(items)-1, 0) / q.limit * q.limit; ; start -= q.limit {
+		page := items[start:min(start+q.limit, len(items))]
 		body, err := json.Marshal(map[string]any{"data": page, "cursor": map[string]any{"next": next},
 			"meta": map[string]any{"as_of": asOf, "limit": q.limit, "returned": len(page), "has_more": next != nil}})
 		if err != nil || start == 0 {
 			return body, err
 		}
 		id := rand.Text()
-		if _, err = tx.Exec(ctx, `INSERT INTO catalog_pages(cursor_id,operator,page_size,updated_after,body)
- VALUES($1,$2,$3,$4,$5)`, id, op, q.limit, q.after, body); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO catalog_pages(cursor_id,operator,page_size,updated_after,body,resource)
+ VALUES($1,$2,$3,$4,$5,$6)`, id, op, q.limit, q.after, body, q.resource); err != nil {
 			return nil, err
 		}
 		next = &id
@@ -151,6 +170,10 @@ func (s Server) catalog(w http.ResponseWriter, r *http.Request, op string) {
 	} else if !ok {
 		igspError(w, 400)
 		return
+	}
+	q.resource = "games"
+	if r.URL.Path == "/igsp/v1/providers" {
+		q.resource = "providers"
 	}
 	var body json.RawMessage
 	err := pgx.BeginFunc(r.Context(), s.Store.DB, func(tx pgx.Tx) error {
@@ -170,4 +193,72 @@ func (s Server) catalog(w http.ResponseWriter, r *http.Request, op string) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	respond(w, 200, body)
+}
+
+type studio struct {
+	ID         string    `json:"id"`
+	Name       string    `json:"name"`
+	Status     string    `json:"status"`
+	Currencies []string  `json:"currencies"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+// Track studio changes independently, including the last game being withdrawn.
+func (s Server) refreshStudios(ctx context.Context, tx pgx.Tx, op string, after *time.Time) ([]studio, time.Time, error) {
+	var at time.Time
+	var old map[string]studio
+	err := tx.QueryRow(ctx, `INSERT INTO catalog_heads(operator,as_of) VALUES($1,clock_timestamp())
+ ON CONFLICT(operator) DO UPDATE SET as_of=greatest(clock_timestamp(),catalog_heads.as_of+interval '1 microsecond')
+ RETURNING as_of,studios`, op).Scan(&at, &old)
+	if err != nil {
+		return nil, at, err
+	}
+	at = at.UTC()
+	games, err := s.games(ctx, tx, op)
+	if err != nil {
+		return nil, at, err
+	}
+	currencies := map[string]map[string]bool{}
+	for _, g := range games {
+		if currencies[g.ProviderID] == nil {
+			currencies[g.ProviderID] = map[string]bool{}
+		}
+		for _, c := range g.Currencies {
+			currencies[g.ProviderID][c] = true
+		}
+	}
+	for id, prev := range old {
+		if currencies[id] == nil && prev.Status != "inactive" {
+			prev.Status = "inactive"
+			prev.UpdatedAt = at
+			old[id] = prev
+		}
+	}
+	for id, set := range currencies {
+		v := studio{ID: id, Status: "active", UpdatedAt: old[id].UpdatedAt}
+		if err := tx.QueryRow(ctx, "SELECT title FROM studios WHERE id=$1", id).Scan(&v.Name); err != nil {
+			return nil, at, err
+		}
+		for c := range set {
+			v.Currencies = append(v.Currencies, c)
+		}
+		sort.Strings(v.Currencies)
+		if !reflect.DeepEqual(old[id], v) {
+			v.UpdatedAt = at
+		}
+		old[id] = v
+	}
+	if _, err := tx.Exec(ctx, "UPDATE catalog_heads SET studios=$2 WHERE operator=$1", op, old); err != nil {
+		return nil, at, err
+	}
+	var out []studio
+	for _, v := range old {
+		if after == nil && v.Status == "active" || after != nil && v.UpdatedAt.After(*after) {
+			out = append(out, v)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].UpdatedAt.Before(out[j].UpdatedAt) || out[i].UpdatedAt.Equal(out[j].UpdatedAt) && out[i].ID < out[j].ID
+	})
+	return out, at, nil
 }
