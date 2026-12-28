@@ -65,7 +65,7 @@ Use `GET /bet/replay/{game}/{version}/{mode}/{event}` for [read-only replay](htt
 
 ### Paired outcomes
 
-Tsada RGS supports one optional independent award table in an immediately settled mode. For example, [Gates of Meowlympus](../examples/storm-of-aether/README.md) includes these fields in each mode definition.
+Tsada RGS supports one optional independent award table in an immediately settled mode. A mode with a paired outcome includes the following fields.
 
 ```json
 {

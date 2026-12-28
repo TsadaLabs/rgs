@@ -34,20 +34,7 @@ e2e: deps
 bench-smoke: deps
 	sh scripts/test.sh bench
 .PHONY: admin-check test-recovery test-onboarding
-.PHONY: games test-games
-games:
-	python3 -B examples/instant/build.py
-test-games: games
-	python3 -B examples/instant/test_games.py
-.PHONY: storm test-storm
-examples/slot-engine/node_modules/.package-lock.json: examples/slot-engine/package-lock.json examples/slot-engine/package.json
-	cd examples/slot-engine && npm ci --no-audit --no-fund --ignore-scripts
-storm: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/storm-of-aether/build.py
-test-storm: storm
-	node --test examples/slot-engine/motion.test.mjs
-	python3 -B examples/storm-of-aether/test_game.py
-test-onboarding: deps test-games test-storm treat wanted tuna jammin meowntal show
+test-onboarding: deps
 	sh scripts/test.sh onboarding
 	sh scripts/admin-check.sh onboarding
 admin-check:
@@ -80,39 +67,3 @@ release-check:
 .PHONY: license-check
 license-check:
 	python3 scripts/release.py --license-check
-
-.PHONY: treat test-treat
-treat: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/treat-bonanza/build.py
-test-treat: treat
-	python3 -B examples/treat-bonanza/test_game.py
-
-.PHONY: wanted test-wanted
-wanted: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/wanted-dead-or-a-mice/build.py
-test-wanted: wanted
-	python3 -B examples/wanted-dead-or-a-mice/test_game.py
-
-.PHONY: tuna test-tuna
-tuna: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/book-of-raw-tuna/build.py
-test-tuna: tuna
-	python3 -B examples/book-of-raw-tuna/test_game.py
-
-.PHONY: jammin test-jammin
-jammin: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/jammin-cats/build.py
-test-jammin: jammin
-	python3 -B examples/jammin-cats/test_game.py
-
-.PHONY: meowntal test-meowntal
-meowntal: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/meowntal/build.py
-test-meowntal: meowntal
-	python3 -B examples/meowntal/test_game.py
-
-.PHONY: show test-show
-show: examples/slot-engine/node_modules/.package-lock.json
-	python3 -B examples/crazy-cat-time/build.py
-test-show: show
-	python3 -B examples/crazy-cat-time/test_game.py

@@ -16,25 +16,7 @@ OUTPUT = ROOT / "coverage-release"
 ALLOWED = {".go", ".ts", ".vue", ".js", ".mjs", ".json", ".jsonl", ".md", ".css",
            ".csv", ".sql", ".html", ".svg", ".yaml", ".yml", ".sh", ".py"}
 EXACT = {"LICENSE", "sdk/ts/LICENSE", ".env.example", ".dockerignore", ".gitignore", "go.mod", "go.sum",
-         "examples/storm-of-aether/cover.jpg", "examples/storm-of-aether/cover-v2.jpg", "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
-EXACT.update(f"examples/{game}/mascot.webp" for game in
-             ("dice", "flip", "limbo", "plinko", "rock-paper-scissors", "wheel"))
-EXACT.update("examples/crazy-cat-time/assets/" + name for name in
-             ("studio.webp", "host.webp", "logo.webp", "dive.webp", "gag.webp", "boxes.webp", "guests.webp"))
-EXACT.update("examples/meowntal/assets/" + name for name in
-             ("rooms.webp", "run.webp", "loot.webp", "logo.webp", "chief.webp"))
-EXACT.update("examples/jammin-cats/assets/" + name for name in
-             ("city.webp", "cast.webp", "logo.webp", "singers.webp"))
-EXACT.update("examples/book-of-raw-tuna/assets/" + name for name in
-             ("temple.webp", "cast.webp", "logo.webp", "icons.webp", "book.webp"))
-EXACT.update("examples/wanted-dead-or-a-mice/assets/" + name for name in
-             ("saloon.webp", "cast.webp", "logo.webp", "icons.webp"))
-EXACT.update("examples/treat-bonanza/assets/" + name for name in
-             ("bonus.webp", "candy.webp", "logo.webp", "sweets.webp"))
-EXACT.update("examples/storm-of-aether/assets/" + name for name in
-             ("sky.png", "relics.png", "sky.mp3", "spark.mp3", "bolt.mp3", "crest.png", "cat.png",
-              "vase.png", "paw.png", "smash.mp3",
-              "eclipse.png", "eclipse.mp3", "rush.mp3", "reward.mp3"))
+         "Makefile", "deploy/Dockerfile", "apps/admin/Dockerfile"}
 PRIVATE = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:ghp_|github_pat_|sk_live_)[A-Za-z0-9_]{20,}|"
                      rb"postgres(?:ql)?://[^\s/]+:[^\s/]+@|/(?:Users|home)/[^/\s]+/|"
                      rb"(?i:authorization:\s*bearer\s+[\w.-]{20,})")
@@ -97,8 +79,11 @@ def source_archive(src, dest):
 def stage(target):
     names = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT)
+    # A working-tree snapshot excludes tracked files moved out of the repository.
+    deleted = set(subprocess.check_output(
+        ["git", "ls-files", "--deleted", "-z"], cwd=ROOT).split(b"\0"))
     for raw in names.split(b"\0"):
-        if not raw:
+        if not raw or raw in deleted:
             continue
         name = raw.decode()
         if Path(name).name == "AGENTS.md":

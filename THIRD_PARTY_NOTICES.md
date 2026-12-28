@@ -74,10 +74,6 @@ affiliation or endorsement. No right to redistribute another studio's packages,
 vendor manuals, trademarks or proprietary game data is granted. Review
 [the distribution checklist](docs/licensing.md) for each release.
 
-## Gates of Meowlympus game package
-
-The game build uses [locked dependencies](examples/slot-engine/package-lock.json). The generated WebGL module includes license notices for bundled dependencies, including PixiJS. The published @pixi/colord 2.9.6 package declares MIT and omgovich/colord as its upstream. Its [upstream MIT notice](https://github.com/omgovich/colord/blob/master/LICENSE.md) is [included locally](examples/slot-engine/colord-license.md). Sharp and esbuild are build tools.
-
 ## iGSP Tsada profile
 
 [The integration contract](api/igsp.yaml) adapts [iGSP 1.0.0](https://github.com/ivial98/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1) with changes to authentication, identifiers, money, sessions, catalog metadata, receipts and round history.

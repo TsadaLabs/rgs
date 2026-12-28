@@ -1,5 +1,3 @@
-import {storm} from './storm.mjs'
-import {instantGames} from './instant.mjs'
 import assert from 'node:assert/strict'
 
 import net from 'node:net'
@@ -91,46 +89,6 @@ try{
  await publicPage.goto(lobby)
  assert.equal(await card.count(),0)
  console.log('PASS public lobby, framed wallet game, hidden math, immediate pause')
- await instantGames({page,browser,data,action})
- await storm({page,browser,data})
- for (const game of ['treat-bonanza','wanted-dead-or-a-mice','book-of-raw-tuna','jammin-cats','meowntal','crazy-cat-time']) {
-   await click(page.locator('nav'),'Games')
-   await click(page,'+ New game')
-   await page.getByLabel('Game name').fill(game)
-   await page.getByLabel('Game ID').fill(game)
-   await page.getByLabel('Category').selectOption('Slots')
-   await click(page,'Continue to upload →')
-   await page.getByLabel('Game files').setInputFiles('/games/'+game+'.zip')
-   await click(page,'Upload and validate')
-   await page.getByText('100.00%',{exact:true}).first().waitFor()
-   await click(page,'Approve in sandbox')
-   await click(page,'Create preview link')
-   const opened=page.context().waitForEvent('page')
-   await page.getByText('Open preview ↗').click()
-   const p=await opened
-   p.setDefaultTimeout(12000)
-   await p.setViewportSize({width:390,height:844})
-   const f=p.frameLocator('iframe')
-   if(game==='treat-bonanza') await f.locator('#start:enabled').click()
-   await f.locator('#auto:enabled').waitFor()
-   await click(p,'Settings')
-   await click(p,'Sound')
-   await f.locator('#sound[aria-pressed=true]').waitFor()
-   await click(p,'Settings')
-   let spins=0
-   const play=r=>r.url().endsWith('/wallet/play')&&r.request().method()==='POST'
-   p.on('response',r=>{if(play(r))spins++})
-   await f.locator('#auto').click()
-   const [first]=await Promise.all([p.waitForResponse(play),f.locator('#options button').first().click()])
-   assert.equal(first.status(),200)
-   await click(p,'Lobby')
-   await p.waitForURL(lobby)
-   await p.waitForTimeout(1000)
-   assert.equal(spins,1)
-   await p.close()
-   await click(page,'Back to catalog')
-   console.log('PASS '+game+' mobile exit during autoplay')
- }
 }finally{
  await browser.close()
  tunnels.forEach(t=>t.close())

@@ -30,20 +30,6 @@ make demo
 3. Open the [admin console](http://127.0.0.1:18091/) as **Super Admin**. Open a round from the dashboard or search **Rounds** by number and select **View replay**. Use **Super Admin** in the header to [preview another role](docs/console.md). The game client runs on a separate origin at port 18090.
 4. Follow the [Prism walkthrough](docs/operator.md) to upload the six game files, review the package and enable the game for a sandbox operator.
 
-Build [Gates of Meowlympus](examples/storm-of-aether/README.md), an animated 6 × 5 cascade slot with four modes and up to 25 free spins, using `make test-storm`, Python 3.10+, Node.js 20.19+ with npm and the zstd CLI.
-
-Build [Wanted Dead or A-Mice](examples/wanted-dead-or-a-mice/README.md), a five-line western with a bounty duel, using the same prerequisites and `make test-wanted`. The build includes an offline HTML demo.
-
-Build [Book of Raw Tuna](examples/book-of-raw-tuna/README.md) with `make test-tuna`. Follow three winning paths through a temple expedition. The offline demo shows the feature on the second regular spin.
-
-Build [Jammin’ Cats](examples/jammin-cats/README.md) with `make test-jammin`. Match groups of singers in a courtyard and light three notes to unlock an encore.
-
-Build [Meowntal](examples/meowntal/README.md) with `make test-meowntal`. Track the cat across four security feeds and lock four wild paws for an extra lap at ×3.
-
-Build [Crazy Cat Time](examples/crazy-cat-time/README.md) with `make test-show`. Pick a box before spinning the studio wheel, then meet six returning guests.
-
-Build six more [instant games](examples/instant/README.md) with `make test-games` and Python 3.10+. Upload any of the generated ZIPs in `bin/games/` through **Games → New game**.
-
 Stop the sandbox with `make demo-down`. This discards both temporary PostgreSQL databases, including uploaded releases, accounts and round history. The demo generates ephemeral signing keys and test TLS credentials.
 
 ## How a game round works
@@ -93,7 +79,7 @@ The OIDC issuer, MFA claims and role selector are local fixtures. Anyone with ac
 
 ## Run the checks
 
-Use Docker with Compose v2 and Make from the repository root. Go 1.27.5 runs in containers. The onboarding tests also use Python 3.10+, Node.js 20.19+, npm and zstd on the host. The initial run downloads images and modules.
+Use Docker with Compose v2 and Make from the repository root. Go 1.27.5 runs in containers. The initial run downloads images and modules.
 
 ```sh
 make check contracts test-wallet test-db e2e bench-smoke test-recovery admin-check test-onboarding
