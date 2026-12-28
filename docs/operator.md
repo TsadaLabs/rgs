@@ -33,7 +33,7 @@ The player keeps Lobby available outside the game, including during autoplay. It
 
 Leave `operators.embed_origin` empty for redirect launches. To enable embedding, set it to the casino's exact HTTPS origin without a trailing slash. The casino must permit the launch and play origins in its frame policy. On exit, the player removes the game and sends `{"type":"igsp:close"}` only to the registered parent. Check both the play origin and the sending frame before closing it. The player never submits a new settlement or refund on exit.
 
-Keep a way to leave the game in the casino UI. The embedded player hides its toolbar when the frame is at most 767 CSS pixels wide or fits within 1024 × 480 CSS pixels. Standalone launches and the player's own full-screen mode keep the toolbar.
+For embedded launches, the casino provides navigation and fullscreen controls. The game fills the frame at every size and provides its own rules and settings. Only standalone launches include the Tsada RGS toolbar.
 
 ## Publish the sample once
 

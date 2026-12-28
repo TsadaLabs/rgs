@@ -6,6 +6,7 @@ history.replaceState(null, '', location.pathname)
 const frame = document.querySelector('iframe')
 const byID = id => document.getElementById(id)
 const status = document.querySelector('[role=status]')
+const lobbyButton = byID('lobby')
 const screenButton = byID('fullscreen')
 let controls
 let closed = false
@@ -14,8 +15,10 @@ function stop(message) {
   closed = true
   controls?.close()
   frame.remove()
-  byID('info').hidden = byID('settings').hidden = screenButton.hidden = true
-  byID('options').hidePopover?.()
+  if (lobbyButton) {
+    byID('info').hidden = byID('settings').hidden = screenButton.hidden = true
+    byID('options').hidePopover?.()
+  }
   status.textContent = message
   status.hidden = false
 }
@@ -28,20 +31,9 @@ function leave() {
     location.replace(lobby)
   }
 }
-byID('lobby').onclick = leave
-// On phones the embedding casino provides navigation and the game has its own controls.
-if (parent !== window && parentOrigin) {
-  const compact = matchMedia('(max-width: 767px), (max-width: 1024px) and (max-height: 480px)')
-  const toolbar = document.querySelector('nav')
-  function updateToolbar() {
-    toolbar.hidden = compact.matches && !document.fullscreenElement
-    if (toolbar.hidden) byID('options').hidePopover?.()
-  }
-  compact.addEventListener('change', updateToolbar)
-  document.addEventListener('fullscreenchange', updateToolbar)
-  updateToolbar()
-}
-if (document.fullscreenEnabled) {
+// Only standalone launches have a player toolbar.
+if (lobbyButton) lobbyButton.onclick = leave
+if (screenButton && document.fullscreenEnabled) {
   screenButton.hidden = false
   document.addEventListener('fullscreenchange', () => {
     const full = !!document.fullscreenElement
@@ -77,7 +69,7 @@ function bindControls(port) {
 
 function start() {
   const client = connect(api, token, location.pathname.split('/')[2], localStorage, fetch, leave)
-  byID('lobby').onclick = () => closed ? leave() : client.exit()
+  if (lobbyButton) lobbyButton.onclick = () => closed ? leave() : client.exit()
   const calls = new Map([
     ['authenticate', () => client.authenticate()],
     ['balance', () => client.balance()],
@@ -90,7 +82,7 @@ function start() {
   addEventListener('message', async event => {
     if (closed || event.source !== frame.contentWindow || event.origin !== 'null' || event.ports.length !== 1) return
     const port = event.ports[0]
-    if (event.data?.method === 'controls') return bindControls(port)
+    if (event.data?.method === 'controls') return lobbyButton ? bindControls(port) : port.close()
     const call = calls.get(event.data?.method)
     try {
       if (!call) throw Error('Unsupported game command')

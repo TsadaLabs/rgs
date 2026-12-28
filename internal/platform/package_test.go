@@ -189,6 +189,11 @@ func TestPlayerAncestors(t *testing.T) {
 			t.Fatal("incorrect frame isolation")
 		}
 		if tc.name == "" {
+			for _, element := range []string{"<nav", `id="lobby"`, `id="info"`, `id="settings"`, `id="fullscreen"`} {
+				if strings.Contains(body, element) != (tc.nav.Parent == "") {
+					t.Fatalf("unexpected toolbar element %q for parent %q", element, tc.nav.Parent)
+				}
+			}
 			dest := "https://api.invalid/"
 			if tc.nav.Parent != "" {
 				dest = parent + "/games?category=slots&amp;lang=en"

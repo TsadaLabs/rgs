@@ -23,6 +23,7 @@ p{margin:auto;padding:1rem}
 @media(max-height:450px){nav button{height:32px}#options{top:calc(env(safe-area-inset-top) + 40px)}}
 </style>
 <body data-api="{{.API}}" data-lobby="{{.LobbyURL}}" data-parent="{{.Parent}}" data-ref="{{.Ref}}">
+{{if not .Parent}}
 <nav aria-label="Game controls">
   <button id="lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>Lobby</button>
   <button id="info" hidden aria-label="Game rules" title="Game rules"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.4"/></svg></button>
@@ -33,6 +34,7 @@ p{margin:auto;padding:1rem}
   </div>
   <button id="fullscreen" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
 </nav>
+{{end}}
 <iframe sandbox="allow-scripts" title="Game"></iframe>
 <p role="status" hidden></p>
 <script type="module" src="/r/host.js"></script>
