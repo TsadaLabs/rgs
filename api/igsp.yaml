@@ -9,7 +9,7 @@ info:
     The provider serves the catalog, sessions and individual rounds. The platform serves the hook.
   license:
     name: AGPL-3.0-only
-  x-upstream: https://github.com/ivial98/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1
+  x-upstream: https://github.com/TsadaLabs/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1
 servers:
   - url: https://provider.example.invalid
 security:

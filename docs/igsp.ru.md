@@ -1,11 +1,15 @@
 # iGSP Tsada 1.0.0-draft.1
 
-[OpenAPI](../api/igsp.yaml) · [Подключение стенда](tsada-casino-integration.ru.md) · [Тесты контракта](../api/igsp_test.go) · [Исходный iGSP 1.0.0](https://github.com/ivial98/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1)
+[OpenAPI](../api/igsp.yaml) · [Подключение стенда](tsada-casino-integration.ru.md) · [Тесты контракта](../api/igsp_test.go) · [Исходный iGSP 1.0.0](https://github.com/TsadaLabs/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1)
 
 Tsada Casino — платформа казино с открытым исходным кодом. Tsada RGS — игровой сервер с открытым исходным кодом для слотов и мгновенных игр. Один раз настраиваем соединение между ними. Список игр, оформление и доступность приходят из каталога. При добавлении игры с поддерживаемой моделью раунда код Casino остаётся прежним.
 
 Для одного тестового оператора доступен [закрытый HTTPS-вход](../cmd/rgs/igsp.go). Через него Tsada Casino получает студии, игры, сессии и историю раунда. [Клиент RGS](../internal/wallet/igsp.go) отправляет подписанные команды на кошелёк Casino. Публичный стенд продолжает работать с симулятором. Для подключения Casino нужны разные ключи длиной от 64 байт для двух направлений.
 
+
+[Разбор раунда](https://tsadalabs.com/igsp?utm_source=github&utm_medium=referral&utm_campaign=igsp&utm_content=rgs_profile) · [Стандарт iGSP](https://tsadalabs.github.io/igsp/) · [Документация Tsada Casino](https://tsadalabs.com/docs/casino) · [Код адаптера казино](https://github.com/TsadaLabs/casino/tree/main/apps/api-go/internal/igsp)
+
+Проект стандарта iGSP 2.0 описывает обмен по профилю `igsp-tsada-v1`. Версия локального файла OpenAPI остаётся `1.0.0-draft.1`, префикс запросов — `/igsp/v1`.
 
 ## Роли и вызовы
 
@@ -21,7 +25,7 @@ Tsada Casino — платформа казино с открытым исход�
 
 ## Что изменено относительно iGSP
 
-За основу взяты [контракт провайдера](https://github.com/ivial98/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/spec/igsp-providers.yaml), [контракт платформы](https://github.com/ivial98/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/spec/igsp-platforms.yaml) и [руководство](https://github.com/ivial98/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/integration-guide.md). Сохраняются направления вызовов, структура страниц каталога, единая сессия с `is_demo`, хук с `action` и четыре базовых действия. [Уведомление о лицензии MIT](../THIRD_PARTY_NOTICES.md).
+За основу взяты [контракт провайдера](https://github.com/TsadaLabs/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/spec/igsp-providers.yaml), [контракт платформы](https://github.com/TsadaLabs/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/spec/igsp-platforms.yaml) и [руководство](https://github.com/TsadaLabs/igsp/blob/83493d13650773ead9235cd6cf08b69b73bd16c1/integration-guide.md). Сохраняются направления вызовов, структура страниц каталога, единая сессия с `is_demo`, хук с `action` и четыре базовых действия. [Уведомление о лицензии MIT](../THIRD_PARTY_NOTICES.md).
 
 | Область | Изменение Tsada |
 | --- | --- |

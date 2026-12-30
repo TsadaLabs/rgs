@@ -76,7 +76,7 @@ vendor manuals, trademarks or proprietary game data is granted. Review
 
 ## iGSP Tsada profile
 
-[The integration contract](api/igsp.yaml) adapts [iGSP 1.0.0](https://github.com/ivial98/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1) with changes to authentication, identifiers, money, sessions, catalog metadata, receipts and round history.
+[The integration contract](api/igsp.yaml) adapts [iGSP 1.0.0](https://github.com/TsadaLabs/igsp/tree/83493d13650773ead9235cd6cf08b69b73bd16c1) with changes to authentication, identifiers, money, sessions, catalog metadata, receipts and round history.
 
 ```text
 MIT License
