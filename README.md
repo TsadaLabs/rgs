@@ -2,7 +2,7 @@
 
 **Tsada RGS** is an open-source remote game server (RGS) for online slots and instant games with precomputed outcomes. Game studios publish a web client and weighted outcome tables. Casino operators keep player balances in their own wallets. The Go server selects an outcome, records the round in PostgreSQL and coordinates settlement through a signed JSON API.
 
-[TsadaLabs documentation](https://tsadalabs.com/docs/rgs) · [Quick start](#quick-start-with-docker-compose) · [TypeScript SDK](sdk/ts) · [Wallet API](api/wallet.yaml) · [Publish Prism](docs/operator.md) · [Performance report](docs/benchmarks/m4.md) · [AGPL-3.0-only](LICENSE)
+[Product overview](https://tsadalabs.com/products/open-source-rgs) · [Documentation](https://tsadalabs.com/docs/rgs) · [Quick start](#quick-start-with-docker-compose) · [TypeScript SDK](sdk/ts) · [Wallet API](api/wallet.yaml) · [Publish Prism](docs/operator.md) · [Performance report](docs/benchmarks/m4.md) · [AGPL-3.0-only](LICENSE)
 
 > **Local development sandbox.** Use synthetic balances only. The console uses simulated identities. Keep all ports on loopback. Dedicated load qualification and production integration work are still open.
 
