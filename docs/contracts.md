@@ -17,7 +17,7 @@ The machine-readable drafts are [operator](../api/operator.yaml), [game](../api/
 
 The signed `GET /igsp/v1/games` endpoint serves [paginated lobby cards](../api/igsp.yaml) with operator-specific incremental sync. `GET /v1/games` returns the same active cards in `items`. Use the card's `id` as `game_id` for launch. Use `has_demo` for demo availability. Stake limits and mode data stay inside the RGS. Only a common theoretical return across playable modes is exposed.
 
-The optional fields in the [manifest example](igsp.ru.md#карточка-игры) come from the studio. Missing feature flags mean unknown. Each image must reference an existing public image in the package. The server converts the relative path into a release-specific URL. The current assignment supports one currency per operator and game. The API accepts a list of supported currencies.
+The optional fields in the [manifest example](igsp.md#game-card) come from the studio. Missing feature flags mean unknown. Each image must reference an existing public image in the package. The server converts the relative path into a release-specific URL. The current assignment supports one currency per operator and game. The API accepts a list of supported currencies.
 
 Migration 006 stores each operator's latest lobby cards and immutable cursor pages. Use the previous successful `meta.as_of` as `updated_after`. A withdrawn game appears as `inactive` on incremental reads. If a cursor expires after 15 minutes, restart the pass from the saved watermark. The migration is additive. Keep its tables when rolling back and perform a full catalog sync after restoring a database.
 

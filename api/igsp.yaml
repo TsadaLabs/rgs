@@ -3,7 +3,7 @@ info:
   title: Tsada Casino and Tsada RGS — iGSP Tsada profile
   version: 1.0.0-draft.1
   description: |
-    Proposed server-to-server profile adapted from iGSP 1.0.0. See docs/igsp.ru.md.
+    Proposed server-to-server profile adapted from iGSP 1.0.0. See docs/igsp.md.
     The configured peer selects the profile. No automatic fallback to another dialect.
     Both directions use the Tsada HTTP Message Signatures profile over TLS.
     The provider serves the catalog, sessions and individual rounds. The platform serves the hook.
